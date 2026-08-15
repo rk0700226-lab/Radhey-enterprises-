@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Fast and reliable AC, refrigerator, cooler, washing machine, electrician and plumber services at your doorstep.">
+<title>Radhey Enterprises — Home Repair & Maintenance</title>
+<style>
+:root{--blue:#0757c9;--dark:#09244a;--orange:#ff8a00;--yellow:#ffc107;--light:#f5f9ff;--text:#20304a;--muted:#64748b;--white:#fff}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:#fff;line-height:1.6}
+a{text-decoration:none;color:inherit}.container{width:min(1120px,92%);margin:auto}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid #e8eef7}
+.nav{height:70px;display:flex;align-items:center;justify-content:space-between}.logo{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--dark);font-size:20px}.logo-badge{width:40px;height:40px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:21px}
+nav{display:none;gap:24px;font-weight:700;font-size:14px}nav a:hover{color:var(--blue)}.nav-cta{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:12px;font-weight:800;border:0;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-2px)}.primary{background:var(--orange);color:#fff;box-shadow:0 8px 20px #ff8a0033}.secondary{background:var(--blue);color:#fff}
+.hero{background:linear-gradient(135deg,#eef6ff 0%,#fff 55%,#fff6e8 100%);padding:65px 0 50px;overflow:hidden}.hero-grid{display:grid;gap:32px;align-items:center}.eyebrow{display:inline-flex;background:#e2efff;color:var(--blue);padding:7px 12px;border-radius:99px;font-weight:800;font-size:13px;margin-bottom:15px}.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.06;color:var(--dark);letter-spacing:-1.5px}.hero h1 span{color:var(--blue)}.hero p{color:var(--muted);font-size:17px;margin:18px 0 25px;max-width:620px}.actions{display:flex;flex-wrap:wrap;gap:12px}.trust{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px;color:#52647e;font-size:13px;font-weight:700}.trust span::before{content:"✓";color:#12a05c;margin-right:6px;font-weight:900}
+.booking{background:#fff;border:1px solid #e2eaf5;border-radius:20px;padding:22px;box-shadow:0 20px 50px #123b6b18}.booking h3{color:var(--dark);font-size:21px;margin-bottom:4px}.booking small{color:var(--muted)}form{display:grid;gap:11px;margin-top:15px}input,select{width:100%;padding:13px;border:1px solid #d7e1ef;border-radius:10px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0757c91a}.form-row{display:grid;gap:11px}.form-note{font-size:11px;color:var(--muted);text-align:center}
+section{padding:70px 0}.section-head{text-align:center;max-width:680px;margin:0 auto 35px}.section-head h2{font-size:clamp(28px,5vw,40px);color:var(--dark);line-height:1.15}.section-head p{color:var(--muted);margin-top:9px}.services{background:#fff}.grid{display:grid;grid-template-columns:1fr;gap:16px}.card{border:1px solid #e5ebf3;border-radius:18px;padding:22px;background:#fff;box-shadow:0 8px 25px #163c6b08;transition:.2s}.card:hover{transform:translateY(-4px);box-shadow:0 15px 35px #163c6b14}.icon{width:52px;height:52px;border-radius:15px;background:#eaf3ff;display:grid;place-items:center;font-size:27px;margin-bottom:15px}.card h3{color:var(--dark);font-size:20px}.card p{color:var(--muted);font-size:14px;margin:7px 0 12px}.price{font-weight:900;color:var(--blue);font-size:14px}.card .btn{width:100%;margin-top:14px;padding:11px}
+.why{background:var(--light)}.why-grid{display:grid;gap:18px}.why-card{background:#fff;border-radius:18px;padding:22px;border:1px solid #e1eaf7}.why-card strong{display:block;color:var(--dark);font-size:17px}.why-card span{color:var(--muted);font-size:14px}.why-icon{font-size:25px;margin-bottom:8px}
+.steps{display:grid;gap:18px}.step{position:relative;padding:25px;border-radius:18px;background:#f8fbff;border:1px solid #e4edf9}.num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:900;margin-bottom:12px}.step h3{color:var(--dark)}.step p{color:var(--muted);font-size:14px}
+.reviews{background:#f7faff}.review-grid{display:grid;gap:16px}.review{background:#fff;border:1px solid #e3eaf3;border-radius:18px;padding:21px}.stars{color:#f5a400;letter-spacing:2px}.review p{margin:10px 0;color:#4d607b;font-size:14px}.review b{color:var(--dark)}
+.contact{background:linear-gradient(135deg,var(--dark),#0a4b9e);color:#fff}.contact-grid{display:grid;gap:25px;align-items:center}.contact h2{font-size:clamp(28px,5vw,42px);line-height:1.15}.contact p{color:#cbdaf1;margin:12px 0 20px}.contact-info{display:grid;gap:12px}.info{background:#ffffff12;border:1px solid #ffffff1c;padding:14px;border-radius:12px}.info b{display:block}.info span{color:#d5e2f5;font-size:14px}
+footer{background:#061a35;color:#aebdd1;padding:30px 0}.footer-grid{display:grid;gap:22px}.footer-brand{color:#fff;font-weight:900;font-size:20px}.footer-title{color:#fff;font-weight:800;margin-bottom:8px}.footer-links{display:grid;gap:5px;font-size:14px}.copy{border-top:1px solid #ffffff16;margin-top:22px;padding-top:18px;font-size:12px}
+.floating{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;flex-direction:column;gap:9px}.float-btn{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px;box-shadow:0 8px 22px #0003}.call{background:#0b63d8}.wa{background:#18b95a}
+@media(min-width:700px){nav{display:flex}.nav-cta{display:inline-flex}.hero{padding:85px 0 70px}.hero-grid{grid-template-columns:1.15fr .85fr}.form-row{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,1fr)}.why-grid{grid-template-columns:repeat(4,1fr)}.steps{grid-template-columns:repeat(3,1fr)}.review-grid{grid-template-columns:repeat(3,1fr)}.contact-grid{grid-template-columns:1.2fr .8fr}.footer-grid{grid-template-columns:2fr 1fr 1fr}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr)}.floating{right:24px;bottom:24px}}
+</style>
+</head>
+<body>
+<header><div class="container nav">
+<a class="logo" href="#"><span class="logo-badge">🔧</span>Radhey Enterprises</a>
+<nav><a href="#services">Services</a><a href="#why">Why Us</a><a href="#process">Process</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></nav>
+<a class="btn secondary nav-cta" href="tel:+919956892916">📞 Call Now</a>
+</div></header>
+
+<main>
+<section class="hero"><div class="container hero-grid">
+<div>
+<div class="eyebrow">⚡ Same-Day Home Service</div>
+<h1>Fast & Reliable <span>Home Repair</span> at Your Doorstep</h1>
+<p>AC, fridge, cooler, washing machine, electrician and plumber services from verified technicians—with transparent pricing and dependable support.</p>
+<div class="actions"><a class="btn primary" href="tel:+919956892916">📞 Call Now</a><a class="btn secondary" href="https://wa.me/919956892916?text=Hi%20Radhey Enterprises%2C%20I%20want%20to%20book%20a%20service.">💬 Book on WhatsApp</a></div>
+<div class="trust"><span>Verified Technicians</span><span>30-Day Warranty</span><span>No Hidden Charges</span></div>
+</div>
+<div class="booking" id="booking"><h3>Book a Service</h3><small>Tell us what you need—we’ll contact you to confirm.</small>
+<form onsubmit="book(event)"><div class="form-row"><input id="name" placeholder="Your Name" required><input id="phone" type="tel" placeholder="Phone Number" required></div>
+<select id="service" required><option value="">Select Service</option><option>AC Repair & Servicing</option><option>Refrigerator / Fridge Repair</option><option>Air Cooler Repair</option><option>Washing Machine Repair</option><option>Electrician Services</option><option>Plumber Services</option></select>
+<input id="location" placeholder="Your Location / Area" required><div class="form-row"><input id="date" type="date" required><input id="time" type="time" required></div>
+<button class="btn primary" type="submit">Book Service →</button><div class="form-note">Your booking opens WhatsApp with the details.</div></form></div>
+</div></section>
+
+<section class="services" id="services"><div class="container"><div class="section-head"><h2>Complete Home Repair Services</h2><p>One trusted team for appliance, electrical and plumbing repairs in Maharajganj.</p></div>
+<div class="grid">
+<div class="card"><div class="icon">❄️</div><h3>AC Repair & Servicing</h3><p>Installation, gas refilling, cooling problems, maintenance and AC servicing.</p><div class="price">Starting ₹599</div><button class="btn secondary" onclick="selectService('AC Repair & Servicing')">Book Service</button></div>
+<div class="card"><div class="icon">🧊</div><h3>Refrigerator Repair</h3><p>Cooling issues, compressor, PCB, thermostat and general fridge repairs.</p><div class="price">Starting ₹300 + item charges</div><button class="btn secondary" onclick="selectService('Refrigerator / Fridge Repair')">Book Service</button></div>
+<div class="card"><div class="icon">💨</div><h3>Air Cooler Repair</h3><p>Motor servicing, pump, cooling, wiring and seasonal maintenance.</p><div class="price">Starting ₹199 + item charges</div><button class="btn secondary" onclick="selectService('Air Cooler Repair')">Book Service</button></div>
+<div class="card"><div class="icon">🧺</div><h3>Washing Machine</h3><p>Front load, top load and semi-automatic repair, installation and servicing.</p><div class="price">Starting ₹299 + item charges</div><button class="btn secondary" onclick="selectService('Washing Machine Repair')">Book Service</button></div>
+<div class="card"><div class="icon">⚡</div><h3>Electrician Services</h3><p>Wiring, short-circuit, switchboard, fan, light fitting and electrical fixes.</p><div class="price">Starting ₹199 + item charges</div><button class="btn secondary" onclick="selectService('Electrician Services')">Book Service</button></div>
+<div class="card"><div class="icon">🚰</div><h3>Plumber Services</h3><p>Leakage repair, pipe fitting, tap repair, drainage and tank cleaning.</p><div class="price">Starting ₹199 + item charges</div><button class="btn secondary" onclick="selectService('Plumber Services')">Book Service</button></div>
+<div class="card"><div class="icon">📹</div><h3>CCTV Camera Services</h3><p>CCTV camera installation, setup, wiring, maintenance and repair for home and shop.</p><div class="price">Contact for quotation</div><button class="btn secondary" onclick="selectService('CCTV Camera Services')">Book Service</button></div>
+</div></div></section>
+
+<section class="why" id="why"><div class="container"><div class="section-head"><h2>Why Customers Choose Radhey Enterprises</h2><p>Simple service, skilled technicians and clear communication.</p></div><div class="why-grid">
+<div class="why-card"><div class="why-icon">⏱️</div><strong>30-Minute Arrival</strong><span>Fast doorstep response in selected service areas.</span></div>
+<div class="why-card"><div class="why-icon">🧑‍🔧</div><strong>Verified Technicians</strong><span>Experienced professionals for reliable repairs.</span></div>
+<div class="why-card"><div class="why-icon">🛡️</div><strong>30-Day Warranty</strong><span>Service warranty on eligible repairs.</span></div>
+<div class="why-card"><div class="why-icon">💰</div><strong>Transparent Pricing</strong><span>No hidden charges; approve work before repair.</span></div>
+</div></div></section>
+
+<section id="process"><div class="container"><div class="section-head"><h2>How It Works</h2><p>Getting your home problem fixed takes just three simple steps.</p></div><div class="steps">
+<div class="step"><div class="num">1</div><h3>Book Online or Call</h3><p>Choose a service through the form, WhatsApp or phone.</p></div>
+<div class="step"><div class="num">2</div><h3>Home Inspection</h3><p>A technician visits, checks the issue and explains the repair.</p></div>
+<div class="step"><div class="num">3</div><h3>Fast Repair</h3><p>Approve the estimate and get the repair completed efficiently.</p></div>
+</div></div></section>
+
+<section class="reviews" id="reviews"><div class="container"><div class="section-head"><h2>What Our Customers Say</h2><p>Sample review cards—replace these with your verified customer reviews.</p></div><div class="review-grid">
+<div class="review"><div class="stars">★★★★★</div><p>“The technician arrived quickly and fixed my AC cooling issue. The pricing was explained clearly.”</p><b>Rahul S.</b></div>
+<div class="review"><div class="stars">★★★★★</div><p>“Booked a washing machine service over WhatsApp. Smooth experience and polite technician.”</p><b>Neha P.</b></div>
+<div class="review"><div class="stars">★★★★★</div><p>“Our kitchen tap leakage was repaired the same day. Very convenient doorstep service.”</p><b>Amit K.</b></div>
+</div></div></section>
+
+<section class="contact" id="contact"><div class="container contact-grid"><div><h2>Need a Repair Today?</h2><p>Call us or send your service details on WhatsApp. We’ll help you schedule a convenient visit.</p><div class="actions"><a class="btn primary" href="tel:+919956892916">📞 +91 99568 92916</a><a class="btn" style="background:#18b95a;color:#fff" href="https://wa.me/919956892916">💬 WhatsApp</a></div></div>
+<div class="contact-info"><div class="info"><b>📍 Service Area</b><span>Maharajganj, Uttar Pradesh – 273303 & nearby areas</span></div><div class="info"><b>🕐 Working Hours</b><span>8:00 AM – 9:00 PM, all days</span></div><div class="info"><b>🏠 Address</b><span>Maharajganj, Uttar Pradesh – 273303</span></div></div></div></section>
+</main>
+
+<footer><div class="container"><div class="footer-grid"><div><div class="footer-brand">🔧 Radhey Enterprises</div><p style="margin-top:7px;font-size:14px">Reliable home appliance repair, electrician and plumbing services.</p></div><div><div class="footer-title">Quick Links</div><div class="footer-links"><a href="#services">Services</a><a href="#why">Why Us</a><a href="#process">How It Works</a><a href="#contact">Contact</a></div></div><div><div class="footer-title">Contact</div><div class="footer-links"><a href="tel:+919956892916">+91 99568 92916</a><a href="https://wa.me/919956892916">WhatsApp</a><span>8 AM – 9 PM</span></div></div></div><div class="copy">© 2026 Radhey Enterprises. All rights reserved.</div></div></footer>
+
+<div class="floating"><a class="float-btn call" href="tel:+919956892916" aria-label="Call">☎</a><a class="float-btn wa" href="https://wa.me/919956892916" aria-label="WhatsApp">☘</a></div>
+
+<script>
+function selectService(service){document.getElementById('service').value=service;document.getElementById('booking').scrollIntoView({behavior:'smooth',block:'center'});}
+function book(e){
+ e.preventDefault();
+ const name=document.getElementById('name').value, phone=document.getElementById('phone').value, service=document.getElementById('service').value, location=document.getElementById('location').value, date=document.getElementById('date').value, time=document.getElementById('time').value;
+ const msg=`Hi Radhey Enterprises, I want to book a service.%0A%0AName: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0AService: ${encodeURIComponent(service)}%0ALocation: ${encodeURIComponent(location)}%0ADate: ${encodeURIComponent(date)}%0ATime: ${encodeURIComponent(time)}`;
+ window.open('https://wa.me/919956892916?text='+msg,'_blank');
+}
+</script>
+</body></html>
