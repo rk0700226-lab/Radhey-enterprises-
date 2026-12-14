@@ -1,100 +1,851 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Fast and reliable AC, refrigerator, cooler, washing machine, electrician and plumber services at your doorstep.">
-<title>Radhey Enterprises — Home Repair & Maintenance</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<title>Radhey Enterprises | AC, Fridge, Washing Machine & Electrician Service</title>
 <style>
-:root{--blue:#0757c9;--dark:#09244a;--orange:#ff8a00;--yellow:#ffc107;--light:#f5f9ff;--text:#20304a;--muted:#64748b;--white:#fff}
-*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:#fff;line-height:1.6}
-a{text-decoration:none;color:inherit}.container{width:min(1120px,92%);margin:auto}
-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid #e8eef7}
-.nav{height:70px;display:flex;align-items:center;justify-content:space-between}.logo{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--dark);font-size:20px}.logo-badge{width:40px;height:40px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:21px}
-nav{display:none;gap:24px;font-weight:700;font-size:14px}nav a:hover{color:var(--blue)}.nav-cta{display:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:12px;font-weight:800;border:0;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-2px)}.primary{background:var(--orange);color:#fff;box-shadow:0 8px 20px #ff8a0033}.secondary{background:var(--blue);color:#fff}
-.hero{background:linear-gradient(135deg,#eef6ff 0%,#fff 55%,#fff6e8 100%);padding:65px 0 50px;overflow:hidden}.hero-grid{display:grid;gap:32px;align-items:center}.eyebrow{display:inline-flex;background:#e2efff;color:var(--blue);padding:7px 12px;border-radius:99px;font-weight:800;font-size:13px;margin-bottom:15px}.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.06;color:var(--dark);letter-spacing:-1.5px}.hero h1 span{color:var(--blue)}.hero p{color:var(--muted);font-size:17px;margin:18px 0 25px;max-width:620px}.actions{display:flex;flex-wrap:wrap;gap:12px}.trust{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px;color:#52647e;font-size:13px;font-weight:700}.trust span::before{content:"✓";color:#12a05c;margin-right:6px;font-weight:900}
-.booking{background:#fff;border:1px solid #e2eaf5;border-radius:20px;padding:22px;box-shadow:0 20px 50px #123b6b18}.booking h3{color:var(--dark);font-size:21px;margin-bottom:4px}.booking small{color:var(--muted)}form{display:grid;gap:11px;margin-top:15px}input,select{width:100%;padding:13px;border:1px solid #d7e1ef;border-radius:10px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0757c91a}.form-row{display:grid;gap:11px}.form-note{font-size:11px;color:var(--muted);text-align:center}
-section{padding:70px 0}.section-head{text-align:center;max-width:680px;margin:0 auto 35px}.section-head h2{font-size:clamp(28px,5vw,40px);color:var(--dark);line-height:1.15}.section-head p{color:var(--muted);margin-top:9px}.services{background:#fff}.grid{display:grid;grid-template-columns:1fr;gap:16px}.card{border:1px solid #e5ebf3;border-radius:18px;padding:22px;background:#fff;box-shadow:0 8px 25px #163c6b08;transition:.2s}.card:hover{transform:translateY(-4px);box-shadow:0 15px 35px #163c6b14}.icon{width:52px;height:52px;border-radius:15px;background:#eaf3ff;display:grid;place-items:center;font-size:27px;margin-bottom:15px}.card h3{color:var(--dark);font-size:20px}.card p{color:var(--muted);font-size:14px;margin:7px 0 12px}.price{font-weight:900;color:var(--blue);font-size:14px}.card .btn{width:100%;margin-top:14px;padding:11px}
-.why{background:var(--light)}.why-grid{display:grid;gap:18px}.why-card{background:#fff;border-radius:18px;padding:22px;border:1px solid #e1eaf7}.why-card strong{display:block;color:var(--dark);font-size:17px}.why-card span{color:var(--muted);font-size:14px}.why-icon{font-size:25px;margin-bottom:8px}
-.steps{display:grid;gap:18px}.step{position:relative;padding:25px;border-radius:18px;background:#f8fbff;border:1px solid #e4edf9}.num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:900;margin-bottom:12px}.step h3{color:var(--dark)}.step p{color:var(--muted);font-size:14px}
-.reviews{background:#f7faff}.review-grid{display:grid;gap:16px}.review{background:#fff;border:1px solid #e3eaf3;border-radius:18px;padding:21px}.stars{color:#f5a400;letter-spacing:2px}.review p{margin:10px 0;color:#4d607b;font-size:14px}.review b{color:var(--dark)}
-.contact{background:linear-gradient(135deg,var(--dark),#0a4b9e);color:#fff}.contact-grid{display:grid;gap:25px;align-items:center}.contact h2{font-size:clamp(28px,5vw,42px);line-height:1.15}.contact p{color:#cbdaf1;margin:12px 0 20px}.contact-info{display:grid;gap:12px}.info{background:#ffffff12;border:1px solid #ffffff1c;padding:14px;border-radius:12px}.info b{display:block}.info span{color:#d5e2f5;font-size:14px}
-footer{background:#061a35;color:#aebdd1;padding:30px 0}.footer-grid{display:grid;gap:22px}.footer-brand{color:#fff;font-weight:900;font-size:20px}.footer-title{color:#fff;font-weight:800;margin-bottom:8px}.footer-links{display:grid;gap:5px;font-size:14px}.copy{border-top:1px solid #ffffff16;margin-top:22px;padding-top:18px;font-size:12px}
-.floating{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;flex-direction:column;gap:9px}.float-btn{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px;box-shadow:0 8px 22px #0003}.call{background:#0b63d8}.wa{background:#18b95a}
-@media(min-width:700px){nav{display:flex}.nav-cta{display:inline-flex}.hero{padding:85px 0 70px}.hero-grid{grid-template-columns:1.15fr .85fr}.form-row{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,1fr)}.why-grid{grid-template-columns:repeat(4,1fr)}.steps{grid-template-columns:repeat(3,1fr)}.review-grid{grid-template-columns:repeat(3,1fr)}.contact-grid{grid-template-columns:1.2fr .8fr}.footer-grid{grid-template-columns:2fr 1fr 1fr}}
-@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr)}.floating{right:24px;bottom:24px}}
+:root{--navy:#102b46;--blue:#1769aa;--gold:#ffb52e;--bg:#f4f7fb;--ink:#172536;--muted:#637286;--green:#16803c;--red:#c81e1e}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+header{background:var(--navy);color:white;padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
+.brand{font-size:22px;font-weight:800}.brand span{color:var(--gold)}
+.mode-switch{display:flex;background:#0a1d30;padding:4px;border-radius:10px;gap:6px}
+.mode-btn{border:0;padding:10px 16px;border-radius:7px;font-weight:700;font-size:14px;cursor:pointer;background:transparent;color:#cbd5e1}
+.mode-btn.active{background:var(--gold);color:#102b46}
+nav{display:flex;gap:14px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-weight:600;font-size:14px}
+.hero{padding:42px 5%;background:linear-gradient(115deg,#102b46,#1769aa);color:white}
+.hero h1{font-size:clamp(25px,4.5vw,42px);line-height:1.15;max-width:740px;margin:0 0 12px}.hero p{max-width:650px;color:#eaf3ff;font-size:16px}
+.btn{display:inline-block;border:0;border-radius:9px;padding:11px 16px;background:var(--gold);color:#182638;font-weight:800;text-decoration:none;cursor:pointer;font-size:14px;text-align:center}
+.btn.secondary{background:#fff;color:var(--navy);border:1px solid #d6dfeb}
+.btn.green{background:var(--green);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.wrap{max-width:1120px;margin:auto;padding:26px 5%}
+h2{color:var(--navy);font-size:23px;margin:0 0 14px}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:white;border-radius:15px;padding:20px;box-shadow:0 5px 22px #102b4610;border:1px solid #e7edf5}
+.card h3{margin:0 0 8px;color:var(--navy)}.icon{font-size:28px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:block;font-size:14px;font-weight:700;color:#34465b}input,select,textarea{width:100%;margin-top:5px;padding:11px;border:1px solid #cbd6e3;border-radius:8px;font:inherit;background:white}
+textarea{min-height:80px;resize:vertical}.full{grid-column:1/-1}
+.hidden{display:none !important}
+.success-banner{background:#dcfce7;border:1px solid #86efac;color:#166534;padding:14px;border-radius:10px;margin-top:14px;font-weight:700}
+.db-badge{font-size:11px;padding:4px 9px;border-radius:20px;background:#fef3c7;color:#92400e;font-weight:700}
+.db-badge.live{background:#dcfce7;color:#166534}
+.preview-box{margin-top:8px;display:none;align-items:center;gap:12px;background:#f8fafc;padding:8px;border-radius:8px;border:1px dashed #cbd6e3}
+.preview-box img{width:65px;height:65px;object-fit:cover;border-radius:8px;border:1px solid #ccc}
+.agent-lookup-card{display:flex;align-items:center;gap:14px;background:#eef6ff;border:1px solid #bfdbfe;padding:14px;border-radius:12px;margin-top:14px}
+.agent-lookup-card img,.agent-rating-card img{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid var(--blue);background:#102b46}
+.agent-rating-card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e2e8f0;padding:16px;border-radius:14px;box-shadow:0 4px 14px #102b460c}
+.stars{color:#f59e0b;font-size:17px;letter-spacing:1px}
+.review-item{background:#f8fafc;border-left:4px solid var(--gold);padding:14px;border-radius:10px;margin-bottom:12px}
+.cust-job-card{border-left:5px solid var(--blue);background:#fff;padding:16px;border-radius:12px;box-shadow:0 3px 12px #0000000d;margin-bottom:14px}
+.job-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#dcfce7;color:#166534}
+.badge.blue{background:#dbeafe;color:#1e40af}
+.badge.red{background:#fee2e2;color:#991b1b}
+.badge.gold{background:#fef3c7;color:#92400e}
+.wallet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.stat-box{background:linear-gradient(135deg,#102b46,#1769aa);color:#fff;padding:16px;border-radius:12px}
+.stat-box.green{background:linear-gradient(135deg,#116530,#1b9a4b)}
+.stat-box.gold{background:linear-gradient(135deg,#b87900,#e59c10)}
+.stat-box small{opacity:0.85;font-size:12px;display:block}
+.stat-box strong{font-size:22px;display:block;margin-top:4px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;background:#f0f6fc;padding:12px 14px;border-radius:10px;border:1px solid #d5e5f5}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{padding:10px;border-bottom:1px solid #e7edf5;text-align:left}
+th{background:#f8fafc;color:var(--navy)}
+footer{background:var(--navy);color:#dce8f5;padding:24px 5%;text-align:center;margin-top:30px}
+a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:#eaf3ff;color:#17568b;border-radius:30px;padding:4px 12px;font-size:12px;font-weight:bold;margin-bottom:10px}
+@media(max-width:650px){form{grid-template-columns:1fr}.full{grid-column:auto}.hero{padding:34px 5%}}
 </style>
 </head>
 <body>
-<header><div class="container nav">
-<a class="logo" href="#"><span class="logo-badge">🔧</span>Radhey Enterprises</a>
-<nav><a href="#services">Services</a><a href="#why">Why Us</a><a href="#process">Process</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></nav>
-<a class="btn secondary nav-cta" href="tel:+919956892916">📞 Call Now</a>
-</div></header>
 
-<main>
-<section class="hero"><div class="container hero-grid">
-<div>
-<div class="eyebrow">⚡ Same-Day Home Service</div>
-<h1>Fast & Reliable <span>Home Repair</span> at Your Doorstep</h1>
-<p>AC, fridge, cooler, washing machine, electrician and plumber services from verified technicians—with transparent pricing and dependable support.</p>
-<div class="actions"><a class="btn primary" href="tel:+919956892916">📞 Call Now</a><a class="btn secondary" href="https://wa.me/919956892916?text=Hi%20Radhey Enterprises%2C%20I%20want%20to%20book%20a%20service.">💬 Book on WhatsApp</a></div>
-<div class="trust"><span>Verified Technicians</span><span>30-Day Warranty</span><span>No Hidden Charges</span></div>
+<header>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div class="brand">Radhey <span>Enterprises</span></div>
+    <span id="dbStatusBadge" class="db-badge">Connecting...</span>
+  </div>
+  
+  <div class="mode-switch">
+    <button type="button" class="mode-btn active" id="btnCustMode" onclick="openCustomerPanel()">👤 Customer</button>
+    <button type="button" class="mode-btn" id="btnAgentMode" onclick="openAgentPanel()">🛠️ Agent Portal</button>
+  </div>
+
+  <nav id="custNav">
+    <a href="#booking">Booking</a>
+    <a href="#complain">Complain</a>
+    <a href="#payment">Payment</a>
+    <a href="#reviews">Agent Rating & Review</a>
+  </nav>
+
+  <nav id="agentNav" class="hidden">
+    <a href="#agentJobs">Customer Details & GPS</a>
+    <a href="#agentWallet">Wallet & Payout</a>
+    <a href="#agentReg">New Agent ID</a>
+  </nav>
+</header>
+
+<!-- =========================================================
+     1. CUSTOMER PANEL
+     ========================================================= -->
+<div id="customerSection">
+  <section class="hero">
+    <span class="pill">Home Appliance & Electrician Care • Maharajganj</span>
+    <h1>AC, Fridge, Washing Machine & Electrician Service</h1>
+    <p>Doorstep repair, installation, gas charging aur electrical fitting ke liye online booking karein aur hamare technicians ki rating dekhein.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn" href="#booking">New Booking</a>
+      <a class="btn secondary" href="#complain">Register Complain</a>
+      <a class="btn green" href="#payment">Pay Online (UPI)</a>
+      <a class="btn secondary" href="#reviews">⭐ Agent Rating & Review</a>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Hamari Services</h2>
+    <div class="grid">
+      <div class="card"><div class="icon">❄️</div><h3>AC Service</h3><p>Installation • Repair • Gas Charging</p></div>
+      <div class="card"><div class="icon">🧊</div><h3>Fridge / Freezer</h3><p>Cooling Issue • Repair • Gas Charging</p></div>
+      <div class="card"><div class="icon">🫧</div><h3>Washing Machine</h3><p>Repair • Spin/Drain Issue • Service</p></div>
+      <div class="card"><div class="icon">⚡</div><h3>Electrician</h3><p>Wiring • Switchboard • Fan & Inverter</p></div>
+    </div>
+  </section>
+
+  <!-- 1. BOOKING -->
+  <section class="wrap" id="booking">
+    <h2>1. Online Service Booking</h2>
+    <div class="card">
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <label>Customer Name *<input name="name" required placeholder="Apna naam likhein"></label>
+        <label>Mobile Number *<input name="phone" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile"></label>
+        <label>Service Category *
+          <select name="appliance" required>
+            <option value="">Select karein</option>
+            <option>AC</option>
+            <option>Fridge / Freezer</option>
+            <option>Washing Machine</option>
+            <option>Electrician</option>
+          </select>
+        </label>
+        <label>Work Type *
+          <select name="service" required>
+            <option value="">Select karein</option>
+            <option>Installation</option>
+            <option>Repair</option>
+            <option>General Service</option>
+            <option>Gas Charging</option>
+          </select>
+        </label>
+        <label>Complete Address *<input name="address" required placeholder="Village, Post, City, PIN"></label>
+        <label>Customer GPS Location *
+          <div style="display:flex;gap:6px;margin-top:5px;">
+            <input name="location" id="customerLocation" style="margin-top:0" placeholder="GPS button dabayein" readonly required>
+            <button type="button" class="btn secondary" onclick="fetchCustomerGPS()" style="white-space:nowrap">📍 Get GPS</button>
+          </div>
+        </label>
+        <label class="full">📸 Appliance / Problem Photo (Optional)
+          <input type="file" id="custPhoto" accept="image/*" onchange="previewCustPhoto(this)">
+          <div class="preview-box" id="custPreviewBox">
+            <img id="custPreviewImg" alt="Preview">
+            <span id="custPhotoName" class="small"></span>
+          </div>
+        </label>
+        <label class="full">Problem Details<textarea name="details" placeholder="Kya dikkat aa rahi hai likhein..."></textarea></label>
+        <div class="full"><button class="btn green" type="submit" style="width:100%;font-size:15px;">✅ Confirm Online Booking</button></div>
+      </form>
+      <div id="bookingSuccessMsg" class="success-banner hidden"></div>
+    </div>
+  </section>
+
+  <!-- 2. COMPLAIN -->
+  <section class="wrap" id="complain">
+    <h2>2. Register Complain</h2>
+    <div class="card">
+      <form id="complainForm" onsubmit="submitComplain(event)">
+        <label>Customer Name *<input name="cname" required placeholder="Apna naam"></label>
+        <label>Mobile Number *<input name="cphone" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile"></label>
+        <label>Appliance / Service *
+          <select name="cservice" required>
+            <option value="">Select karein</option>
+            <option>AC</option>
+            <option>Fridge / Freezer</option>
+            <option>Washing Machine</option>
+            <option>Electrician</option>
+          </select>
+        </label>
+        <label>Address / Location *<input name="caddress" required placeholder="Apna pata likhein"></label>
+        <label class="full">Complain Details *<textarea name="cdetails" required placeholder="Apni shikayat likhein..."></textarea></label>
+        <div class="full"><button class="btn red" type="submit">Submit Online Complain</button></div>
+      </form>
+      <div id="complainSuccessMsg" class="success-banner hidden"></div>
+    </div>
+  </section>
+
+  <!-- 3. PAYMENT -->
+  <section class="wrap" id="payment">
+    <h2>3. Payment (UPI & Cash)</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>📲 Pay via UPI</h3>
+        <p class="muted small">PhonePe, Google Pay, Paytm ya kisi bhi UPI app se payment karein:</p>
+        <div style="display:flex;gap:8px;margin:10px 0;">
+          <input id="merchantUpi" value="9956892916@ybl" readonly style="margin-top:0;font-weight:bold;color:var(--navy)">
+          <button type="button" class="btn secondary" onclick="copyMerchantUpi()">Copy</button>
+        </div>
+        <a class="btn green" href="upi://pay?pa=9956892916@ybl&pn=Radhey%20Enterprises&cu=INR">Pay Now on UPI App</a>
+      </div>
+      <div class="card">
+        <h3>💵 Cash Payment</h3>
+        <p>Technician visit aur kaam poora hone ke baad aap direct Cash bhi de sakte hain.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. AGENT RATING & CUSTOMER REVIEWS -->
+  <section class="wrap" id="reviews">
+    <h2>4. Agent Rating & Customer Reviews</h2>
+    <p class="muted small" style="margin-bottom:14px;">Customer yahan Technicians/Agents ki rating dekh sakte hain aur unke vyavahar (behaviour) par rating aur comment de sakte hain.</p>
+
+    <div class="grid" id="customerAgentRatingsGrid" style="margin-bottom:20px;"></div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>⭐ Agent ko Rating & Behaviour Comment Dein</h3>
+        <form id="reviewForm" onsubmit="submitReview(event)">
+          <label>Aapka Naam (Customer Name) *<input name="rname" required placeholder="Apna naam likhein"></label>
+          <label>Select Agent / Technician *
+            <select name="agentId" id="reviewAgentSelect" required></select>
+          </label>
+          <label>Star Rating Dein *
+            <select name="rating" required>
+              <option value="5">★★★★★ (5 - Bahut Badhiya)</option>
+              <option value="4">★★★★☆ (4 - Achha)</option>
+              <option value="3">★★★☆☆ (3 - Theek-Thak)</option>
+              <option value="2">★★☆☆☆ (2 - Kamzor)</option>
+              <option value="1">★☆☆☆☆ (1 - Kharab)</option>
+            </select>
+          </label>
+          <label>Agent Behaviour (Vyavahar Kaisa Raha?) *
+            <select name="behaviour" required>
+              <option value="Polite & Respectful (Bahut Achha Vyavahar)">😊 Polite & Respectful (Bahut Achha Vyavahar)</option>
+              <option value="On-Time & Fast Service (Samay par kaam)">⚡ On-Time & Fast Service (Samay par kaam)</option>
+              <option value="Clean & Expert Work (Safai se kaam)">🛠️ Clean & Expert Work (Safai se kaam)</option>
+              <option value="Late Arrival / Average Behaviour">😐 Late Arrival / Average Behaviour</option>
+              <option value="Rude / Unprofessional Behaviour">😞 Rude / Unprofessional Behaviour</option>
+            </select>
+          </label>
+          <label class="full">Agent Behaviour Comment *<textarea name="review" required placeholder="Technician ke kaam aur vyavahar (behaviour) ke baare mein likhein..."></textarea></label>
+          <button class="btn full" type="submit">⭐ Submit Agent Rating & Review</button>
+        </form>
+        <div id="reviewSuccessMsg" class="success-banner hidden"></div>
+      </div>
+
+      <div class="card">
+        <h3>💬 Customer Reviews & Behaviour Feedback</h3>
+        <div id="publicReviewsList" style="max-height:420px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </section>
 </div>
-<div class="booking" id="booking"><h3>Book a Service</h3><small>Tell us what you need—we’ll contact you to confirm.</small>
-<form onsubmit="book(event)"><div class="form-row"><input id="name" placeholder="Your Name" required><input id="phone" type="tel" placeholder="Phone Number" required></div>
-<select id="service" required><option value="">Select Service</option><option>AC Repair & Servicing</option><option>Refrigerator / Fridge Repair</option><option>Air Cooler Repair</option><option>Washing Machine Repair</option><option>Electrician Services</option><option>Plumber Services</option></select>
-<input id="location" placeholder="Your Location / Area" required><div class="form-row"><input id="date" type="date" required><input id="time" type="time" required></div>
-<button class="btn primary" type="submit">Book Service →</button><div class="form-note">Your booking opens WhatsApp with the details.</div></form></div>
-</div></section>
 
-<section class="services" id="services"><div class="container"><div class="section-head"><h2>Complete Home Repair Services</h2><p>One trusted team for appliance, electrical and plumbing repairs in Maharajganj.</p></div>
-<div class="grid">
-<div class="card"><div class="icon">❄️</div><h3>AC Repair & Servicing</h3><p>Installation, gas refilling, cooling problems, maintenance and AC servicing.</p><div class="price">Starting ₹599</div><button class="btn secondary" onclick="selectService('AC Repair & Servicing')">Book Service</button></div>
-<div class="card"><div class="icon">🧊</div><h3>Refrigerator Repair</h3><p>Cooling issues, compressor, PCB, thermostat and general fridge repairs.</p><div class="price">Starting ₹300 + item charges</div><button class="btn secondary" onclick="selectService('Refrigerator / Fridge Repair')">Book Service</button></div>
-<div class="card"><div class="icon">💨</div><h3>Air Cooler Repair</h3><p>Motor servicing, pump, cooling, wiring and seasonal maintenance.</p><div class="price">Starting ₹199 + item charges</div><button class="btn secondary" onclick="selectService('Air Cooler Repair')">Book Service</button></div>
-<div class="card"><div class="icon">🧺</div><h3>Washing Machine</h3><p>Front load, top load and semi-automatic repair, installation and servicing.</p><div class="price">Starting ₹299 + item charges</div><button class="btn secondary" onclick="selectService('Washing Machine Repair')">Book Service</button></div>
-<div class="card"><div class="icon">⚡</div><h3>Electrician Services</h3><p>Wiring, short-circuit, switchboard, fan, light fitting and electrical fixes.</p><div class="price">Starting ₹199 + item charges</div><button class="btn secondary" onclick="selectService('Electrician Services')">Book Service</button></div>
-<div class="card"><div class="icon">🚰</div><h3>Plumber Services</h3><p>Leakage repair, pipe fitting, tap repair, drainage and tank cleaning.</p><div class="price">Starting ₹199 + item charges</div><button class="btn secondary" onclick="selectService('Plumber Services')">Book Service</button></div>
-<div class="card"><div class="icon">📹</div><h3>CCTV Camera Services</h3><p>CCTV camera installation, setup, wiring, maintenance and repair for home and shop.</p><div class="price">Contact for quotation</div><button class="btn secondary" onclick="selectService('CCTV Camera Services')">Book Service</button></div>
-</div></div></section>
+<!-- =========================================================
+     2. AGENT ID PORTAL
+     ========================================================= -->
+<div id="agentSection" class="hidden">
 
-<section class="why" id="why"><div class="container"><div class="section-head"><h2>Why Customers Choose Radhey Enterprises</h2><p>Simple service, skilled technicians and clear communication.</p></div><div class="why-grid">
-<div class="why-card"><div class="why-icon">⏱️</div><strong>30-Minute Arrival</strong><span>Fast doorstep response in selected service areas.</span></div>
-<div class="why-card"><div class="why-icon">🧑‍🔧</div><strong>Verified Technicians</strong><span>Experienced professionals for reliable repairs.</span></div>
-<div class="why-card"><div class="why-icon">🛡️</div><strong>30-Day Warranty</strong><span>Service warranty on eligible repairs.</span></div>
-<div class="why-card"><div class="why-icon">💰</div><strong>Transparent Pricing</strong><span>No hidden charges; approve work before repair.</span></div>
-</div></div></section>
+  <section class="wrap">
+    <h2>🛠️ Agent ID Login & Profile</h2>
+    <div class="card">
+      <label>Agent ID ya Registered Mobile Number Dalein *
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+          <input type="text" id="loginAgentInput" value="AG-101" placeholder="e.g. AG-101 ya 9956892916" style="margin-top:0;max-width:260px;" oninput="lookupAgent()">
+          <button type="button" class="btn" onclick="lookupAgent()">Open Agent ID Dashboard</button>
+        </div>
+      </label>
+      <p class="muted small" style="margin-top:6px;">Default Agent ID: <b>AG-101</b> (ya Mobile: <b>9956892916</b>)</p>
 
-<section id="process"><div class="container"><div class="section-head"><h2>How It Works</h2><p>Getting your home problem fixed takes just three simple steps.</p></div><div class="steps">
-<div class="step"><div class="num">1</div><h3>Book Online or Call</h3><p>Choose a service through the form, WhatsApp or phone.</p></div>
-<div class="step"><div class="num">2</div><h3>Home Inspection</h3><p>A technician visits, checks the issue and explains the repair.</p></div>
-<div class="step"><div class="num">3</div><h3>Fast Repair</h3><p>Approve the estimate and get the repair completed efficiently.</p></div>
-</div></div></section>
+      <div id="agentProfileCard" class="agent-lookup-card">
+        <img id="displayAgentPhoto" src="" alt="Agent Photo">
+        <div>
+          <span class="badge" id="displayAgentIdBadge">✓ Agent ID: AG-101</span>
+          <span class="badge gold" id="displayAgentRatingBadge" style="margin-left:6px;">★ 5.0</span>
+          <h3 id="displayAgentName" style="margin:4px 0;">Ravi Kumar (Radhey Enterprises)</h3>
+          <p id="displayAgentInfo" class="small muted" style="margin:0;">📞 9956892916 • 📍 Maharajganj, UP (273303)</p>
+        </div>
+      </div>
+      <p id="agentNotFoundMsg" class="small hidden" style="color:var(--red);margin-top:8px;">Agent ID nahi mili. Niche New Agent ID banayein.</p>
+    </div>
+  </section>
 
-<section class="reviews" id="reviews"><div class="container"><div class="section-head"><h2>What Our Customers Say</h2><p>Sample review cards—replace these with your verified customer reviews.</p></div><div class="review-grid">
-<div class="review"><div class="stars">★★★★★</div><p>“The technician arrived quickly and fixed my AC cooling issue. The pricing was explained clearly.”</p><b>Rahul S.</b></div>
-<div class="review"><div class="stars">★★★★★</div><p>“Booked a washing machine service over WhatsApp. Smooth experience and polite technician.”</p><b>Neha P.</b></div>
-<div class="review"><div class="stars">★★★★★</div><p>“Our kitchen tap leakage was repaired the same day. Very convenient doorstep service.”</p><b>Amit K.</b></div>
-</div></div></section>
+  <div id="agentDashboard">
 
-<section class="contact" id="contact"><div class="container contact-grid"><div><h2>Need a Repair Today?</h2><p>Call us or send your service details on WhatsApp. We’ll help you schedule a convenient visit.</p><div class="actions"><a class="btn primary" href="tel:+919956892916">📞 +91 99568 92916</a><a class="btn" style="background:#18b95a;color:#fff" href="https://wa.me/919956892916">💬 WhatsApp</a></div></div>
-<div class="contact-info"><div class="info"><b>📍 Service Area</b><span>Maharajganj, Uttar Pradesh – 273303 & nearby areas</span></div><div class="info"><b>🕐 Working Hours</b><span>8:00 AM – 9:00 PM, all days</span></div><div class="info"><b>🏠 Address</b><span>Maharajganj, Uttar Pradesh – 273303</span></div></div></div></section>
-</main>
+    <section class="wrap" id="agentJobs">
+      <h2>Customer Bookings, Details & Live GPS</h2>
+      <div id="customerJobsList"></div>
+    </section>
 
-<footer><div class="container"><div class="footer-grid"><div><div class="footer-brand">🔧 Radhey Enterprises</div><p style="margin-top:7px;font-size:14px">Reliable home appliance repair, electrician and plumbing services.</p></div><div><div class="footer-title">Quick Links</div><div class="footer-links"><a href="#services">Services</a><a href="#why">Why Us</a><a href="#process">How It Works</a><a href="#contact">Contact</a></div></div><div><div class="footer-title">Contact</div><div class="footer-links"><a href="tel:+919956892916">+91 99568 92916</a><a href="https://wa.me/919956892916">WhatsApp</a><span>8 AM – 9 PM</span></div></div></div><div class="copy">© 2026 Radhey Enterprises. All rights reserved.</div></div></footer>
+    <section class="wrap" id="agentWallet">
+      <h2>Agent Wallet & Automatic Bank Payout</h2>
+      <div class="wallet-grid">
+        <div class="stat-box">
+          <small>Wallet Balance</small>
+          <strong id="walletBal">₹ 4,850.00</strong>
+        </div>
+        <div class="stat-box green">
+          <small>Total Bank Settled</small>
+          <strong>₹ 18,400.00</strong>
+        </div>
+        <div class="stat-box gold">
+          <small>Auto-Payout Status</small>
+          <strong id="nextPayoutText">Daily • 8:00 PM</strong>
+        </div>
+      </div>
 
-<div class="floating"><a class="float-btn call" href="tel:+919956892916" aria-label="Call">☎</a><a class="float-btn wa" href="https://wa.me/919956892916" aria-label="WhatsApp">☘</a></div>
+      <div class="grid">
+        <div class="card">
+          <h3>🏦 Bank Account & Auto-Payout Setup</h3>
+          <form id="bankForm" onsubmit="saveBankSetup(event)">
+            <label>Account Holder Name *<input name="accName" id="accName" required placeholder="Passbook wala naam"></label>
+            <label>Bank Name *<input name="bankName" id="bankName" required placeholder="SBI / PNB / HDFC"></label>
+            <label>Account Number *<input name="accNum" id="accNum" required inputmode="numeric" placeholder="Account Number"></label>
+            <label>IFSC Code *<input name="ifsc" id="ifsc" required placeholder="SBIN0001234" style="text-transform:uppercase"></label>
+            <label class="full">Agent UPI ID (Instant Payout ke liye)<input name="agentUpi" id="agentUpi" placeholder="agent@upi"></label>
+
+            <div class="full switch-row">
+              <div>
+                <strong>⚡ Automatic Bank Payout</strong><br>
+                <span class="muted small">₹500+ hote hi bank mein auto-transfer</span>
+              </div>
+              <input type="checkbox" id="autoPayoutToggle" checked style="width:22px;height:22px;margin:0">
+            </div>
+
+            <label class="full">Auto-Payout Schedule
+              <select name="payoutCycle" id="payoutCycle">
+                <option value="Daily (8:00 PM)">Daily (Roz raat 8:00 PM)</option>
+                <option value="Instant (Above ₹500)">Instant (₹500+ par turant)</option>
+                <option value="Weekly (Monday)">Weekly (Har Somwar)</option>
+              </select>
+            </label>
+            <button type="submit" class="btn full">Save Bank & Auto-Payout</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>💸 Instant Withdraw & History</h3>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <input type="number" id="withdrawAmt" value="1000" min="100" style="margin-top:0">
+            <button type="button" class="btn green" onclick="processWithdraw()" style="white-space:nowrap">Withdraw Now</button>
+          </div>
+          <table>
+            <thead><tr><th>Date</th><th>Mode</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="payoutTable">
+              <tr><td>12 Dec</td><td>Auto IMPS</td><td>₹ 2,100</td><td><span class="badge">Paid</span></td></tr>
+              <tr><td>10 Dec</td><td>UPI Auto</td><td>₹ 1,450</td><td><span class="badge">Paid</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="wrap" id="agentReg">
+    <h2>Create New Agent ID (Photo ke sath)</h2>
+    <div class="card">
+      <form id="agentForm" onsubmit="registerNewAgent(event)">
+        <label>Agent Name *<input name="aname" required placeholder="Technician naam"></label>
+        <label>Mobile Number *<input name="amobile" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile"></label>
+        <label>City / District *<input name="city" required placeholder="Maharajganj"></label>
+        <label>PIN Code *<input name="pin" required inputmode="numeric" placeholder="273303"></label>
+        <label class="full">Services *<input name="offered" required placeholder="AC, Fridge, Washing Machine, Electrician"></label>
+        <label class="full">📸 Agent Profile Photo Upload *
+          <input type="file" id="agentPhotoInput" accept="image/*" required onchange="previewAgentPhoto(this)">
+          <div class="preview-box" id="agentPreviewBox">
+            <img id="agentPreviewImg" alt="Preview">
+            <span id="agentPhotoName" class="small"></span>
+          </div>
+        </label>
+        <button class="btn full" type="submit">Generate Agent ID & Save Photo</button>
+      </form>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <b>Radhey Enterprises</b> • AC, Fridge, Washing Machine & Electrician Service<br>
+  Munderakala, Maharajganj, UP (273303) • Call: <a style="color:#ffd27a" href="tel:9956892916">9956892916</a>
+</footer>
+
+<!-- Firebase Compat SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-function selectService(service){document.getElementById('service').value=service;document.getElementById('booking').scrollIntoView({behavior:'smooth',block:'center'});}
-function book(e){
- e.preventDefault();
- const name=document.getElementById('name').value, phone=document.getElementById('phone').value, service=document.getElementById('service').value, location=document.getElementById('location').value, date=document.getElementById('date').value, time=document.getElementById('time').value;
- const msg=`Hi Radhey Enterprises, I want to book a service.%0A%0AName: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0AService: ${encodeURIComponent(service)}%0ALocation: ${encodeURIComponent(location)}%0ADate: ${encodeURIComponent(date)}%0ATime: ${encodeURIComponent(time)}`;
- window.open('https://wa.me/919956892916?text='+msg,'_blank');
+const firebaseConfig = {
+  apiKey: "AIzaSyC_9Ac0tS24ht1vyku8KnF2ajds91aMMFM",
+  authDomain: "radhey-enterprises.firebaseapp.com",
+  projectId: "radhey-enterprises",
+  storageBucket: "radhey-enterprises.firebasestorage.app",
+  messagingSenderId: "731949939122",
+  appId: "1:731949939122:web:744928bba21a4d54e10cab",
+  measurementId: "G-9R0YMB5C9C"
+};
+
+var db = null;
+var isFirebaseLive = false;
+
+try {
+  if (typeof firebase !== 'undefined') {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    isFirebaseLive = true;
+    var badge = document.getElementById('dbStatusBadge');
+    badge.textContent = '● Firebase Live';
+    badge.classList.add('live');
+  }
+} catch (e) {
+  isFirebaseLive = false;
+  document.getElementById('dbStatusBadge').textContent = 'Local Mode';
 }
+
+function makeDefaultAvatar() {
+  try {
+    var c = document.createElement('canvas');
+    c.width = 120; c.height = 120;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#102b46';
+    ctx.fillRect(0, 0, 120, 120);
+    ctx.fillStyle = '#ffb52e';
+    ctx.beginPath(); ctx.arc(60, 44, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(60, 108, 36, Math.PI, 0); ctx.fill();
+    return c.toDataURL();
+  } catch (e) { return ''; }
+}
+
+var defaultAvatarImg = makeDefaultAvatar();
+var memStore = {};
+function safeGet(key) {
+  try {
+    var val = window.localStorage.getItem(key);
+    return val ? JSON.parse(val) : (memStore[key] || null);
+  } catch (e) { return memStore[key] || null; }
+}
+function safeSet(key, val) {
+  memStore[key] = val;
+  try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+var currentBalance = 4850;
+var uploadedAgentPhotoBase64 = '';
+var uploadedCustPhotoBase64 = '';
+
+var agentsList = safeGet('radhey_agents_list') || [
+  {
+    id: "AG-101",
+    name: "Ravi Kumar (Radhey Enterprises)",
+    phone: "9956892916",
+    city: "Maharajganj, UP (273303)",
+    services: "AC, Fridge, Washing Machine, Electrician",
+    photo: defaultAvatarImg
+  }
+];
+
+var reviewsList = safeGet('radhey_reviews_list') || [
+  {
+    customerName: "Rajesh Verma",
+    agentId: "AG-101",
+    agentName: "Ravi Kumar (Radhey Enterprises)",
+    rating: 5,
+    behaviour: "Polite & Respectful (Bahut Achha Vyavahar)",
+    comment: "Technician ka vyavahar bahut achha tha aur AC gas charging bilkul samay par aur safai se ki.",
+    date: "13 Dec 2026"
+  }
+];
+
+var jobsList = safeGet('radhey_jobs') || [
+  {
+    bookingId: "BK-1001",
+    type: "Booking",
+    name: "Amit Sharma",
+    phone: "9876543210",
+    service: "AC - Gas Charging",
+    address: "Munderakala, Maharajganj",
+    gps: "27.1436, 83.5620",
+    details: "Split AC cooling kam kar raha hai",
+    photo: ""
+  }
+];
+
+// LIVE SYNC FROM FIREBASE CLOUD
+if (isFirebaseLive && db) {
+  db.collection('jobs').orderBy('createdAt', 'desc').onSnapshot(function(snap) {
+    if (!snap.empty) {
+      jobsList = snap.docs.map(function(doc) { return doc.data(); });
+      safeSet('radhey_jobs', jobsList);
+      renderJobsForAgent();
+    }
+  });
+  db.collection('agents').onSnapshot(function(snap) {
+    if (!snap.empty) {
+      agentsList = snap.docs.map(function(doc) { return doc.data(); });
+      safeSet('radhey_agents_list', agentsList);
+      renderCustomerReviewsAndRatings();
+      lookupAgent();
+    }
+  });
+  db.collection('reviews').orderBy('createdAt', 'desc').onSnapshot(function(snap) {
+    if (!snap.empty) {
+      reviewsList = snap.docs.map(function(doc) { return doc.data(); });
+      safeSet('radhey_reviews_list', reviewsList);
+      renderCustomerReviewsAndRatings();
+    }
+  });
+}
+
+function openCustomerPanel() {
+  document.getElementById('customerSection').classList.remove('hidden');
+  document.getElementById('agentSection').classList.add('hidden');
+  document.getElementById('custNav').classList.remove('hidden');
+  document.getElementById('agentNav').classList.add('hidden');
+  document.getElementById('btnCustMode').classList.add('active');
+  document.getElementById('btnAgentMode').classList.remove('active');
+  renderCustomerReviewsAndRatings();
+  window.scrollTo(0, 0);
+}
+
+function openAgentPanel() {
+  document.getElementById('customerSection').classList.add('hidden');
+  document.getElementById('agentSection').classList.remove('hidden');
+  document.getElementById('custNav').classList.add('hidden');
+  document.getElementById('agentNav').classList.remove('hidden');
+  document.getElementById('btnCustMode').classList.remove('active');
+  document.getElementById('btnAgentMode').classList.add('active');
+  lookupAgent();
+  window.scrollTo(0, 0);
+}
+
+function lookupAgent() {
+  var q = document.getElementById('loginAgentInput').value.trim().toUpperCase();
+  var profileCard = document.getElementById('agentProfileCard');
+  var dashboard = document.getElementById('agentDashboard');
+  var notFound = document.getElementById('agentNotFoundMsg');
+
+  var ag = null;
+  for (var i = 0; i < agentsList.length; i++) {
+    if (agentsList[i].id.toUpperCase() === q || agentsList[i].phone === q) {
+      ag = agentsList[i];
+      break;
+    }
+  }
+
+  if (ag) {
+    var stats = getAgentStats(ag.id);
+    document.getElementById('displayAgentIdBadge').textContent = '✓ Agent ID: ' + ag.id;
+    document.getElementById('displayAgentRatingBadge').textContent = '★ ' + stats.avg + ' (' + stats.count + ' Reviews)';
+    document.getElementById('displayAgentPhoto').src = ag.photo || defaultAvatarImg;
+    document.getElementById('displayAgentName').textContent = ag.name;
+    document.getElementById('displayAgentInfo').textContent = '📞 ' + ag.phone + ' • 📍 ' + ag.city + ' • 🛠️ ' + ag.services;
+    profileCard.classList.remove('hidden');
+    dashboard.classList.remove('hidden');
+    notFound.classList.add('hidden');
+    renderJobsForAgent();
+  } else {
+    profileCard.classList.add('hidden');
+    dashboard.classList.add('hidden');
+    if (q.length >= 4) notFound.classList.remove('hidden');
+    else notFound.classList.add('hidden');
+  }
+}
+
+function getAgentStats(agentId) {
+  var count = 0, sum = 0;
+  for (var i = 0; i < reviewsList.length; i++) {
+    if (reviewsList[i].agentId === agentId) {
+      count++;
+      sum += Number(reviewsList[i].rating);
+    }
+  }
+  return count === 0 ? { avg: "5.0", count: 0 } : { avg: (sum / count).toFixed(1), count: count };
+}
+
+function renderJobsForAgent() {
+  var list = document.getElementById('customerJobsList');
+  if (jobsList.length === 0) {
+    list.innerHTML = '<div class="card"><p class="muted">Abhi koi nayi booking nahi hai.</p></div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < jobsList.length; i++) {
+    var j = jobsList[i];
+    var hasCoords = j.gps && j.gps.indexOf(',') !== -1;
+    var mapLink = hasCoords
+      ? 'https://www.google.com/maps?q=' + j.gps.replace(/\s/g, '')
+      : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(j.address);
+    var badgeClass = j.type === 'Complain' ? 'badge red' : 'badge blue';
+
+    html += '<div class="cust-job-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+        '<strong style="font-size:17px;color:var(--navy)">👤 ' + j.name + ' <span class="muted small">(' + (j.bookingId || 'WEB') + ')</span></strong>' +
+        '<span class="' + badgeClass + '">' + j.type + ': ' + j.service + '</span>' +
+      '</div>' +
+      '<p class="small" style="margin:6px 0;">📍 <b>Address:</b> ' + j.address + '</p>' +
+      '<p class="small" style="margin:6px 0;">📝 <b>Problem:</b> ' + j.details + '</p>' +
+      (j.photo ? '<img src="' + j.photo + '" style="width:95px;height:95px;object-fit:cover;border-radius:8px;margin:6px 0;border:1px solid #ccc">' : '') +
+      '<div class="job-meta">' +
+        '<a class="btn green" href="tel:' + j.phone + '">📞 Call Customer: ' + j.phone + '</a>' +
+        '<a class="btn" href="' + mapLink + '" target="_blank" rel="noopener">🗺️ Open Customer GPS</a>' +
+      '</div>' +
+    '</div>';
+  }
+  list.innerHTML = html;
+}
+
+function renderCustomerReviewsAndRatings() {
+  var select = document.getElementById('reviewAgentSelect');
+  var ratingGrid = document.getElementById('customerAgentRatingsGrid');
+  var feed = document.getElementById('publicReviewsList');
+
+  var optHtml = '', cardHtml = '';
+  for (var i = 0; i < agentsList.length; i++) {
+    var ag = agentsList[i];
+    var stats = getAgentStats(ag.id);
+    var rounded = Math.round(Number(stats.avg));
+    var stars = '';
+    for (var s = 0; s < 5; s++) stars += (s < rounded ? '★' : '☆');
+
+    optHtml += '<option value="' + ag.id + '">' + ag.name + ' (' + ag.id + ')</option>';
+    cardHtml += '<div class="agent-rating-card">' +
+      '<img src="' + (ag.photo || defaultAvatarImg) + '" alt="' + ag.name + '">' +
+      '<div>' +
+        '<span class="badge blue">' + ag.id + '</span>' +
+        '<h3 style="margin:4px 0 2px;font-size:17px;">' + ag.name + '</h3>' +
+        '<div class="stars">' + stars + ' <strong style="color:var(--ink);font-size:15px;">' + stats.avg + '/5</strong> <span class="muted small">(' + stats.count + ' Reviews)</span></div>' +
+        '<p class="small muted" style="margin:3px 0 0;">🛠️ ' + ag.services + '</p>' +
+      '</div>' +
+    '</div>';
+  }
+  select.innerHTML = optHtml;
+  ratingGrid.innerHTML = cardHtml;
+
+  var revHtml = '';
+  for (var r = 0; r < reviewsList.length; r++) {
+    var item = reviewsList[r];
+    var rStars = '';
+    for (var k = 0; k < 5; k++) rStars += (k < Number(item.rating) ? '★' : '☆');
+    revHtml += '<div class="review-item">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
+        '<strong>👤 ' + item.customerName + '</strong>' +
+        '<span class="stars" style="font-size:14px;">' + rStars + ' (' + item.rating + '/5)</span>' +
+      '</div>' +
+      '<div style="margin:5px 0;">' +
+        '<span class="badge blue">Agent: ' + item.agentName + ' (' + item.agentId + ')</span> ' +
+        '<span class="badge gold">' + item.behaviour + '</span>' +
+      '</div>' +
+      '<p class="small" style="margin:6px 0 2px;color:var(--ink);">“' + item.comment + '”</p>' +
+      '<span class="muted" style="font-size:11px;">' + (item.date || 'Verified Service') + '</span>' +
+    '</div>';
+  }
+  feed.innerHTML = revHtml;
+}
+
+// Compress image slightly so it fits comfortably in Firestore document limits
+function compressAndReadImage(file, callback) {
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement('canvas');
+      var maxW = 360;
+      var scale = img.width > maxW ? (maxW / img.width) : 1;
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL('image/jpeg', 0.72));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function previewCustPhoto(input) {
+  var file = input.files[0];
+  if (!file) return;
+  compressAndReadImage(file, function(compressedDataUrl) {
+    uploadedCustPhotoBase64 = compressedDataUrl;
+    document.getElementById('custPreviewImg').src = compressedDataUrl;
+    document.getElementById('custPhotoName').textContent = file.name;
+    document.getElementById('custPreviewBox').style.display = 'flex';
+  });
+}
+
+function previewAgentPhoto(input) {
+  var file = input.files[0];
+  if (!file) return;
+  compressAndReadImage(file, function(compressedDataUrl) {
+    uploadedAgentPhotoBase64 = compressedDataUrl;
+    document.getElementById('agentPreviewImg').src = compressedDataUrl;
+    document.getElementById('agentPhotoName').textContent = file.name;
+    document.getElementById('agentPreviewBox').style.display = 'flex';
+  });
+}
+
+function fetchCustomerGPS() {
+  var out = document.getElementById('customerLocation');
+  if (!navigator.geolocation) { alert('Browser mein GPS support nahi hai'); return; }
+  out.value = 'GPS nikal raha hai...';
+  navigator.geolocation.getCurrentPosition(function(p) {
+    out.value = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6);
+  }, function() {
+    out.value = 'Location permission denied';
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+function copyMerchantUpi() {
+  var upi = document.getElementById('merchantUpi').value;
+  if (navigator.clipboard) navigator.clipboard.writeText(upi);
+  alert('UPI Copied: ' + upi);
+}
+
+function submitBooking(e) {
+  e.preventDefault();
+  var f = e.target;
+  var newId = 'BK-' + (1001 + jobsList.length);
+  var jobObj = {
+    bookingId: newId,
+    type: "Booking",
+    name: f.name.value,
+    phone: f.phone.value,
+    service: f.appliance.value + ' - ' + f.service.value,
+    address: f.address.value,
+    gps: f.location.value,
+    details: f.details.value || 'No extra details',
+    photo: uploadedCustPhotoBase64,
+    createdAt: Date.now()
+  };
+  jobsList.unshift(jobObj);
+  safeSet('radhey_jobs', jobsList);
+  if (isFirebaseLive && db) db.collection('jobs').doc(newId).set(jobObj);
+
+  var banner = document.getElementById('bookingSuccessMsg');
+  banner.textContent = '✅ Booking Confirmed! Booking ID: ' + newId + '. Technician ko live portal par details aur GPS mil gaya hai.';
+  banner.classList.remove('hidden');
+  f.reset();
+  uploadedCustPhotoBase64 = '';
+  document.getElementById('custPreviewBox').style.display = 'none';
+}
+
+function submitComplain(e) {
+  e.preventDefault();
+  var f = e.target;
+  var newId = 'CMP-' + (101 + jobsList.length);
+  var jobObj = {
+    bookingId: newId,
+    type: "Complain",
+    name: f.cname.value,
+    phone: f.cphone.value,
+    service: f.cservice.value,
+    address: f.caddress.value,
+    gps: "",
+    details: f.cdetails.value,
+    photo: "",
+    createdAt: Date.now()
+  };
+  jobsList.unshift(jobObj);
+  safeSet('radhey_jobs', jobsList);
+  if (isFirebaseLive && db) db.collection('jobs').doc(newId).set(jobObj);
+
+  var banner = document.getElementById('complainSuccessMsg');
+  banner.textContent = '✅ Complain Registered! Complain ID: ' + newId + '. Agent Portal par update ho gaya hai.';
+  banner.classList.remove('hidden');
+  f.reset();
+}
+
+function submitReview(e) {
+  e.preventDefault();
+  var f = e.target;
+  var agId = f.agentId.value;
+  var agObj = agentsList[0];
+  for (var i = 0; i < agentsList.length; i++) {
+    if (agentsList[i].id === agId) { agObj = agentsList[i]; break; }
+  }
+  var revObj = {
+    customerName: f.rname.value,
+    agentId: agObj.id,
+    agentName: agObj.name,
+    rating: Number(f.rating.value),
+    behaviour: f.behaviour.value,
+    comment: f.review.value,
+    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    createdAt: Date.now()
+  };
+  reviewsList.unshift(revObj);
+  safeSet('radhey_reviews_list', reviewsList);
+  if (isFirebaseLive && db) db.collection('reviews').add(revObj);
+
+  renderCustomerReviewsAndRatings();
+  var banner = document.getElementById('reviewSuccessMsg');
+  banner.textContent = '⭐ Dhanyawad ' + f.rname.value + '! Aapki ' + f.rating + '/5 rating aur Agent behaviour comment live ho gaya hai.';
+  banner.classList.remove('hidden');
+  f.reset();
+}
+
+function registerNewAgent(e) {
+  e.preventDefault();
+  var f = e.target;
+  var newAgentId = 'AG-' + (101 + agentsList.length);
+  var agObj = {
+    id: newAgentId,
+    name: f.aname.value,
+    phone: f.amobile.value,
+    city: f.city.value + ' (' + f.pin.value + ')',
+    services: f.offered.value,
+    photo: uploadedAgentPhotoBase64 || defaultAvatarImg
+  };
+  agentsList.push(agObj);
+  safeSet('radhey_agents_list', agentsList);
+  if (isFirebaseLive && db) db.collection('agents').doc(newAgentId).set(agObj);
+
+  renderCustomerReviewsAndRatings();
+  alert('✅ New Agent ID Created & Saved to Firebase: ' + newAgentId);
+  document.getElementById('loginAgentInput').value = newAgentId;
+  lookupAgent();
+  f.reset();
+  document.getElementById('agentPreviewBox').style.display = 'none';
+}
+
+function saveBankSetup(e) {
+  e.preventDefault();
+  var f = e.target;
+  var isAuto = document.getElementById('autoPayoutToggle').checked ? 'ON' : 'OFF';
+  var bankObj = {
+    accName: f.accName.value,
+    bankName: f.bankName.value,
+    accNum: f.accNum.value,
+    ifsc: f.ifsc.value,
+    agentUpi: f.agentUpi.value,
+    payoutCycle: f.payoutCycle.value,
+    isAuto: isAuto
+  };
+  safeSet('radhey_bank', bankObj);
+  if (isFirebaseLive && db) db.collection('banks').doc(document.getElementById('loginAgentInput').value.trim()).set(bankObj);
+  document.getElementById('nextPayoutText').textContent = isAuto === 'ON' ? f.payoutCycle.value : 'Manual Mode';
+  alert('✅ Bank Account aur Auto-Payout settings save ho gayi hain!');
+}
+
+function processWithdraw() {
+  var amt = Number(document.getElementById('withdrawAmt').value);
+  var bank = safeGet('radhey_bank');
+  if (!bank || !bank.accNum) { alert('Pehle Bank Account save karein.'); return; }
+  if (amt < 100 || amt > currentBalance) { alert('Sahi amount dalein.'); return; }
+  currentBalance -= amt;
+  document.getElementById('walletBal').textContent = '₹ ' + currentBalance.toLocaleString('en-IN') + '.00';
+  document.getElementById('payoutTable').insertAdjacentHTML('afterbegin', '<tr><td>Today</td><td>Instant</td><td>₹ ' + amt + '</td><td><span class="badge">Processing</span></td></tr>');
+  alert('✅ ₹' + amt + ' ka payout request submit ho gaya hai.');
+}
+
+renderCustomerReviewsAndRatings();
 </script>
-</body></html>
+</body>
+</html>
