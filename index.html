@@ -5,55 +5,78 @@
 <meta name="theme-color" content="#102b46">
 <title>Radhey Enterprises | AC, Fridge, Washing Machine & Electrician Service</title>
 <style>
-:root{--navy:#102b46;--blue:#1769aa;--gold:#ffb52e;--bg:#f4f7fb;--ink:#172536;--muted:#637286;--green:#16803c;--red:#c81e1e}
+:root{--navy:#102b46;--blue:#1769aa;--gold:#ffb52e;--bg:#f4f7fb;--ink:#172536;--muted:#637286;--green:#16803c;--red:#c81e1e;--purple:#5b21b6}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
 header{background:var(--navy);color:white;padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
-.brand{font-size:22px;font-weight:800}.brand span{color:var(--gold)}
-.mode-switch{display:flex;background:#0a1d30;padding:4px;border-radius:10px;gap:6px}
+.brand{font-size:22px;font-weight:800;user-select:none}.brand span{color:var(--gold)}
+.mode-switch{display:flex;align-items:center;background:#0a1d30;padding:4px;border-radius:10px;gap:6px}
 .mode-btn{border:0;padding:10px 16px;border-radius:7px;font-weight:700;font-size:14px;cursor:pointer;background:transparent;color:#cbd5e1}
 .mode-btn.active{background:var(--gold);color:#102b46}
+.admin-mini-logo{border:1px solid #334155;background:#132f4c;color:#cbd5e1;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:0.2s}
+.admin-mini-logo:hover,.admin-mini-logo.active{background:var(--purple);color:#fff;border-color:#a855f7}
+.admin-mini-logo svg{width:19px;height:19px;fill:currentColor}
 nav{display:flex;gap:14px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-weight:600;font-size:14px}
 .hero{padding:42px 5%;background:linear-gradient(115deg,#102b46,#1769aa);color:white}
 .hero h1{font-size:clamp(25px,4.5vw,42px);line-height:1.15;max-width:740px;margin:0 0 12px}.hero p{max-width:650px;color:#eaf3ff;font-size:16px}
-.btn{display:inline-block;border:0;border-radius:9px;padding:11px 16px;background:var(--gold);color:#182638;font-weight:800;text-decoration:none;cursor:pointer;font-size:14px;text-align:center}
+.btn{display:inline-block;border:0;border-radius:9px;padding:10px 15px;background:var(--gold);color:#182638;font-weight:800;text-decoration:none;cursor:pointer;font-size:13px;text-align:center}
 .btn.secondary{background:#fff;color:var(--navy);border:1px solid #d6dfeb}
 .btn.green{background:var(--green);color:#fff}
 .btn.red{background:var(--red);color:#fff}
-.wrap{max-width:1120px;margin:auto;padding:26px 5%}
+.btn.purple{background:var(--purple);color:#fff}
+.wrap{max-width:1140px;margin:auto;padding:26px 5%}
 h2{color:var(--navy);font-size:23px;margin:0 0 14px}.muted{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
 .card{background:white;border-radius:15px;padding:20px;box-shadow:0 5px 22px #102b4610;border:1px solid #e7edf5}
 .card h3{margin:0 0 8px;color:var(--navy)}.icon{font-size:28px}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-label{display:block;font-size:14px;font-weight:700;color:#34465b}input,select,textarea{width:100%;margin-top:5px;padding:11px;border:1px solid #cbd6e3;border-radius:8px;font:inherit;background:white}
-textarea{min-height:80px;resize:vertical}.full{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:700;color:#34465b}input,select,textarea{width:100%;margin-top:5px;padding:10px;border:1px solid #cbd6e3;border-radius:8px;font:inherit;background:white}
+textarea{min-height:75px;resize:vertical}.full{grid-column:1/-1}
 .hidden{display:none !important}
 .success-banner{background:#dcfce7;border:1px solid #86efac;color:#166534;padding:14px;border-radius:10px;margin-top:14px;font-weight:700}
+.error-banner{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:12px;border-radius:10px;margin-top:12px;font-weight:700;font-size:14px}
 .db-badge{font-size:11px;padding:4px 9px;border-radius:20px;background:#fef3c7;color:#92400e;font-weight:700}
 .db-badge.live{background:#dcfce7;color:#166534}
 .preview-box{margin-top:8px;display:none;align-items:center;gap:12px;background:#f8fafc;padding:8px;border-radius:8px;border:1px dashed #cbd6e3}
 .preview-box img{width:65px;height:65px;object-fit:cover;border-radius:8px;border:1px solid #ccc}
-.agent-lookup-card{display:flex;align-items:center;gap:14px;background:#eef6ff;border:1px solid #bfdbfe;padding:14px;border-radius:12px;margin-top:14px}
+.agent-lookup-card{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;background:#eef6ff;border:1px solid #bfdbfe;padding:14px;border-radius:12px}
 .agent-lookup-card img,.agent-rating-card img{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid var(--blue);background:#102b46}
 .agent-rating-card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e2e8f0;padding:16px;border-radius:14px;box-shadow:0 4px 14px #102b460c}
 .stars{color:#f59e0b;font-size:17px;letter-spacing:1px}
+.star-picker{display:flex;gap:6px;margin-top:6px;align-items:center}
+.star-btn{border:1px solid #cbd6e3;background:#fff;color:#cbd5e1;font-size:24px;line-height:1;padding:6px 10px;border-radius:8px;cursor:pointer;transition:0.15s}
+.star-btn.selected{color:#f59e0b;border-color:#f59e0b;background:#fffbeb}
 .review-item{background:#f8fafc;border-left:4px solid var(--gold);padding:14px;border-radius:10px;margin-bottom:12px}
-.cust-job-card{border-left:5px solid var(--blue);background:#fff;padding:16px;border-radius:12px;box-shadow:0 3px 12px #0000000d;margin-bottom:14px}
+.cust-job-card{border-left:5px solid #e59c10;background:#fff;padding:14px;border-radius:12px;box-shadow:0 3px 12px #0000000d;margin-bottom:12px}
+.cust-job-card.done{border-left-color:var(--green)}
+.cust-job-card.blocked{border-left-color:var(--red);background:#fff5f5}
 .job-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#dcfce7;color:#166534}
 .badge.blue{background:#dbeafe;color:#1e40af}
 .badge.red{background:#fee2e2;color:#991b1b}
 .badge.gold{background:#fef3c7;color:#92400e}
-.wallet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
-.stat-box{background:linear-gradient(135deg,#102b46,#1769aa);color:#fff;padding:16px;border-radius:12px}
+.badge.purple{background:#ede9fe;color:#5b21b6}
+.wallet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.stat-box{background:linear-gradient(135deg,#102b46,#1769aa);color:#fff;padding:16px;border-radius:12px;transition:transform 0.15s}
+.stat-box.clickable{cursor:pointer;border:2px solid #93c5fd}
+.stat-box.clickable:hover{transform:translateY(-2px);box-shadow:0 8px 20px #102b4630}
 .stat-box.green{background:linear-gradient(135deg,#116530,#1b9a4b)}
+.stat-box.green.clickable{border-color:#86efac}
 .stat-box.gold{background:linear-gradient(135deg,#b87900,#e59c10)}
-.stat-box small{opacity:0.85;font-size:12px;display:block}
-.stat-box strong{font-size:22px;display:block;margin-top:4px}
+.stat-box.gold.clickable{border-color:#fde047}
+.stat-box.purple{background:linear-gradient(135deg,#4c1d95,#7c3aed)}
+.stat-box small{opacity:0.95;font-size:12px;display:block}
+.stat-box strong{font-size:24px;display:block;margin-top:4px}
+.stat-box span.sub{font-size:12px;opacity:0.9;display:block;margin-top:3px}
+.search-bar-box{background:#fff;border:2px solid #c4b5fd;border-radius:14px;padding:16px;margin-bottom:18px;box-shadow:0 4px 16px #5b21b614}
+.pay-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pay-tab-btn{border:2px solid #cbd6e3;background:#f8fafc;color:var(--navy);padding:13px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;text-align:center}
+.pay-tab-btn.active{border-color:var(--green);background:#dcfce7;color:#166534}
 .switch-row{display:flex;align-items:center;justify-content:space-between;background:#f0f6fc;padding:12px 14px;border-radius:10px;border:1px solid #d5e5f5}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 th,td{padding:10px;border-bottom:1px solid #e7edf5;text-align:left}
 th{background:#f8fafc;color:var(--navy)}
+.modal-backdrop{position:fixed;inset:0;background:#0f172a99;display:flex;align-items:center;justify-content:center;padding:16px;z-index:999}
+.modal-card{background:#fff;border-radius:16px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 45px #00000040}
 footer{background:var(--navy);color:#dce8f5;padding:24px 5%;text-align:center;margin-top:30px}
 a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:#eaf3ff;color:#17568b;border-radius:30px;padding:4px 12px;font-size:12px;font-weight:bold;margin-bottom:10px}
 @media(max-width:650px){form{grid-template-columns:1fr}.full{grid-column:auto}.hero{padding:34px 5%}}
@@ -67,22 +90,35 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
     <span id="dbStatusBadge" class="db-badge">Connecting...</span>
   </div>
   
-  <div class="mode-switch">
+  <div class="mode-switch" id="publicModeSwitch">
     <button type="button" class="mode-btn active" id="btnCustMode" onclick="openCustomerPanel()">👤 Customer</button>
     <button type="button" class="mode-btn" id="btnAgentMode" onclick="openAgentPanel()">🛠️ Agent Portal</button>
+    <!-- PROFILE ICON LOGO FOR ADMIN LOGIN -->
+    <button type="button" class="admin-mini-logo" id="btnAdminMiniLogo" onclick="openAdminAccess()" title="Profile / Admin Login" aria-label="Profile Login">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm0 14c-2.67 0-5.03-1.33-6.47-3.36.04-2.14 4.31-3.32 6.47-3.32 2.15 0 6.43 1.18 6.47 3.32C17.03 18.67 14.67 20 12 20z"/>
+      </svg>
+    </button>
   </div>
 
   <nav id="custNav">
     <a href="#booking">Booking</a>
     <a href="#complain">Complain</a>
     <a href="#payment">Payment</a>
-    <a href="#reviews">Agent Rating & Review</a>
+    <a href="#reviews">Customer Reviews</a>
   </nav>
 
   <nav id="agentNav" class="hidden">
-    <a href="#agentJobs">Customer Details & GPS</a>
+    <a href="#agentJobs">Booking Boards</a>
+    <a href="#agentReviewsSection">Reviews</a>
     <a href="#agentWallet">Wallet & Payout</a>
-    <a href="#agentReg">New Agent ID</a>
+    <a href="#agentSecurity">Change Password</a>
+  </nav>
+
+  <nav id="adminNav" class="hidden">
+    <a href="#adminSearchSection">Search Number</a>
+    <a href="#adminCounts">Count Boards</a>
+    <a href="#adminPasswordSection">Admin Password</a>
   </nav>
 </header>
 
@@ -93,12 +129,12 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
   <section class="hero">
     <span class="pill">Home Appliance & Electrician Care • Maharajganj</span>
     <h1>AC, Fridge, Washing Machine & Electrician Service</h1>
-    <p>Doorstep repair, installation, gas charging aur electrical fitting ke liye online booking karein aur hamare technicians ki rating dekhein.</p>
+    <p>Doorstep repair, installation, gas charging aur electrical fitting ke liye online booking karein aur hamare verified technicians ki rating dekhein.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <a class="btn" href="#booking">New Booking</a>
       <a class="btn secondary" href="#complain">Register Complain</a>
-      <a class="btn green" href="#payment">Pay Online (UPI)</a>
-      <a class="btn secondary" href="#reviews">⭐ Agent Rating & Review</a>
+      <a class="btn green" href="#payment">Pay Online / Cash</a>
+      <a class="btn secondary" href="#reviews">⭐ Customer Reviews</a>
     </div>
   </section>
 
@@ -137,7 +173,49 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
             <option>Gas Charging</option>
           </select>
         </label>
-        <label>Complete Address *<input name="address" required placeholder="Village, Post, City, PIN"></label>
+        <label>State *
+          <select name="state" required>
+            <option value="">Select State</option>
+            <option value="Andhra Pradesh">Andhra Pradesh</option>
+            <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+            <option value="Assam">Assam</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Chhattisgarh">Chhattisgarh</option>
+            <option value="Goa">Goa</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Himachal Pradesh">Himachal Pradesh</option>
+            <option value="Jharkhand">Jharkhand</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Manipur">Manipur</option>
+            <option value="Meghalaya">Meghalaya</option>
+            <option value="Mizoram">Mizoram</option>
+            <option value="Nagaland">Nagaland</option>
+            <option value="Odisha">Odisha</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Sikkim">Sikkim</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Telangana">Telangana</option>
+            <option value="Tripura">Tripura</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Uttarakhand">Uttarakhand</option>
+            <option value="West Bengal">West Bengal</option>
+            <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+            <option value="Chandigarh">Chandigarh</option>
+            <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+            <option value="Ladakh">Ladakh</option>
+            <option value="Lakshadweep">Lakshadweep</option>
+            <option value="Puducherry">Puducherry</option>
+          </select>
+        </label>
+        <label>Area PIN Code *<input name="pincode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 digit PIN code (e.g. 273303)"></label>
+        <label>Complete Address *<input name="address" required placeholder="Village, Post, City"></label>
         <label>Customer GPS Location *
           <div style="display:flex;gap:6px;margin-top:5px;">
             <input name="location" id="customerLocation" style="margin-top:0" placeholder="GPS button dabayein" readonly required>
@@ -182,119 +260,249 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
     </div>
   </section>
 
-  <!-- 3. PAYMENT -->
+  <!-- 3. PAYMENT (UPI & CASH) -->
   <section class="wrap" id="payment">
     <h2>3. Payment (UPI & Cash)</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>📲 Pay via UPI</h3>
-        <p class="muted small">PhonePe, Google Pay, Paytm ya kisi bhi UPI app se payment karein:</p>
-        <div style="display:flex;gap:8px;margin:10px 0;">
-          <input id="merchantUpi" value="9956892916@ybl" readonly style="margin-top:0;font-weight:bold;color:var(--navy)">
-          <button type="button" class="btn secondary" onclick="copyMerchantUpi()">Copy</button>
+    <div class="card" style="max-width:620px;margin:auto;">
+      
+      <div class="pay-mode-tabs">
+        <button type="button" class="pay-tab-btn active" id="tabPayOnline" onclick="switchCustomerPayMode('online')">1. 📲 Online Payment</button>
+        <button type="button" class="pay-tab-btn" id="tabPayCash" onclick="switchCustomerPayMode('cash')">2. 💵 Cash</button>
+      </div>
+
+      <form id="customerPaymentForm" onsubmit="confirmCustomerPayment(event)">
+        <label>Technician / Agent ID ya Mobile *
+          <input type="text" id="payAgentInput" required placeholder="e.g. AG-101 ya Mobile Number dalein" oninput="updateSelectedAgentUpi()">
+        </label>
+        <label>Service Amount (₹) *
+          <input type="number" id="payAmountInput" min="1" required placeholder="e.g. 500" oninput="updateSelectedAgentUpi()">
+        </label>
+        <label>Customer Name *
+          <input type="text" id="payCustName" required placeholder="Apna naam likhein">
+        </label>
+        <label>Customer Mobile (Booking Complete ke liye) *
+          <input type="tel" id="payCustPhone" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile">
+        </label>
+
+        <!-- OPTION 1: ONLINE PAYMENT (AGENT KA UPI SHOW HOGA) -->
+        <div id="onlineUpiBox" class="full hidden" style="background:#eef6ff;border:1px solid #bfdbfe;padding:14px;border-radius:12px;">
+          <div id="payAgentNotFoundHint" class="small hidden" style="color:var(--red);font-weight:700;">❌ Is ID ya Mobile Number se koi active Technician nahi mila. Sahi Agent ID dalein.</div>
+
+          <div id="payAgentMatchedBox" class="hidden">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+              <img id="payAgentPhoto" src="" alt="Agent" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--blue)">
+              <div>
+                <strong id="payAgentTitle" style="color:var(--navy);font-size:15px;">Agent Name</strong><br>
+                <span class="small muted">Agent ke UPI ID par direct payment karein</span>
+              </div>
+            </div>
+
+            <label style="margin-bottom:10px;">Agent UPI ID
+              <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;">
+                <input id="selectedAgentUpiDisplay" readonly style="margin-top:0;font-weight:800;color:var(--navy);background:#fff;flex:1;min-width:160px;">
+                <button type="button" class="btn secondary" onclick="copyAgentUpi()">Copy UPI</button>
+                <a id="upiDeepLinkBtn" class="btn" href="#" onclick="markOnlinePaidStep()">📲 Pay on UPI App</a>
+              </div>
+            </label>
+            <p class="small" style="margin:6px 0 0;color:#1e40af;font-weight:700;">* UPI app se payment karne ke baad niche <b>✅ Complete</b> button dabayein.</p>
+          </div>
         </div>
-        <a class="btn green" href="upi://pay?pa=9956892916@ybl&pn=Radhey%20Enterprises&cu=INR">Pay Now on UPI App</a>
-      </div>
-      <div class="card">
-        <h3>💵 Cash Payment</h3>
-        <p>Technician visit aur kaam poora hone ke baad aap direct Cash bhi de sakte hain.</p>
-      </div>
+
+        <!-- OPTION 2: CASH PAYMENT -->
+        <div id="cashPayBox" class="full hidden" style="background:#f0fdf4;border:1px solid #86efac;padding:14px;border-radius:12px;">
+          <div id="cashAgentMatchedInfo" class="small" style="margin-bottom:8px;font-weight:700;color:var(--navy);"></div>
+          <p style="margin:0;font-weight:700;color:#166534;">💵 Technician ko Cash payment dene ke baad niche <b>✅ Complete</b> button par click karein.</p>
+        </div>
+
+        <!-- COMPLETE BUTTON -->
+        <div id="paymentCompleteBtnWrap" class="full hidden">
+          <button type="submit" class="btn green" style="width:100%;font-size:16px;padding:13px;">✅ Complete</button>
+        </div>
+      </form>
+
+      <div id="paymentSuccessMsg" class="success-banner hidden"></div>
     </div>
   </section>
 
-  <!-- 4. AGENT RATING & CUSTOMER REVIEWS -->
+  <!-- 4. CUSTOMER REVIEWS & STAR RATING OPTION -->
   <section class="wrap" id="reviews">
-    <h2>4. Agent Rating & Customer Reviews</h2>
-    <p class="muted small" style="margin-bottom:14px;">Customer yahan Technicians/Agents ki rating dekh sakte hain aur unke vyavahar (behaviour) par rating aur comment de sakte hain.</p>
-
+    <h2>4. Customer Reviews & Verified Agents</h2>
     <div class="grid" id="customerAgentRatingsGrid" style="margin-bottom:20px;"></div>
 
-    <div class="grid">
-      <div class="card">
-        <h3>⭐ Agent ko Rating & Behaviour Comment Dein</h3>
-        <form id="reviewForm" onsubmit="submitReview(event)">
-          <label>Aapka Naam (Customer Name) *<input name="rname" required placeholder="Apna naam likhein"></label>
-          <label>Select Agent / Technician *
-            <select name="agentId" id="reviewAgentSelect" required></select>
-          </label>
-          <label>Star Rating Dein *
-            <select name="rating" required>
-              <option value="5">★★★★★ (5 - Bahut Badhiya)</option>
-              <option value="4">★★★★☆ (4 - Achha)</option>
-              <option value="3">★★★☆☆ (3 - Theek-Thak)</option>
-              <option value="2">★★☆☆☆ (2 - Kamzor)</option>
-              <option value="1">★☆☆☆☆ (1 - Kharab)</option>
-            </select>
-          </label>
-          <label>Agent Behaviour (Vyavahar Kaisa Raha?) *
-            <select name="behaviour" required>
-              <option value="Polite & Respectful (Bahut Achha Vyavahar)">😊 Polite & Respectful (Bahut Achha Vyavahar)</option>
-              <option value="On-Time & Fast Service (Samay par kaam)">⚡ On-Time & Fast Service (Samay par kaam)</option>
-              <option value="Clean & Expert Work (Safai se kaam)">🛠️ Clean & Expert Work (Safai se kaam)</option>
-              <option value="Late Arrival / Average Behaviour">😐 Late Arrival / Average Behaviour</option>
-              <option value="Rude / Unprofessional Behaviour">😞 Rude / Unprofessional Behaviour</option>
-            </select>
-          </label>
-          <label class="full">Agent Behaviour Comment *<textarea name="review" required placeholder="Technician ke kaam aur vyavahar (behaviour) ke baare mein likhein..."></textarea></label>
-          <button class="btn full" type="submit">⭐ Submit Agent Rating & Review</button>
-        </form>
-        <div id="reviewSuccessMsg" class="success-banner hidden"></div>
-      </div>
+    <!-- CUSTOMER REVIEW SUBMIT FORM -->
+    <div class="card" style="margin-bottom:20px;border-top:4px solid var(--gold);">
+      <h3>⭐ Apna Review & Star Rating Dein</h3>
+      <p class="muted small" style="margin-top:0;">Apna <b>Customer ID</b> ( <code>Number</code>) aur <b>Name</b> daal kar Technician ko Star Rating dein:</p>
+      <form id="customerReviewForm" onsubmit="submitCustomerReview(event)">
+        <label>Customer Number *
+          <input type="text" id="revCustomerId" required placeholder="e.g. Number">
+        </label>
+        <label>Customer Name *
+          <input type="text" id="revCustomerName" required placeholder="Apna naam likhein">
+        </label>
+        <label>Technician / Agent ID *
+          <input type="text" id="revAgentId" required placeholder="e.g. AG-101">
+        </label>
+        <label>Star Rating (1 to 5 Star) *
+          <input type="hidden" id="revStarValue" value="5" required>
+          <div class="star-picker" id="starPickerBox">
+            <button type="button" class="star-btn selected" data-val="1" onclick="selectReviewStar(1)">★</button>
+            <button type="button" class="star-btn selected" data-val="2" onclick="selectReviewStar(2)">★</button>
+            <button type="button" class="star-btn selected" data-val="3" onclick="selectReviewStar(3)">★</button>
+            <button type="button" class="star-btn selected" data-val="4" onclick="selectReviewStar(4)">★</button>
+            <button type="button" class="star-btn selected" data-val="5" onclick="selectReviewStar(5)">★</button>
+            <span id="starPickerLabel" class="small" style="font-weight:700;color:var(--navy);margin-left:6px;">5 / 5 Stars</span>
+          </div>
+        </label>
+        <label class="full">Customer Review / Feedback *
+          <textarea id="revComment" required placeholder="Technician ke kaam aur vyavahar ke baare mein apna review likhein..."></textarea>
+        </label>
+        <div class="full">
+          <button type="submit" class="btn green" style="width:100%;font-size:15px;">⭐ Submit Review</button>
+        </div>
+      </form>
+      <div id="reviewSuccessMsg" class="success-banner hidden"></div>
+    </div>
 
-      <div class="card">
-        <h3>💬 Customer Reviews & Behaviour Feedback</h3>
-        <div id="publicReviewsList" style="max-height:420px;overflow-y:auto;"></div>
-      </div>
+    <div class="card">
+      <h3>💬 Customer Reviews & Behaviour Feedback</h3>
+      <div id="publicReviewsList" style="max-height:420px;overflow-y:auto;"></div>
     </div>
   </section>
 </div>
 
 <!-- =========================================================
-     2. AGENT ID PORTAL
+     2. AGENT PORTAL
      ========================================================= -->
 <div id="agentSection" class="hidden">
 
-  <section class="wrap">
-    <h2>🛠️ Agent ID Login & Profile</h2>
-    <div class="card">
-      <label>Agent ID ya Registered Mobile Number Dalein *
-        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
-          <input type="text" id="loginAgentInput" value="AG-101" placeholder="e.g. AG-101 ya 9956892916" style="margin-top:0;max-width:260px;" oninput="lookupAgent()">
-          <button type="button" class="btn" onclick="lookupAgent()">Open Agent ID Dashboard</button>
-        </div>
-      </label>
-      <p class="muted small" style="margin-top:6px;">Default Agent ID: <b>AG-101</b> (ya Mobile: <b>9956892916</b>)</p>
+  <section class="wrap" id="agentLoginBox">
+    <h2>🛠️ Agent Portal</h2>
+    <div style="max-width:520px;margin:auto;">
+      
+      <div class="card">
+        <h3>🔒 Agent Login</h3>
+        <p class="muted small" style="margin-top:0;">Admin se approved <b>Login ID (Agent ID)</b> aur <b>Password</b> daal kar login karein.</p>
+        <form onsubmit="loginAgent(event)" style="grid-template-columns:1fr;">
+          <label>Login ID (Agent ID) *
+            <input type="text" id="loginAgentId" required placeholder="e.g. AG-101">
+          </label>
+          <label>Login Password *
+            <input type="password" id="loginAgentPassword" required placeholder="Apna Password dalein">
+          </label>
+          <button type="submit" class="btn" style="width:100%;font-size:15px;">🔓 Login to Agent Portal</button>
+        </form>
+        <div id="agentLoginError" class="error-banner hidden">❌ Galat Login ID ya Password!</div>
 
-      <div id="agentProfileCard" class="agent-lookup-card">
-        <img id="displayAgentPhoto" src="" alt="Agent Photo">
-        <div>
-          <span class="badge" id="displayAgentIdBadge">✓ Agent ID: AG-101</span>
-          <span class="badge gold" id="displayAgentRatingBadge" style="margin-left:6px;">★ 5.0</span>
-          <h3 id="displayAgentName" style="margin:4px 0;">Ravi Kumar (Radhey Enterprises)</h3>
-          <p id="displayAgentInfo" class="small muted" style="margin:0;">📞 9956892916 • 📍 Maharajganj, UP (273303)</p>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px dashed #cbd6e3;text-align:center;">
+          <p class="muted small" style="margin:0 0 8px;">Naye Technician / Agent hain?</p>
+          <button type="button" class="btn green" id="toggleRegBtn" onclick="toggleNewRegForm()" style="width:100%;">📝 New Registration</button>
         </div>
       </div>
-      <p id="agentNotFoundMsg" class="small hidden" style="color:var(--red);margin-top:8px;">Agent ID nahi mili. Niche New Agent ID banayein.</p>
+
+      <!-- NEW REGISTRATION FORM -->
+      <div class="card hidden" id="agentRegCard" style="margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;">📝 New Agent Registration</h3>
+          <button type="button" class="btn secondary" onclick="toggleNewRegForm()" style="padding:6px 10px;font-size:12px;">✕ Close</button>
+        </div>
+        <p class="muted small" style="margin-top:0;">Form submit karne ke baad <b>Admin Approval</b> hone par aapki Agent ID create hogi:</p>
+        <form id="agentForm" onsubmit="registerNewAgent(event)">
+          <label>Agent Name *<input name="aname" required placeholder="Technician naam"></label>
+          <label>Mobile Number *<input name="amobile" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile"></label>
+          <label>Set Login Password *<input type="text" name="apass" required minlength="4" placeholder="Login password banayein"></label>
+          <label>Agent UPI ID *<input type="text" name="aupi" required placeholder="e.g. 9956892916@ybl"></label>
+          <label>City / District *<input name="city" required placeholder="Maharajganj"></label>
+          <label>PIN Code *<input name="pin" required inputmode="numeric" placeholder="273303"></label>
+          <label class="full">Services *<input name="offered" required placeholder="AC, Fridge, Washing Machine, Electrician"></label>
+          <label class="full">📸 Agent Profile Photo Upload *
+            <input type="file" id="agentPhotoInput" accept="image/*" required onchange="previewAgentPhoto(this)">
+            <div class="preview-box" id="agentPreviewBox">
+              <img id="agentPreviewImg" alt="Preview">
+              <span id="agentPhotoName" class="small"></span>
+            </div>
+          </label>
+          <button class="btn green full" type="submit">📤 Submit for Admin Approval</button>
+        </form>
+        <div id="agentRegSuccess" class="success-banner hidden"></div>
+      </div>
+
     </div>
   </section>
 
-  <div id="agentDashboard">
+  <!-- PROTECTED AGENT DASHBOARD -->
+  <div id="agentDashboard" class="hidden">
 
+    <section class="wrap" style="padding-bottom:0;">
+      <div id="agentProfileCard" class="agent-lookup-card">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <img id="displayAgentPhoto" src="" alt="Agent Photo">
+          <div>
+            <span class="badge" id="displayAgentIdBadge">✓ Agent ID</span>
+            <span class="badge gold" id="displayAgentRatingBadge" style="margin-left:6px;">★ 5.0</span>
+            <h3 id="displayAgentName" style="margin:4px 0;">Agent Name</h3>
+            <p id="displayAgentInfo" class="small muted" style="margin:0;">Details</p>
+          </div>
+        </div>
+        <button type="button" class="btn red" onclick="logoutAgent()">🔒 Logout</button>
+      </div>
+    </section>
+
+    <!-- CLICKABLE BOOKING COUNT & WORK BOARDS -->
     <section class="wrap" id="agentJobs">
-      <h2>Customer Bookings, Details & Live GPS</h2>
-      <div id="customerJobsList"></div>
+      <h2>📊 Booking Count & Work Boards</h2>
+      <div class="wallet-grid">
+        <div class="stat-box clickable" onclick="openAgentJobBoard('total')">
+          <small>1. 📋 Total Booking Board (Click ▾)</small>
+          <strong id="totalJobsCount">0</strong>
+          <span class="sub">Click karke sabhi bookings dekhein</span>
+        </div>
+        <div class="stat-box gold clickable" onclick="openAgentJobBoard('pending')">
+          <small>2. ⏳ Pending Booking (Click ▾)</small>
+          <strong id="pendingJobsCount">0</strong>
+          <span class="sub">Click karke pending bookings dekhein</span>
+        </div>
+        <div class="stat-box green clickable" onclick="openAgentJobBoard('complete')">
+          <small>3. ✅ Complete Booking (Click ▾)</small>
+          <strong id="completeJobsCount">0</strong>
+          <span class="sub">Click karke complete bookings dekhein</span>
+        </div>
+      </div>
+
+      <div id="agentJobDetailsDrawer" class="card hidden" style="border:2px solid #93c5fd;background:#f8fbff;margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #dbeafe;">
+          <div>
+            <h3 id="agentDrawerTitle" style="margin:0;color:var(--navy);">📋 Total Booking Board</h3>
+            <p class="small muted" style="margin:2px 0 0;">Customer Name, Mobile, Address, Live GPS aur Payment Status</p>
+          </div>
+          <button type="button" class="btn secondary" onclick="closeAgentJobBoard()" style="padding:6px 12px;font-size:12px;">✕ Close</button>
+        </div>
+        <div id="agentSelectedBoardList"></div>
+      </div>
+    </section>
+
+    <!-- AGENT PORTAL: CUSTOMER REVIEWS & STAR RATINGS RECEIVED -->
+    <section class="wrap" id="agentReviewsSection">
+      <h2>⭐ Customer Reviews & Star Ratings</h2>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="margin:0;">💬 Customer Review</h3>
+          <span class="badge gold" id="agentPortalAvgRatingBadge">★ 5.0 (0 Reviews)</span>
+        </div>
+        <div id="agentPortalReviewsList" style="max-height:380px;overflow-y:auto;"></div>
+      </div>
     </section>
 
     <section class="wrap" id="agentWallet">
-      <h2>Agent Wallet & Automatic Bank Payout</h2>
+      <h2>Agent Wallet, Received Payments & Automatic Bank Payout</h2>
       <div class="wallet-grid">
         <div class="stat-box">
-          <small>Wallet Balance</small>
-          <strong id="walletBal">₹ 4,850.00</strong>
+          <small>Wallet Balance (Online Received)</small>
+          <strong id="walletBal">₹ 0.00</strong>
         </div>
         <div class="stat-box green">
           <small>Total Bank Settled</small>
-          <strong>₹ 18,400.00</strong>
+          <strong id="settledBal">₹ 0.00</strong>
         </div>
         <div class="stat-box gold">
           <small>Auto-Payout Status</small>
@@ -302,15 +510,25 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
         </div>
       </div>
 
+      <div class="card" style="margin-bottom:18px;">
+        <h3>💰 Customer Payments Received (Complete Payments)</h3>
+        <table>
+          <thead><tr><th>Date</th><th>Customer</th><th>Mode</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="agentReceivedPaymentsTable">
+            <tr><td colspan="5" class="muted small" style="text-align:center;">Abhi koi customer payment receive nahi hui hai.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="grid">
         <div class="card">
-          <h3>🏦 Bank Account & Auto-Payout Setup</h3>
+          <h3>🏦 Bank Account, UPI & Auto-Payout Setup</h3>
           <form id="bankForm" onsubmit="saveBankSetup(event)">
             <label>Account Holder Name *<input name="accName" id="accName" required placeholder="Passbook wala naam"></label>
             <label>Bank Name *<input name="bankName" id="bankName" required placeholder="SBI / PNB / HDFC"></label>
             <label>Account Number *<input name="accNum" id="accNum" required inputmode="numeric" placeholder="Account Number"></label>
             <label>IFSC Code *<input name="ifsc" id="ifsc" required placeholder="SBIN0001234" style="text-transform:uppercase"></label>
-            <label class="full">Agent UPI ID (Instant Payout ke liye)<input name="agentUpi" id="agentUpi" placeholder="agent@upi"></label>
+            <label class="full">Agent UPI ID (Customer ko yahi UPI show hoga) *<input name="agentUpi" id="agentUpi" required placeholder="agent@upi"></label>
 
             <div class="full switch-row">
               <div>
@@ -327,49 +545,180 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
                 <option value="Weekly (Monday)">Weekly (Har Somwar)</option>
               </select>
             </label>
-            <button type="submit" class="btn full">Save Bank & Auto-Payout</button>
+            <button type="submit" class="btn full">Save Bank, UPI & Auto-Payout</button>
           </form>
         </div>
 
         <div class="card">
           <h3>💸 Instant Withdraw & History</h3>
           <div style="display:flex;gap:8px;margin-bottom:12px;">
-            <input type="number" id="withdrawAmt" value="1000" min="100" style="margin-top:0">
+            <input type="number" id="withdrawAmt" value="0" min="1" placeholder="Amount ₹" style="margin-top:0">
             <button type="button" class="btn green" onclick="processWithdraw()" style="white-space:nowrap">Withdraw Now</button>
           </div>
           <table>
             <thead><tr><th>Date</th><th>Mode</th><th>Amount</th><th>Status</th></tr></thead>
             <tbody id="payoutTable">
-              <tr><td>12 Dec</td><td>Auto IMPS</td><td>₹ 2,100</td><td><span class="badge">Paid</span></td></tr>
-              <tr><td>10 Dec</td><td>UPI Auto</td><td>₹ 1,450</td><td><span class="badge">Paid</span></td></tr>
+              <tr><td colspan="4" class="muted small" style="text-align:center;">Abhi koi withdraw history nahi hai.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
-  </div>
 
-  <section class="wrap" id="agentReg">
-    <h2>Create New Agent ID (Photo ke sath)</h2>
-    <div class="card">
-      <form id="agentForm" onsubmit="registerNewAgent(event)">
-        <label>Agent Name *<input name="aname" required placeholder="Technician naam"></label>
-        <label>Mobile Number *<input name="amobile" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile"></label>
-        <label>City / District *<input name="city" required placeholder="Maharajganj"></label>
-        <label>PIN Code *<input name="pin" required inputmode="numeric" placeholder="273303"></label>
-        <label class="full">Services *<input name="offered" required placeholder="AC, Fridge, Washing Machine, Electrician"></label>
-        <label class="full">📸 Agent Profile Photo Upload *
-          <input type="file" id="agentPhotoInput" accept="image/*" required onchange="previewAgentPhoto(this)">
-          <div class="preview-box" id="agentPreviewBox">
-            <img id="agentPreviewImg" alt="Preview">
-            <span id="agentPhotoName" class="small"></span>
-          </div>
+    <section class="wrap" id="agentSecurity">
+      <h2>🔑 Change Agent Login Password</h2>
+      <div class="card" style="max-width:480px;">
+        <form onsubmit="changeAgentPassword(event)" style="grid-template-columns:1fr;">
+          <label>Purana Password *<input type="password" id="oldAgentPass" required placeholder="Current password"></label>
+          <label>Naya Password *<input type="text" id="newAgentPass" required minlength="4" placeholder="Naya password likhein"></label>
+          <button type="submit" class="btn green">Update Agent Password</button>
+        </form>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- =========================================================
+     3. ADMIN PANEL (PROFILE LOGO CLICK KARNE PAR KHULEGA)
+     ========================================================= -->
+<div id="adminSection" class="hidden">
+
+  <!-- ADMIN LOGIN SCREEN -->
+  <section class="wrap" id="adminLoginBox">
+    <h2>👤 Profile / Admin Control Login</h2>
+    <div class="card" style="max-width:460px;margin:auto;border-top:5px solid var(--purple);">
+      <p class="muted small" style="margin-top:0;">Master Admin ID aur Password daal kar full control dashboard kholein.</p>
+      <form onsubmit="loginAdmin(event)" style="grid-template-columns:1fr;">
+        <label>Admin ID *
+          <input type="text" id="adminInputId" required placeholder="Admin ID dalein">
         </label>
-        <button class="btn full" type="submit">Generate Agent ID & Save Photo</button>
+        <label>Admin Password *
+          <input type="password" id="adminInputPass" required placeholder="Admin Password dalein">
+        </label>
+        <button type="submit" class="btn purple" style="width:100%;font-size:15px;">🔓 Open Control Panel</button>
+        <button type="button" class="btn secondary" onclick="exitAdminToPublic()" style="width:100%;">← Back to Website</button>
       </form>
+      <div id="adminLoginError" class="error-banner hidden">❌ Galat Admin ID ya Password!</div>
     </div>
   </section>
 
+  <!-- ADMIN FULL CONTROL DASHBOARD -->
+  <div id="adminDashboard" class="hidden">
+
+    <section class="wrap" style="padding-bottom:0;">
+      <div class="agent-lookup-card" style="background:#f3e8ff;border-color:#d8b4fe;">
+        <div>
+          <span class="badge purple">👤 MASTER ADMIN CONTROL</span>
+          <h3 style="margin:4px 0;">Radhey Enterprises — Full System Control</h3>
+          <p class="small muted" style="margin:0;">Mobile Number Search karein ya kisi bhi Count Board par click karke Details open karein</p>
+        </div>
+        <button type="button" class="btn red" onclick="logoutAdmin()">🔒 Exit Panel</button>
+      </div>
+    </section>
+
+    <!-- GLOBAL MOBILE NUMBER SEARCH -->
+    <section class="wrap" id="adminSearchSection" style="padding-bottom:0;">
+      <div class="search-bar-box">
+        <label style="color:var(--purple);font-size:15px;">🔍 Search Customer & Agent Profile by Mobile Number
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <input type="tel" id="adminMobileSearchInput" oninput="searchByMobileNumber()" inputmode="numeric" placeholder="10 digit mobile number dalein (jaise 9956892916)..." style="margin-top:0;">
+            <button type="button" class="btn secondary" onclick="clearAdminSearch()">Clear</button>
+          </div>
+        </label>
+        <div id="adminSearchResults" class="hidden" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- 3 CLICKABLE COUNT BOARDS -->
+    <section class="wrap" id="adminCounts">
+      <h2>📊 Master Live Count Boards (Click karke Open Karein)</h2>
+      <div class="wallet-grid">
+        <div class="stat-box clickable" onclick="openAdminBoardDrawer('agent')" title="Click karke Agent Panel Details open karein">
+          <small>🛠️ Agent Panel Count Board (Click ▾)</small>
+          <strong id="adminAgentCount">0</strong>
+          <span class="sub">Click karke Agent Details, Edit & Block kholein</span>
+        </div>
+
+        <div class="stat-box green clickable" onclick="openAdminBoardDrawer('customer')" title="Click karke Customer Details open karein">
+          <small>👤 Customer Panel Count Board (Click ▾)</small>
+          <strong id="adminCustomerCount">0</strong>
+          <span class="sub" id="adminCustomerSubCount">Pending: 0 • Complete: 0</span>
+        </div>
+
+        <div class="stat-box gold clickable" onclick="openAdminBoardDrawer('registration')" title="Click karke New Registration Approval open karein">
+          <small>📝 New Registration Count Board (Click ▾)</small>
+          <strong id="adminPendingRegCount">0</strong>
+          <span class="sub">Click karke New Agent ID Approve karein</span>
+        </div>
+      </div>
+
+      <!-- DRAWER 1: AGENT PANEL DETAILS -->
+      <div id="drawer_agent" class="card hidden" style="border:2px solid #93c5fd;background:#f4f9ff;margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #dbeafe;">
+          <div>
+            <h3 style="margin:0;color:var(--navy);">🛠️ Agent Panel Details (Edit & Manage)</h3>
+            <p class="small muted" style="margin:2px 0 0;">Agent ke Naam/Number par click karke Profile, Reviews & Star Rating dekhein, Edit karein ya Block karein</p>
+          </div>
+          <button type="button" class="btn secondary" onclick="closeAllAdminDrawers()" style="padding:6px 12px;font-size:12px;">✕ Close</button>
+        </div>
+        <div id="adminAgentsList"></div>
+      </div>
+
+      <!-- DRAWER 2: CUSTOMER PANEL DETAILS -->
+      <div id="drawer_customer" class="card hidden" style="border:2px solid #86efac;background:#f0fdf4;margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #bbf7d0;">
+          <div>
+            <h3 style="margin:0;color:var(--navy);">👤 Customer Panel Details (Edit & Manage)</h3>
+            <p class="small muted" style="margin:2px 0 0;">Customer ke Naam/Number par click karke Profile dekhein ya Details Edit karein</p>
+          </div>
+          <button type="button" class="btn secondary" onclick="closeAllAdminDrawers()" style="padding:6px 12px;font-size:12px;">✕ Close</button>
+        </div>
+        <div id="adminCustomersList"></div>
+      </div>
+
+      <!-- DRAWER 3: NEW REGISTRATION APPROVAL -->
+      <div id="drawer_registration" class="card hidden" style="border:2px solid #fde047;background:#fffbeb;margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #fef08a;">
+          <div>
+            <h3 style="margin:0;color:var(--navy);">📝 New Registration Agents (ID Approval)</h3>
+            <p class="small muted" style="margin:2px 0 0;">New Agent ki details check karke <b>Approve & Create ID</b> par click karein</p>
+          </div>
+          <button type="button" class="btn secondary" onclick="closeAllAdminDrawers()" style="padding:6px 12px;font-size:12px;">✕ Close</button>
+        </div>
+        <div id="adminPendingRegList"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN PASSWORD CHANGE -->
+    <section class="wrap" id="adminPasswordSection">
+      <h2>🔑 Change Master Admin Password</h2>
+      <div class="card" style="max-width:460px;">
+        <form onsubmit="changeAdminPassword(event)" style="grid-template-columns:1fr;">
+          <label>Purana Admin Password *<input type="password" id="oldAdminPass" required></label>
+          <label>Naya Admin Password *<input type="text" id="newAdminPass" required minlength="4"></label>
+          <button type="submit" class="btn purple">Update Admin Password</button>
+        </form>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- FULL PROFILE MODAL (AGENT & CUSTOMER) -->
+<div id="agentProfileModal" class="modal-backdrop hidden">
+  <div class="modal-card" id="agentProfileModalContent"></div>
+</div>
+
+<!-- EDIT MODAL FOR ADMIN -->
+<div id="adminEditModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 id="modalTitle" style="margin:0;color:var(--navy);">Edit Details</h3>
+      <button type="button" class="btn secondary" onclick="closeEditModal()" style="padding:5px 10px;">✕</button>
+    </div>
+    <form id="adminEditForm" onsubmit="saveAdminEdit(event)" style="grid-template-columns:1fr;"></form>
+  </div>
 </div>
 
 <footer>
@@ -436,126 +785,1181 @@ function safeSet(key, val) {
   try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
 }
 
-var currentBalance = 4850;
+var adminCreds = safeGet('radhey_admin_creds') || { id: "ADMIN", password: "RadheyAdmin@123" };
+var isAdminLoggedIn = false;
+
+var currentPayMode = 'online';
+var customerPaymentsList = safeGet('radhey_customer_payments') || [];
+var payoutHistory = safeGet('radhey_payout_history') || [];
 var uploadedAgentPhotoBase64 = '';
 var uploadedCustPhotoBase64 = '';
+var loggedInAgent = null;
+var activeAgentJobTab = null;
 
 var agentsList = safeGet('radhey_agents_list') || [
   {
     id: "AG-101",
+    password: "Radhey@123",
     name: "Ravi Kumar (Radhey Enterprises)",
     phone: "9956892916",
+    upi: "9956892916@ybl",
     city: "Maharajganj, UP (273303)",
     services: "AC, Fridge, Washing Machine, Electrician",
+    blocked: false,
     photo: defaultAvatarImg
   }
 ];
 
+var pendingRegistrations = safeGet('radhey_pending_regs') || [];
+
 var reviewsList = safeGet('radhey_reviews_list') || [
   {
+    customerId: "BK-1001",
     customerName: "Rajesh Verma",
     agentId: "AG-101",
     agentName: "Ravi Kumar (Radhey Enterprises)",
     rating: 5,
-    behaviour: "Polite & Respectful (Bahut Achha Vyavahar)",
+    behaviour: "Verified 5★ Rating",
     comment: "Technician ka vyavahar bahut achha tha aur AC gas charging bilkul samay par aur safai se ki.",
     date: "13 Dec 2026"
   }
 ];
 
-var jobsList = safeGet('radhey_jobs') || [
-  {
-    bookingId: "BK-1001",
-    type: "Booking",
-    name: "Amit Sharma",
-    phone: "9876543210",
-    service: "AC - Gas Charging",
-    address: "Munderakala, Maharajganj",
-    gps: "27.1436, 83.5620",
-    details: "Split AC cooling kam kar raha hai",
-    photo: ""
-  }
-];
+var jobsList = safeGet('radhey_jobs') || [];
 
 // LIVE SYNC FROM FIREBASE CLOUD
 if (isFirebaseLive && db) {
   db.collection('jobs').orderBy('createdAt', 'desc').onSnapshot(function(snap) {
-    if (!snap.empty) {
-      jobsList = snap.docs.map(function(doc) { return doc.data(); });
-      safeSet('radhey_jobs', jobsList);
-      renderJobsForAgent();
-    }
+    jobsList = snap.docs.map(function(doc) { return doc.data(); });
+    safeSet('radhey_jobs', jobsList);
+    if (loggedInAgent) renderJobsForAgent();
+    if (isAdminLoggedIn) { renderAdminDashboard(); searchByMobileNumber(); }
   });
   db.collection('agents').onSnapshot(function(snap) {
     if (!snap.empty) {
       agentsList = snap.docs.map(function(doc) { return doc.data(); });
       safeSet('radhey_agents_list', agentsList);
       renderCustomerReviewsAndRatings();
-      lookupAgent();
+      updateSelectedAgentUpi();
+      if (isAdminLoggedIn) { renderAdminDashboard(); searchByMobileNumber(); }
     }
+  });
+  db.collection('pending_agents').orderBy('createdAt', 'desc').onSnapshot(function(snap) {
+    pendingRegistrations = snap.docs.map(function(doc) { return doc.data(); });
+    safeSet('radhey_pending_regs', pendingRegistrations);
+    if (isAdminLoggedIn) { renderAdminDashboard(); searchByMobileNumber(); }
   });
   db.collection('reviews').orderBy('createdAt', 'desc').onSnapshot(function(snap) {
     if (!snap.empty) {
       reviewsList = snap.docs.map(function(doc) { return doc.data(); });
       safeSet('radhey_reviews_list', reviewsList);
       renderCustomerReviewsAndRatings();
+      if (loggedInAgent) renderAgentPortalReviews();
+      if (isAdminLoggedIn) renderAdminDashboard();
     }
   });
+  db.collection('customer_payments').orderBy('createdAt', 'desc').onSnapshot(function(snap) {
+    customerPaymentsList = snap.docs.map(function(doc) { return doc.data(); });
+    safeSet('radhey_customer_payments', customerPaymentsList);
+    if (loggedInAgent) renderAgentWalletAndPayments();
+  });
+  db.collection('payouts').orderBy('createdAt', 'desc').onSnapshot(function(snap) {
+    if (!snap.empty) {
+      payoutHistory = snap.docs.map(function(doc) { return doc.data(); });
+      safeSet('radhey_payout_history', payoutHistory);
+      if (loggedInAgent) renderAgentWalletAndPayments();
+    }
+  });
+}
+
+// =========================================================
+// CUSTOMER REVIEWS & STAR RATING SYSTEM
+// =========================================================
+function selectReviewStar(val) {
+  document.getElementById('revStarValue').value = val;
+  document.getElementById('starPickerLabel').textContent = val + ' / 5 Stars';
+  var btns = document.querySelectorAll('#starPickerBox .star-btn');
+  for (var i = 0; i < btns.length; i++) {
+    var bVal = Number(btns[i].getAttribute('data-val'));
+    if (bVal <= val) {
+      btns[i].classList.add('selected');
+    } else {
+      btns[i].classList.remove('selected');
+    }
+  }
+}
+
+function submitCustomerReview(e) {
+  e.preventDefault();
+  var custId = document.getElementById('revCustomerId').value.trim().toUpperCase();
+  var custName = document.getElementById('revCustomerName').value.trim();
+  var agIdInput = document.getElementById('revAgentId').value.trim().toUpperCase();
+  var ratingVal = Number(document.getElementById('revStarValue').value) || 5;
+  var commentVal = document.getElementById('revComment').value.trim();
+
+  var matchedAg = null;
+  for (var i = 0; i < agentsList.length; i++) {
+    if (agentsList[i].id.toUpperCase() === agIdInput || (agentsList[i].phone || '').trim() === agIdInput) {
+      matchedAg = agentsList[i];
+      break;
+    }
+  }
+
+  if (!matchedAg) {
+    alert('❌ Sahi Technician / Agent ID (jaise AG-101) dalein!');
+    return;
+  }
+
+  var revId = 'REV-' + Date.now();
+  var revObj = {
+    reviewId: revId,
+    customerId: custId,
+    customerName: custName,
+    agentId: matchedAg.id,
+    agentName: matchedAg.name,
+    rating: ratingVal,
+    behaviour: 'Verified ' + ratingVal + '★ Rating',
+    comment: commentVal,
+    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    createdAt: Date.now()
+  };
+
+  reviewsList.unshift(revObj);
+  safeSet('radhey_reviews_list', reviewsList);
+  if (isFirebaseLive && db) db.collection('reviews').doc(revId).set(revObj);
+
+  renderCustomerReviewsAndRatings();
+  if (loggedInAgent) renderAgentPortalReviews();
+  if (isAdminLoggedIn) renderAdminDashboard();
+
+  var banner = document.getElementById('reviewSuccessMsg');
+  banner.innerHTML = '✅ Thank you <b>' + custName + '</b>! Aapka <b>' + ratingVal + '★ Star Review</b> submit ho gaya hai aur Agent Panel & Admin Panel mein update ho gaya hai.';
+  banner.classList.remove('hidden');
+
+  e.target.reset();
+  selectReviewStar(5);
+}
+
+function renderAgentPortalReviews() {
+  if (!loggedInAgent) return;
+  var stats = getAgentStats(loggedInAgent.id);
+  var badgeEl = document.getElementById('agentPortalAvgRatingBadge');
+  var headerRatingEl = document.getElementById('displayAgentRatingBadge');
+  if (badgeEl) badgeEl.textContent = '★ ' + stats.avg + ' (' + stats.count + ' Reviews)';
+  if (headerRatingEl) headerRatingEl.textContent = '★ ' + stats.avg + ' (' + stats.count + ' Reviews)';
+
+  var listEl = document.getElementById('agentPortalReviewsList');
+  if (!listEl) return;
+
+  var myReviews = reviewsList.filter(function(r) { return r.agentId === loggedInAgent.id; });
+  if (myReviews.length === 0) {
+    listEl.innerHTML = '<p class="muted small" style="margin:0;">Abhi tak kisi customer ne review nahi diya hai.</p>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < myReviews.length; i++) {
+    var item = myReviews[i];
+    var rStars = '';
+    for (var k = 0; k < 5; k++) rStars += (k < Number(item.rating) ? '★' : '☆');
+    html += '<div class="review-item">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
+        '<strong>👤 ' + item.customerName + (item.customerId ? ' <span class="badge blue">Customer ID: ' + item.customerId + '</span>' : '') + '</strong>' +
+        '<span class="stars" style="font-size:15px;">' + rStars + ' (' + item.rating + '/5)</span>' +
+      '</div>' +
+      '<p class="small" style="margin:6px 0 2px;color:var(--ink);">“' + item.comment + '”</p>' +
+      '<span class="muted" style="font-size:11px;">' + (item.date || 'Verified Service') + '</span>' +
+    '</div>';
+  }
+  listEl.innerHTML = html;
+}
+
+function buildAdminAgentReviewsHtml(agentId) {
+  var stats = getAgentStats(agentId);
+  var myReviews = reviewsList.filter(function(r) { return r.agentId === agentId; });
+  var box = '<div style="background:#fffbeb;border:1px solid #fde047;border-radius:12px;padding:12px;margin-bottom:14px;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+      '<strong style="color:var(--navy);font-size:14px;">⭐ Agent Reviews & Star Ratings</strong>' +
+      '<span class="badge gold">★ ' + stats.avg + '/5 (' + stats.count + ' Reviews)</span>' +
+    '</div>';
+
+  if (myReviews.length === 0) {
+    box += '<p class="muted small" style="margin:0;">Is agent ke liye abhi koi customer review nahi hai.</p>';
+  } else {
+    box += '<div style="max-height:190px;overflow-y:auto;">';
+    for (var i = 0; i < myReviews.length; i++) {
+      var r = myReviews[i];
+      var sStr = '';
+      for (var k = 0; k < 5; k++) sStr += (k < Number(r.rating) ? '★' : '☆');
+      box += '<div style="background:#fff;border-left:3px solid var(--gold);padding:8px 10px;border-radius:8px;margin-bottom:6px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">' +
+          '<strong class="small">👤 ' + r.customerName + (r.customerId ? ' (' + r.customerId + ')' : '') + '</strong>' +
+          '<span class="stars" style="font-size:13px;">' + sStr + ' (' + r.rating + '/5)</span>' +
+        '</div>' +
+        '<p class="small" style="margin:3px 0 0;color:var(--ink);">“' + r.comment + '”</p>' +
+        '<span class="muted" style="font-size:10px;">' + (r.date || '') + '</span>' +
+      '</div>';
+    }
+    box += '</div>';
+  }
+  box += '</div>';
+  return box;
+}
+
+// =========================================================
+// CUSTOMER PAYMENT (1. ONLINE PAYMENT & 2. CASH + COMPLETE)
+// =========================================================
+function switchCustomerPayMode(mode) {
+  currentPayMode = mode;
+  var btnOn = document.getElementById('tabPayOnline');
+  var btnCa = document.getElementById('tabPayCash');
+  var boxOn = document.getElementById('onlineUpiBox');
+  var boxCa = document.getElementById('cashPayBox');
+
+  if (mode === 'online') {
+    btnOn.classList.add('active');
+    btnCa.classList.remove('active');
+    boxCa.classList.add('hidden');
+  } else {
+    btnCa.classList.add('active');
+    btnOn.classList.remove('active');
+    boxCa.classList.remove('hidden');
+    boxOn.classList.add('hidden');
+  }
+  updateSelectedAgentUpi();
+}
+
+function findAgentByManualInput(rawVal) {
+  var q = (rawVal || '').trim().toUpperCase();
+  if (!q) return null;
+  for (var i = 0; i < agentsList.length; i++) {
+    var ag = agentsList[i];
+    if (ag.blocked) continue;
+    if (ag.id.toUpperCase() === q || (ag.phone || '').trim() === q) {
+      return ag;
+    }
+  }
+  return null;
+}
+
+function markOnlinePaidStep() {
+  var wrap = document.getElementById('paymentCompleteBtnWrap');
+  if (wrap) wrap.classList.remove('hidden');
+}
+
+function updateSelectedAgentUpi() {
+  var inp = document.getElementById('payAgentInput');
+  if (!inp) return;
+  var raw = inp.value.trim();
+  var onlineBox = document.getElementById('onlineUpiBox');
+  var notFoundHint = document.getElementById('payAgentNotFoundHint');
+  var matchedBox = document.getElementById('payAgentMatchedBox');
+  var completeWrap = document.getElementById('paymentCompleteBtnWrap');
+  var cashMatchedInfo = document.getElementById('cashAgentMatchedInfo');
+
+  if (!raw) {
+    onlineBox.classList.add('hidden');
+    notFoundHint.classList.add('hidden');
+    matchedBox.classList.add('hidden');
+    completeWrap.classList.add('hidden');
+    if (cashMatchedInfo) cashMatchedInfo.textContent = '';
+    return;
+  }
+
+  var ag = findAgentByManualInput(raw);
+  if (!ag) {
+    if (currentPayMode === 'online') onlineBox.classList.remove('hidden');
+    notFoundHint.classList.remove('hidden');
+    matchedBox.classList.add('hidden');
+    completeWrap.classList.add('hidden');
+    if (cashMatchedInfo) cashMatchedInfo.textContent = '';
+    return;
+  }
+
+  var agentUpi = ag.upi || (ag.phone + '@ybl');
+  var amt = Number(document.getElementById('payAmountInput').value) || 0;
+
+  if (currentPayMode === 'online') onlineBox.classList.remove('hidden');
+  notFoundHint.classList.add('hidden');
+  matchedBox.classList.remove('hidden');
+
+  document.getElementById('payAgentPhoto').src = ag.photo || defaultAvatarImg;
+  document.getElementById('payAgentTitle').textContent = ag.name + ' (' + ag.id + ')';
+  document.getElementById('selectedAgentUpiDisplay').value = agentUpi;
+
+  if (cashMatchedInfo) {
+    cashMatchedInfo.textContent = '✓ Technician: ' + ag.name + ' (' + ag.id + ')';
+  }
+
+  var upiUrl = 'upi://pay?pa=' + encodeURIComponent(agentUpi) + '&pn=' + encodeURIComponent(ag.name) + '&cu=INR' + (amt > 0 ? '&am=' + amt : '');
+  document.getElementById('upiDeepLinkBtn').href = upiUrl;
+
+  if (amt > 0) {
+    completeWrap.classList.remove('hidden');
+  } else {
+    completeWrap.classList.add('hidden');
+  }
+}
+
+function copyAgentUpi() {
+  var upi = document.getElementById('selectedAgentUpiDisplay').value;
+  if (navigator.clipboard) navigator.clipboard.writeText(upi);
+  alert('Agent UPI Copied: ' + upi);
+  markOnlinePaidStep();
+}
+
+function confirmCustomerPayment(e) {
+  e.preventDefault();
+  var rawAgent = document.getElementById('payAgentInput').value;
+  var ag = findAgentByManualInput(rawAgent);
+  if (!ag) {
+    alert('❌ Kripya sahi Technician Agent ID (jaise AG-101) ya Registered Mobile Number dalein!');
+    return;
+  }
+
+  var amt = Number(document.getElementById('payAmountInput').value);
+  var custName = document.getElementById('payCustName').value.trim();
+  var custPhone = document.getElementById('payCustPhone').value.trim();
+  var agentUpi = ag.upi || (ag.phone + '@ybl');
+  var payModeLabel = currentPayMode === 'online' ? 'Online' : 'Cash';
+
+  var payObj = {
+    payId: 'PAY-' + Date.now(),
+    agentId: ag.id,
+    agentName: ag.name,
+    agentUpi: agentUpi,
+    customerName: custName,
+    customerPhone: custPhone,
+    mode: payModeLabel,
+    amount: amt,
+    status: 'Complete',
+    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    createdAt: Date.now()
+  };
+
+  customerPaymentsList.unshift(payObj);
+  safeSet('radhey_customer_payments', customerPaymentsList);
+  if (isFirebaseLive && db) db.collection('customer_payments').doc(payObj.payId).set(payObj);
+
+  var linkedBookingId = '';
+  for (var i = 0; i < jobsList.length; i++) {
+    if (jobsList[i].status !== 'Complete' && (jobsList[i].phone === custPhone || jobsList[i].name.trim().toLowerCase() === custName.toLowerCase())) {
+      jobsList[i].status = 'Complete';
+      jobsList[i].completedBy = ag.id;
+      jobsList[i].paymentMode = payModeLabel;
+      jobsList[i].paidAmount = amt;
+      linkedBookingId = jobsList[i].bookingId;
+      safeSet('radhey_jobs', jobsList);
+      if (isFirebaseLive && db) db.collection('jobs').doc(jobsList[i].bookingId).set(jobsList[i], { merge: true });
+      break;
+    }
+  }
+
+  if (!linkedBookingId) {
+    var autoBkId = 'BK-' + (1001 + jobsList.length);
+    var completedJobObj = {
+      bookingId: autoBkId,
+      type: "Booking",
+      status: "Complete",
+      completedBy: ag.id,
+      paymentMode: payModeLabel,
+      paidAmount: amt,
+      name: custName,
+      phone: custPhone,
+      service: "Service Payment (₹" + amt + " - " + payModeLabel + ")",
+      address: "Paid via Customer Panel",
+      gps: "",
+      details: "Payment ₹" + amt + " (" + payModeLabel + ") completed to " + ag.name + " (" + ag.id + ")",
+      photo: "",
+      createdAt: Date.now()
+    };
+    jobsList.unshift(completedJobObj);
+    safeSet('radhey_jobs', jobsList);
+    if (isFirebaseLive && db) db.collection('jobs').doc(autoBkId).set(completedJobObj);
+    linkedBookingId = autoBkId;
+  }
+
+  if (loggedInAgent) {
+    renderJobsForAgent();
+    renderAgentWalletAndPayments();
+  }
+  if (isAdminLoggedIn) renderAdminDashboard();
+
+  var banner = document.getElementById('paymentSuccessMsg');
+  if (currentPayMode === 'online') {
+    banner.innerHTML = '✅ Payment Complete! <b>₹' + amt + '</b> Online payment Agent <b>' + ag.name + ' (' + agentUpi + ')</b> ko mil gaya hai aur Agent Panel ke <b>Complete</b> board mein show ho gaya hai.';
+  } else {
+    banner.innerHTML = '✅ Payment Complete! <b>₹' + amt + '</b> Cash payment Agent <b>' + ag.name + '</b> ke record aur <b>Complete</b> board mein update ho gaya hai.';
+  }
+  banner.classList.remove('hidden');
+
+  document.getElementById('payAgentInput').value = '';
+  document.getElementById('payAmountInput').value = '';
+  document.getElementById('payCustName').value = '';
+  document.getElementById('payCustPhone').value = '';
+  updateSelectedAgentUpi();
+}
+
+// =========================================================
+// AGENT WALLET & RECEIVED PAYMENTS CALCULATION
+// =========================================================
+function getAgentWalletBalance(agentId) {
+  var onlineReceived = 0;
+  for (var i = 0; i < customerPaymentsList.length; i++) {
+    if (customerPaymentsList[i].agentId === agentId && (customerPaymentsList[i].mode === 'Online' || customerPaymentsList[i].mode === 'Online UPI')) {
+      onlineReceived += Number(customerPaymentsList[i].amount || 0);
+    }
+  }
+  var withdrawn = 0;
+  for (var j = 0; j < payoutHistory.length; j++) {
+    if (payoutHistory[j].agentId === agentId) {
+      withdrawn += Number(payoutHistory[j].amount || 0);
+    }
+  }
+  return Math.max(0, onlineReceived - withdrawn);
+}
+
+function renderAgentWalletAndPayments() {
+  if (!loggedInAgent) return;
+
+  var bal = getAgentWalletBalance(loggedInAgent.id);
+  document.getElementById('walletBal').textContent = '₹ ' + bal.toLocaleString('en-IN') + '.00';
+
+  var myPayments = customerPaymentsList.filter(function(p) { return p.agentId === loggedInAgent.id; });
+  var recBody = document.getElementById('agentReceivedPaymentsTable');
+  if (myPayments.length === 0) {
+    recBody.innerHTML = '<tr><td colspan="5" class="muted small" style="text-align:center;">Abhi koi customer payment receive nahi hui hai.</td></tr>';
+  } else {
+    var rHtml = '';
+    for (var i = 0; i < myPayments.length; i++) {
+      var p = myPayments[i];
+      var isOnline = (p.mode === 'Online' || p.mode === 'Online UPI');
+      var mBadge = isOnline ? '<span class="badge blue">📲 Online</span>' : '<span class="badge gold">💵 Cash</span>';
+      rHtml += '<tr><td>' + p.date + '</td><td><b>' + p.customerName + '</b></td><td>' + mBadge + '</td><td><b>₹ ' + Number(p.amount).toLocaleString('en-IN') + '</b></td><td><span class="badge">Complete</span></td></tr>';
+    }
+    recBody.innerHTML = rHtml;
+  }
+
+  var tbody = document.getElementById('payoutTable');
+  var agentPayouts = payoutHistory.filter(function(p) { return p.agentId === loggedInAgent.id; });
+  if (agentPayouts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="muted small" style="text-align:center;">Abhi koi withdraw history nahi hai.</td></tr>';
+    document.getElementById('settledBal').textContent = '₹ 0.00';
+  } else {
+    var html = '';
+    var sumSettled = 0;
+    for (var k = 0; k < agentPayouts.length; k++) {
+      var po = agentPayouts[k];
+      sumSettled += Number(po.amount || 0);
+      html += '<tr><td>' + po.date + '</td><td>' + po.mode + '</td><td>₹ ' + Number(po.amount).toLocaleString('en-IN') + '</td><td><span class="badge">' + po.status + '</span></td></tr>';
+    }
+    tbody.innerHTML = html;
+    document.getElementById('settledBal').textContent = '₹ ' + sumSettled.toLocaleString('en-IN') + '.00';
+  }
+}
+
+// =========================================================
+// PROFILE LOGO CLICK -> ADMIN LOGIN & FULL CONTROL
+// =========================================================
+function openAdminAccess() {
+  document.getElementById('customerSection').classList.add('hidden');
+  document.getElementById('agentSection').classList.add('hidden');
+  document.getElementById('custNav').classList.add('hidden');
+  document.getElementById('agentNav').classList.add('hidden');
+  document.getElementById('btnCustMode').classList.remove('active');
+  document.getElementById('btnAgentMode').classList.remove('active');
+  document.getElementById('btnAdminMiniLogo').classList.add('active');
+  document.getElementById('adminSection').classList.remove('hidden');
+
+  if (isAdminLoggedIn) {
+    document.getElementById('adminLoginBox').classList.add('hidden');
+    document.getElementById('adminDashboard').classList.remove('hidden');
+    document.getElementById('adminNav').classList.remove('hidden');
+    renderAdminDashboard();
+  } else {
+    document.getElementById('adminLoginBox').classList.remove('hidden');
+    document.getElementById('adminDashboard').classList.add('hidden');
+    document.getElementById('adminNav').classList.add('hidden');
+  }
+  window.scrollTo(0, 0);
+}
+
+function exitAdminToPublic() {
+  document.getElementById('adminSection').classList.add('hidden');
+  document.getElementById('adminNav').classList.add('hidden');
+  document.getElementById('btnAdminMiniLogo').classList.remove('active');
+  openCustomerPanel();
+}
+
+function loginAdmin(e) {
+  e.preventDefault();
+  var idVal = document.getElementById('adminInputId').value.trim().toUpperCase();
+  var passVal = document.getElementById('adminInputPass').value.trim();
+  if (idVal === adminCreds.id.toUpperCase() && passVal === adminCreds.password) {
+    isAdminLoggedIn = true;
+    document.getElementById('adminLoginError').classList.add('hidden');
+    document.getElementById('adminLoginBox').classList.add('hidden');
+    document.getElementById('adminDashboard').classList.remove('hidden');
+    document.getElementById('adminNav').classList.remove('hidden');
+    renderAdminDashboard();
+  } else {
+    document.getElementById('adminLoginError').classList.remove('hidden');
+  }
+}
+
+function logoutAdmin() {
+  isAdminLoggedIn = false;
+  document.getElementById('adminInputId').value = '';
+  document.getElementById('adminInputPass').value = '';
+  exitAdminToPublic();
+}
+
+function changeAdminPassword(e) {
+  e.preventDefault();
+  if (!isAdminLoggedIn) return;
+  var oldP = document.getElementById('oldAdminPass').value.trim();
+  var newP = document.getElementById('newAdminPass').value.trim();
+  if (oldP !== adminCreds.password) {
+    alert('❌ Purana Admin Password galat hai!');
+    return;
+  }
+  adminCreds.password = newP;
+  safeSet('radhey_admin_creds', adminCreds);
+  alert('✅ Master Admin Password update ho gaya hai!');
+  e.target.reset();
+}
+
+// =========================================================
+// ADMIN COUNT BOARD DRAWER SWITCHER
+// =========================================================
+function closeAllAdminDrawers() {
+  document.getElementById('drawer_agent').classList.add('hidden');
+  document.getElementById('drawer_customer').classList.add('hidden');
+  document.getElementById('drawer_registration').classList.add('hidden');
+}
+
+function openAdminBoardDrawer(boardType) {
+  var target = document.getElementById('drawer_' + boardType);
+  var wasHidden = target.classList.contains('hidden');
+  closeAllAdminDrawers();
+  if (wasHidden) {
+    renderAdminDashboard();
+    target.classList.remove('hidden');
+    target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+// =========================================================
+// ADMIN MOBILE NUMBER SEARCH
+// =========================================================
+function clearAdminSearch() {
+  document.getElementById('adminMobileSearchInput').value = '';
+  document.getElementById('adminSearchResults').classList.add('hidden');
+  document.getElementById('adminSearchResults').innerHTML = '';
+}
+
+function searchByMobileNumber() {
+  if (!isAdminLoggedIn) return;
+  var q = document.getElementById('adminMobileSearchInput').value.trim();
+  var resBox = document.getElementById('adminSearchResults');
+
+  if (!q) {
+    resBox.classList.add('hidden');
+    resBox.innerHTML = '';
+    return;
+  }
+
+  var matchedAgents = agentsList.filter(function(a) { return (a.phone || '').indexOf(q) !== -1; });
+  var matchedPending = pendingRegistrations.filter(function(r) { return (r.phone || '').indexOf(q) !== -1; });
+  var matchedCustomers = jobsList.filter(function(j) { return (j.phone || '').indexOf(q) !== -1; });
+
+  if (matchedAgents.length === 0 && matchedPending.length === 0 && matchedCustomers.length === 0) {
+    resBox.innerHTML = '<p class="muted small" style="margin:0;">❌ Number <b>' + q + '</b> se koi Agent ya Customer record nahi mila.</p>';
+    resBox.classList.remove('hidden');
+    return;
+  }
+
+  var html = '';
+
+  for (var i = 0; i < matchedAgents.length; i++) {
+    var ag = matchedAgents[i];
+    var isBlk = !!ag.blocked;
+    var stStats = getAgentStats(ag.id);
+    html += '<div class="cust-job-card ' + (isBlk ? 'blocked' : 'done') + '">' +
+      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' +
+        '<img src="' + (ag.photo || defaultAvatarImg) + '" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--blue)">' +
+        '<div style="flex:1;">' +
+          '<span class="badge blue">🛠️ AGENT PROFILE (' + ag.id + ')</span> ' + (isBlk ? '<span class="badge red">🚫 Blocked</span>' : '<span class="badge">✓ Active</span>') + ' <span class="badge gold">★ ' + stStats.avg + ' (' + stStats.count + ')</span><br>' +
+          '<strong style="font-size:16px;">' + ag.name + '</strong> • 📞 <b>' + ag.phone + '</b><br>' +
+          '<span class="small muted">📲 UPI: <b>' + (ag.upi || ag.phone + '@ybl') + '</b> • 🔑 Pass: ' + (ag.password || 'Radhey@123') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="job-meta">' +
+        '<button type="button" class="btn secondary" onclick="openAgentProfileModal(\'' + ag.id + '\')">👤 Full Profile & Reviews</button>' +
+        '<button type="button" class="btn" onclick="openEditAgentModal(\'' + ag.id + '\')">✏️ Edit Agent</button>' +
+        (isBlk
+          ? '<button type="button" class="btn green" onclick="toggleBlockAgent(\'' + ag.id + '\', false)">✅ Unblock</button>'
+          : '<button type="button" class="btn red" onclick="toggleBlockAgent(\'' + ag.id + '\', true)">🚫 Block</button>') +
+      '</div>' +
+    '</div>';
+  }
+
+  for (var p = 0; p < matchedPending.length; p++) {
+    var req = matchedPending[p];
+    html += '<div class="cust-job-card">' +
+      '<span class="badge gold">📝 NEW REGISTRATION (Pending Approval)</span><br>' +
+      '<strong style="font-size:16px;">' + req.name + '</strong> • 📞 <b>' + req.phone + '</b><br>' +
+      '<span class="small muted">📍 ' + req.city + ' • 📲 UPI: ' + (req.upi || req.phone + '@ybl') + '</span>' +
+      '<div class="job-meta">' +
+        '<button type="button" class="btn green" onclick="approvePendingAgent(\'' + req.reqId + '\')">✅ Approve & Create ID</button>' +
+        '<button type="button" class="btn secondary" onclick="openEditPendingRegModal(\'' + req.reqId + '\')">✏️ Edit</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  for (var c = 0; c < matchedCustomers.length; c++) {
+    var jb = matchedCustomers[c];
+    html += '<div class="cust-job-card ' + (jb.status === 'Complete' ? 'done' : '') + '">' +
+      '<span class="badge purple">👤 CUSTOMER PROFILE (' + jb.bookingId + ')</span> ' +
+      (jb.status === 'Complete' ? '<span class="badge">Complete</span>' : '<span class="badge gold">Pending</span>') + '<br>' +
+      '<strong style="font-size:16px;">' + jb.name + '</strong> • 📞 <b>' + jb.phone + '</b><br>' +
+      '<span class="small">🛠️ ' + jb.service + ' • 📍 ' + jb.address + '</span><br>' +
+      '<span class="small muted">📝 ' + jb.details + '</span>' +
+      '<div class="job-meta">' +
+        '<button type="button" class="btn secondary" onclick="openCustomerProfileModal(\'' + jb.bookingId + '\')">👤 Full Profile</button>' +
+        '<button type="button" class="btn" onclick="openEditCustomerModal(\'' + jb.bookingId + '\')">✏️ Edit Customer</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  resBox.innerHTML = html;
+  resBox.classList.remove('hidden');
+}
+
+// =========================================================
+// FULL PROFILE MODALS
+// =========================================================
+function openAgentProfileModal(agentId) {
+  var ag = agentsList.find(function(a) { return a.id === agentId; });
+  if (!ag) return;
+  var isBlocked = !!ag.blocked;
+  var statusBadge = isBlocked
+    ? '<span class="badge red">🚫 BLOCKED</span>'
+    : '<span class="badge">✓ ACTIVE</span>';
+  var blockBtn = isBlocked
+    ? '<button type="button" class="btn green" onclick="toggleBlockAgent(\'' + ag.id + '\', false)">✅ Unblock Agent ID</button>'
+    : '<button type="button" class="btn red" onclick="toggleBlockAgent(\'' + ag.id + '\', true)">🚫 Block Agent ID</button>';
+
+  document.getElementById('agentProfileModalContent').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+      '<h3 style="margin:0;color:var(--navy);">👤 Agent Profile & Control</h3>' +
+      '<button type="button" class="btn secondary" onclick="closeAgentProfileModal()" style="padding:5px 10px;">✕</button>' +
+    '</div>' +
+    '<div style="display:flex;align-items:center;gap:14px;background:#f8fafc;padding:14px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:14px;">' +
+      '<img src="' + (ag.photo || defaultAvatarImg) + '" style="width:75px;height:75px;border-radius:50%;object-fit:cover;border:3px solid var(--blue)">' +
+      '<div>' +
+        '<span class="badge blue">' + ag.id + '</span> ' + statusBadge +
+        '<h3 style="margin:6px 0 2px;font-size:18px;">' + ag.name + '</h3>' +
+        '<p class="small" style="margin:2px 0;">📞 <b>Mobile:</b> ' + ag.phone + '</p>' +
+        '<p class="small" style="margin:2px 0;">📲 <b>Agent UPI:</b> ' + (ag.upi || ag.phone + '@ybl') + '</p>' +
+        '<p class="small" style="margin:2px 0;">🔑 <b>Password:</b> ' + (ag.password || 'Radhey@123') + '</p>' +
+      '</div>' +
+    '</div>' +
+    '<p class="small" style="margin:4px 0;">📍 <b>City / PIN:</b> ' + ag.city + '</p>' +
+    '<p class="small" style="margin:4px 0 12px;">🛠️ <b>Services:</b> ' + ag.services + '</p>' +
+    buildAdminAgentReviewsHtml(ag.id) +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+      '<button type="button" class="btn" onclick="closeAgentProfileModal(); openEditAgentModal(\'' + ag.id + '\')">✏️ Edit Profile</button>' +
+      blockBtn +
+      (ag.id !== 'AG-101' ? '<button type="button" class="btn secondary" onclick="closeAgentProfileModal(); deleteApprovedAgent(\'' + ag.id + '\')">🗑️ Delete</button>' : '') +
+    '</div>';
+
+  document.getElementById('agentProfileModal').classList.remove('hidden');
+}
+
+function openCustomerProfileModal(bookingId) {
+  var jb = jobsList.find(function(j) { return j.bookingId === bookingId; });
+  if (!jb) return;
+  var hasCoords = jb.gps && jb.gps.indexOf(',') !== -1;
+  var mapLink = hasCoords
+    ? 'https://www.google.com/maps?q=' + jb.gps.replace(/\s/g, '')
+    : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(jb.address);
+  var stBadge = jb.status === 'Complete' ? '<span class="badge">✓ Complete</span>' : '<span class="badge gold">⏳ Pending</span>';
+
+  document.getElementById('agentProfileModalContent').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+      '<h3 style="margin:0;color:var(--navy);">👤 Customer Profile & Booking</h3>' +
+      '<button type="button" class="btn secondary" onclick="closeAgentProfileModal()" style="padding:5px 10px;">✕</button>' +
+    '</div>' +
+    '<div style="background:#f8fafc;padding:14px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:14px;">' +
+      '<span class="badge blue">' + jb.bookingId + '</span> ' + stBadge +
+      '<h3 style="margin:6px 0 4px;font-size:18px;">' + jb.name + '</h3>' +
+      '<p class="small" style="margin:3px 0;">📞 <b>Mobile:</b> ' + jb.phone + '</p>' +
+      '<p class="small" style="margin:3px 0;">🛠️ <b>Service:</b> ' + jb.service + '</p>' +
+      '<p class="small" style="margin:3px 0;">📍 <b>Address:</b> ' + jb.address + '</p>' +
+      '<p class="small" style="margin:3px 0;">📝 <b>Problem:</b> ' + jb.details + '</p>' +
+      (jb.photo ? '<img src="' + jb.photo + '" style="width:110px;height:110px;object-fit:cover;border-radius:8px;margin-top:8px;border:1px solid #ccc">' : '') +
+    '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+      '<a class="btn green" href="tel:' + jb.phone + '">📞 Call Customer</a>' +
+      '<a class="btn secondary" href="' + mapLink + '" target="_blank" rel="noopener">🗺️ Open GPS</a>' +
+      '<button type="button" class="btn" onclick="closeAgentProfileModal(); openEditCustomerModal(\'' + jb.bookingId + '\')">✏️ Edit Details</button>' +
+      '<button type="button" class="btn red" onclick="closeAgentProfileModal(); deleteCustomerJob(\'' + jb.bookingId + '\')">🗑️ Delete</button>' +
+    '</div>';
+
+  document.getElementById('agentProfileModal').classList.remove('hidden');
+}
+
+function closeAgentProfileModal() {
+  document.getElementById('agentProfileModal').classList.add('hidden');
+}
+
+function toggleBlockAgent(agentId, shouldBlock) {
+  if (!isAdminLoggedIn) return;
+  for (var i = 0; i < agentsList.length; i++) {
+    if (agentsList[i].id === agentId) {
+      agentsList[i].blocked = shouldBlock;
+      safeSet('radhey_agents_list', agentsList);
+      if (isFirebaseLive && db) {
+        db.collection('agents').doc(agentId).set({ blocked: shouldBlock }, { merge: true });
+      }
+      break;
+    }
+  }
+  if (loggedInAgent && loggedInAgent.id === agentId && shouldBlock) {
+    logoutAgent();
+  }
+  closeAgentProfileModal();
+  renderAdminDashboard();
+  updateSelectedAgentUpi();
+  searchByMobileNumber();
+  alert(shouldBlock ? '🚫 Agent ID ' + agentId + ' ko BLOCK kar diya gaya hai!' : '✅ Agent ID ' + agentId + ' ko UNBLOCK kar diya gaya hai!');
+}
+
+// =========================================================
+// ADMIN DASHBOARD RENDER
+// =========================================================
+function renderAdminDashboard() {
+  if (!isAdminLoggedIn) return;
+
+  var pendingJobs = jobsList.filter(function(j) { return j.status !== 'Complete'; });
+  var completeJobs = jobsList.filter(function(j) { return j.status === 'Complete'; });
+
+  document.getElementById('adminAgentCount').textContent = agentsList.length;
+  document.getElementById('adminCustomerCount').textContent = jobsList.length;
+  document.getElementById('adminCustomerSubCount').textContent = 'Pending: ' + pendingJobs.length + ' • Complete: ' + completeJobs.length;
+  document.getElementById('adminPendingRegCount').textContent = pendingRegistrations.length;
+
+  var agBox = document.getElementById('adminAgentsList');
+  var aHtml = '';
+  for (var a = 0; a < agentsList.length; a++) {
+    var ag = agentsList[a];
+    var isBlocked = !!ag.blocked;
+    var stBadge = isBlocked ? '<span class="badge red">🚫 Blocked</span>' : '<span class="badge">✓ Active</span>';
+    var agStats = getAgentStats(ag.id);
+    var blkActionBtn = isBlocked
+      ? '<button type="button" class="btn green" onclick="toggleBlockAgent(\'' + ag.id + '\', false)">✅ Unblock</button>'
+      : '<button type="button" class="btn red" onclick="toggleBlockAgent(\'' + ag.id + '\', true)">🚫 Block</button>';
+
+    aHtml += '<div class="cust-job-card ' + (isBlocked ? 'blocked' : 'done') + '">' +
+      '<div onclick="openAgentProfileModal(\'' + ag.id + '\')" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;" title="Click karke full profile aur reviews dekhein">' +
+        '<img src="' + (ag.photo || defaultAvatarImg) + '" style="width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid var(--blue)">' +
+        '<div style="flex:1;">' +
+          '<span class="badge blue">' + ag.id + '</span> ' + stBadge + ' <span class="badge gold">★ ' + agStats.avg + ' (' + agStats.count + ' Reviews)</span> <strong style="font-size:16px;color:var(--navy);text-decoration:underline;">' + ag.name + '</strong><br>' +
+          '<span class="small">📞 <b>' + ag.phone + '</b> • 📲 UPI: <b>' + (ag.upi || ag.phone + '@ybl') + '</b> • 🔑 Pass: <b>' + (ag.password || 'Radhey@123') + '</b></span><br>' +
+          '<span class="small muted">🛠️ ' + ag.services + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="job-meta">' +
+        '<button type="button" class="btn secondary" onclick="openAgentProfileModal(\'' + ag.id + '\')">👤 Profile & Reviews</button>' +
+        '<button type="button" class="btn" onclick="openEditAgentModal(\'' + ag.id + '\')">✏️ Edit Details</button>' +
+        blkActionBtn +
+        (ag.id !== 'AG-101' ? '<button type="button" class="btn red" onclick="deleteApprovedAgent(\'' + ag.id + '\')">🗑️ Remove</button>' : '') +
+      '</div>' +
+    '</div>';
+  }
+  agBox.innerHTML = aHtml || '<p class="muted small">Abhi koi agent registered nahi hai.</p>';
+
+  var custBox = document.getElementById('adminCustomersList');
+  if (jobsList.length === 0) {
+    custBox.innerHTML = '<p class="muted small" style="margin:0;">Abhi koi customer booking nahi hai.</p>';
+  } else {
+    var cHtml = '';
+    for (var c = 0; c < jobsList.length; c++) {
+      var jb = jobsList[c];
+      var jobStBadge = jb.status === 'Complete' ? '<span class="badge">Complete</span>' : '<span class="badge gold">Pending</span>';
+      cHtml += '<div class="cust-job-card ' + (jb.status === 'Complete' ? 'done' : '') + '">' +
+        '<div onclick="openCustomerProfileModal(\'' + jb.bookingId + '\')" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;cursor:pointer;" title="Click karke full profile dekhein">' +
+          '<strong style="font-size:16px;color:var(--navy);text-decoration:underline;">👤 ' + jb.name + ' (' + jb.bookingId + ')</strong>' +
+          '<div>' + jobStBadge + ' <span class="badge blue">' + jb.service + '</span></div>' +
+        '</div>' +
+        '<p class="small" style="margin:6px 0;">📞 <b>' + jb.phone + '</b> • 📍 <b>Address:</b> ' + jb.address + '</p>' +
+        '<p class="small" style="margin:4px 0;">📝 <b>Details:</b> ' + jb.details + '</p>' +
+        '<div class="job-meta">' +
+          '<button type="button" class="btn secondary" onclick="openCustomerProfileModal(\'' + jb.bookingId + '\')">👤 Profile</button>' +
+          '<button type="button" class="btn" onclick="openEditCustomerModal(\'' + jb.bookingId + '\')">✏️ Edit Details</button>' +
+          '<button type="button" class="btn red" onclick="deleteCustomerJob(\'' + jb.bookingId + '\')">🗑️ Delete</button>' +
+        '</div>' +
+      '</div>';
+    }
+    custBox.innerHTML = cHtml;
+  }
+
+  var regBox = document.getElementById('adminPendingRegList');
+  if (pendingRegistrations.length === 0) {
+    regBox.innerHTML = '<p class="muted small" style="margin:0;">Abhi koi nayi registration approval ke liye pending nahi hai.</p>';
+  } else {
+    var rHtml = '';
+    for (var i = 0; i < pendingRegistrations.length; i++) {
+      var req = pendingRegistrations[i];
+      rHtml += '<div class="cust-job-card">' +
+        '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' +
+          '<img src="' + (req.photo || defaultAvatarImg) + '" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)">' +
+          '<div style="flex:1;">' +
+            '<strong style="font-size:16px;color:var(--navy)">' + req.name + '</strong> <span class="badge gold">Pending ID Approval</span><br>' +
+            '<span class="small">📞 <b>' + req.phone + '</b> • 📲 UPI: <b>' + (req.upi || req.phone + '@ybl') + '</b> • 🔑 Pass: <b>' + req.password + '</b></span><br>' +
+            '<span class="small muted">🛠️ ' + req.services + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="job-meta">' +
+          '<button type="button" class="btn green" onclick="approvePendingAgent(\'' + req.reqId + '\')">✅ Approve & Create ID</button>' +
+          '<button type="button" class="btn secondary" onclick="openEditPendingRegModal(\'' + req.reqId + '\')">✏️ Edit Details</button>' +
+          '<button type="button" class="btn red" onclick="rejectPendingAgent(\'' + req.reqId + '\')">🗑️ Reject</button>' +
+        '</div>' +
+      '</div>';
+    }
+    regBox.innerHTML = rHtml;
+  }
+}
+
+function approvePendingAgent(reqId) {
+  if (!isAdminLoggedIn) return;
+  var idx = -1;
+  for (var i = 0; i < pendingRegistrations.length; i++) {
+    if (pendingRegistrations[i].reqId === reqId) { idx = i; break; }
+  }
+  if (idx === -1) return;
+
+  var req = pendingRegistrations[idx];
+  var maxNum = 100;
+  for (var a = 0; a < agentsList.length; a++) {
+    var num = parseInt(agentsList[a].id.replace('AG-', ''), 10);
+    if (!isNaN(num) && num > maxNum) maxNum = num;
+  }
+  var newAgentId = 'AG-' + (maxNum + 1);
+
+  var approvedAgent = {
+    id: newAgentId,
+    password: req.password,
+    name: req.name,
+    phone: req.phone,
+    upi: req.upi || (req.phone + '@ybl'),
+    city: req.city,
+    services: req.services,
+    blocked: false,
+    photo: req.photo || defaultAvatarImg
+  };
+
+  agentsList.push(approvedAgent);
+  pendingRegistrations.splice(idx, 1);
+
+  safeSet('radhey_agents_list', agentsList);
+  safeSet('radhey_pending_regs', pendingRegistrations);
+
+  if (isFirebaseLive && db) {
+    db.collection('agents').doc(newAgentId).set(approvedAgent);
+    db.collection('pending_agents').doc(reqId).delete();
+  }
+
+  renderCustomerReviewsAndRatings();
+  updateSelectedAgentUpi();
+  renderAdminDashboard();
+  searchByMobileNumber();
+  alert('✅ Agent Approved! Nayi Agent ID create ho gayi hai: ' + newAgentId);
+}
+
+function rejectPendingAgent(reqId) {
+  if (!isAdminLoggedIn) return;
+  if (!confirm('Kya aap is registration request ko reject/delete karna chahte hain?')) return;
+  pendingRegistrations = pendingRegistrations.filter(function(r) { return r.reqId !== reqId; });
+  safeSet('radhey_pending_regs', pendingRegistrations);
+  if (isFirebaseLive && db) db.collection('pending_agents').doc(reqId).delete();
+  renderAdminDashboard();
+  searchByMobileNumber();
+}
+
+function deleteApprovedAgent(agentId) {
+  if (!isAdminLoggedIn) return;
+  if (!confirm('Kya aap Agent ' + agentId + ' ko remove karna chahte hain?')) return;
+  agentsList = agentsList.filter(function(a) { return a.id !== agentId; });
+  safeSet('radhey_agents_list', agentsList);
+  if (isFirebaseLive && db) db.collection('agents').doc(agentId).delete();
+  renderCustomerReviewsAndRatings();
+  updateSelectedAgentUpi();
+  renderAdminDashboard();
+  searchByMobileNumber();
+}
+
+function deleteCustomerJob(bookingId) {
+  if (!isAdminLoggedIn) return;
+  if (!confirm('Kya aap booking ' + bookingId + ' delete karna chahte hain?')) return;
+  jobsList = jobsList.filter(function(j) { return j.bookingId !== bookingId; });
+  safeSet('radhey_jobs', jobsList);
+  if (isFirebaseLive && db) db.collection('jobs').doc(bookingId).delete();
+  renderAdminDashboard();
+  searchByMobileNumber();
+}
+
+var currentEditContext = null;
+
+function openEditCustomerModal(bookingId) {
+  var jb = jobsList.find(function(j) { return j.bookingId === bookingId; });
+  if (!jb) return;
+  currentEditContext = { type: 'customer', id: bookingId };
+  document.getElementById('modalTitle').textContent = '✏️ Edit Customer Details (' + bookingId + ')';
+  document.getElementById('adminEditForm').innerHTML =
+    '<label>Customer Name *<input name="name" value="' + jb.name + '" required></label>' +
+    '<label>Mobile Number *<input name="phone" value="' + jb.phone + '" required></label>' +
+    '<label>Service *<input name="service" value="' + jb.service + '" required></label>' +
+    '<label>Complete Address *<input name="address" value="' + jb.address + '" required></label>' +
+    '<label>GPS Coordinates<input name="gps" value="' + (jb.gps || '') + '"></label>' +
+    '<label>Booking Status<select name="status"><option value="Pending"' + (jb.status !== 'Complete' ? ' selected' : '') + '>Pending</option><option value="Complete"' + (jb.status === 'Complete' ? ' selected' : '') + '>Complete</option></select></label>' +
+    '<label>Problem Details<textarea name="details">' + (jb.details || '') + '</textarea></label>' +
+    '<button type="submit" class="btn green">💾 Save Customer Changes</button>';
+  document.getElementById('adminEditModal').classList.remove('hidden');
+}
+
+function openEditAgentModal(agentId) {
+  var ag = agentsList.find(function(a) { return a.id === agentId; });
+  if (!ag) return;
+  currentEditContext = { type: 'agent', id: agentId };
+  document.getElementById('modalTitle').textContent = '✏️ Edit Agent Details (' + agentId + ')';
+  document.getElementById('adminEditForm').innerHTML =
+    '<label>Agent Name *<input name="name" value="' + ag.name + '" required></label>' +
+    '<label>Mobile Number *<input name="phone" value="' + ag.phone + '" required></label>' +
+    '<label>Agent UPI ID *<input name="upi" value="' + (ag.upi || ag.phone + '@ybl') + '" required></label>' +
+    '<label>Login Password *<input name="password" value="' + (ag.password || 'Radhey@123') + '" required></label>' +
+    '<label>City / PIN *<input name="city" value="' + ag.city + '" required></label>' +
+    '<label>Services *<input name="services" value="' + ag.services + '" required></label>' +
+    '<label>Account Status<select name="blocked"><option value="false"' + (!ag.blocked ? ' selected' : '') + '>✓ Active (Login Allowed)</option><option value="true"' + (ag.blocked ? ' selected' : '') + '>🚫 Blocked (Login Disabled)</option></select></label>' +
+    '<button type="submit" class="btn green">💾 Save Agent Changes</button>';
+  document.getElementById('adminEditModal').classList.remove('hidden');
+}
+
+function openEditPendingRegModal(reqId) {
+  var req = pendingRegistrations.find(function(r) { return r.reqId === reqId; });
+  if (!req) return;
+  currentEditContext = { type: 'pending_reg', id: reqId };
+  document.getElementById('modalTitle').textContent = '✏️ Edit New Registration (' + req.name + ')';
+  document.getElementById('adminEditForm').innerHTML =
+    '<label>Agent Name *<input name="name" value="' + req.name + '" required></label>' +
+    '<label>Mobile Number *<input name="phone" value="' + req.phone + '" required></label>' +
+    '<label>Agent UPI ID *<input name="upi" value="' + (req.upi || req.phone + '@ybl') + '" required></label>' +
+    '<label>Password *<input name="password" value="' + req.password + '" required></label>' +
+    '<label>City / PIN *<input name="city" value="' + req.city + '" required></label>' +
+    '<label>Services *<input name="services" value="' + req.services + '" required></label>' +
+    '<button type="submit" class="btn green">💾 Save Changes</button>';
+  document.getElementById('adminEditModal').classList.remove('hidden');
+}
+
+function closeEditModal() {
+  document.getElementById('adminEditModal').classList.add('hidden');
+  currentEditContext = null;
+}
+
+function saveAdminEdit(e) {
+  e.preventDefault();
+  if (!currentEditContext) return;
+  var f = e.target;
+
+  if (currentEditContext.type === 'customer') {
+    for (var i = 0; i < jobsList.length; i++) {
+      if (jobsList[i].bookingId === currentEditContext.id) {
+        jobsList[i].name = f.name.value;
+        jobsList[i].phone = f.phone.value;
+        jobsList[i].service = f.service.value;
+        jobsList[i].address = f.address.value;
+        jobsList[i].gps = f.gps.value;
+        jobsList[i].status = f.status.value;
+        jobsList[i].details = f.details.value;
+        safeSet('radhey_jobs', jobsList);
+        if (isFirebaseLive && db) db.collection('jobs').doc(jobsList[i].bookingId).set(jobsList[i], { merge: true });
+        break;
+      }
+    }
+  } else if (currentEditContext.type === 'agent') {
+    for (var a = 0; a < agentsList.length; a++) {
+      if (agentsList[a].id === currentEditContext.id) {
+        agentsList[a].name = f.name.value;
+        agentsList[a].phone = f.phone.value;
+        agentsList[a].upi = f.upi.value;
+        agentsList[a].password = f.password.value;
+        agentsList[a].city = f.city.value;
+        agentsList[a].services = f.services.value;
+        agentsList[a].blocked = (f.blocked.value === 'true');
+        safeSet('radhey_agents_list', agentsList);
+        if (isFirebaseLive && db) db.collection('agents').doc(agentsList[a].id).set(agentsList[a], { merge: true });
+        break;
+      }
+    }
+    renderCustomerReviewsAndRatings();
+    updateSelectedAgentUpi();
+  } else if (currentEditContext.type === 'pending_reg') {
+    for (var r = 0; r < pendingRegistrations.length; r++) {
+      if (pendingRegistrations[r].reqId === currentEditContext.id) {
+        pendingRegistrations[r].name = f.name.value;
+        pendingRegistrations[r].phone = f.phone.value;
+        pendingRegistrations[r].upi = f.upi.value;
+        pendingRegistrations[r].password = f.password.value;
+        pendingRegistrations[r].city = f.city.value;
+        pendingRegistrations[r].services = f.services.value;
+        safeSet('radhey_pending_regs', pendingRegistrations);
+        if (isFirebaseLive && db) db.collection('pending_agents').doc(pendingRegistrations[r].reqId).set(pendingRegistrations[r], { merge: true });
+        break;
+      }
+    }
+  }
+
+  closeEditModal();
+  renderAdminDashboard();
+  searchByMobileNumber();
+  alert('✅ Details safaltapoorvak update ho gayi hain!');
+}
+
+// =========================================================
+// CUSTOMER & AGENT FUNCTIONS
+// =========================================================
+function toggleNewRegForm() {
+  var regCard = document.getElementById('agentRegCard');
+  var btn = document.getElementById('toggleRegBtn');
+  if (regCard.classList.contains('hidden')) {
+    regCard.classList.remove('hidden');
+    btn.textContent = '✕ Hide Registration Form';
+    regCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    regCard.classList.add('hidden');
+    btn.textContent = '📝 New Registration';
+  }
 }
 
 function openCustomerPanel() {
   document.getElementById('customerSection').classList.remove('hidden');
   document.getElementById('agentSection').classList.add('hidden');
+  document.getElementById('adminSection').classList.add('hidden');
   document.getElementById('custNav').classList.remove('hidden');
   document.getElementById('agentNav').classList.add('hidden');
+  document.getElementById('adminNav').classList.add('hidden');
   document.getElementById('btnCustMode').classList.add('active');
   document.getElementById('btnAgentMode').classList.remove('active');
+  document.getElementById('btnAdminMiniLogo').classList.remove('active');
   renderCustomerReviewsAndRatings();
+  updateSelectedAgentUpi();
   window.scrollTo(0, 0);
 }
 
 function openAgentPanel() {
   document.getElementById('customerSection').classList.add('hidden');
+  document.getElementById('adminSection').classList.add('hidden');
   document.getElementById('agentSection').classList.remove('hidden');
   document.getElementById('custNav').classList.add('hidden');
-  document.getElementById('agentNav').classList.remove('hidden');
+  document.getElementById('adminNav').classList.add('hidden');
   document.getElementById('btnCustMode').classList.remove('active');
   document.getElementById('btnAgentMode').classList.add('active');
-  lookupAgent();
+  document.getElementById('btnAdminMiniLogo').classList.remove('active');
+
+  if (loggedInAgent) {
+    document.getElementById('agentLoginBox').classList.add('hidden');
+    document.getElementById('agentDashboard').classList.remove('hidden');
+    document.getElementById('agentNav').classList.remove('hidden');
+    renderJobsForAgent();
+    renderAgentPortalReviews();
+    renderAgentWalletAndPayments();
+  } else {
+    document.getElementById('agentLoginBox').classList.remove('hidden');
+    document.getElementById('agentDashboard').classList.add('hidden');
+    document.getElementById('agentNav').classList.add('hidden');
+  }
   window.scrollTo(0, 0);
 }
 
-function lookupAgent() {
-  var q = document.getElementById('loginAgentInput').value.trim().toUpperCase();
-  var profileCard = document.getElementById('agentProfileCard');
-  var dashboard = document.getElementById('agentDashboard');
-  var notFound = document.getElementById('agentNotFoundMsg');
+function loginAgent(e) {
+  e.preventDefault();
+  var inputId = document.getElementById('loginAgentId').value.trim().toUpperCase();
+  var inputPass = document.getElementById('loginAgentPassword').value.trim();
+  var errBox = document.getElementById('agentLoginError');
 
-  var ag = null;
+  var matchedAgent = null;
   for (var i = 0; i < agentsList.length; i++) {
-    if (agentsList[i].id.toUpperCase() === q || agentsList[i].phone === q) {
-      ag = agentsList[i];
+    var agPass = agentsList[i].password || "Radhey@123";
+    if (agentsList[i].id.toUpperCase() === inputId && agPass === inputPass) {
+      matchedAgent = agentsList[i];
       break;
     }
   }
 
-  if (ag) {
-    var stats = getAgentStats(ag.id);
-    document.getElementById('displayAgentIdBadge').textContent = '✓ Agent ID: ' + ag.id;
-    document.getElementById('displayAgentRatingBadge').textContent = '★ ' + stats.avg + ' (' + stats.count + ' Reviews)';
-    document.getElementById('displayAgentPhoto').src = ag.photo || defaultAvatarImg;
-    document.getElementById('displayAgentName').textContent = ag.name;
-    document.getElementById('displayAgentInfo').textContent = '📞 ' + ag.phone + ' • 📍 ' + ag.city + ' • 🛠️ ' + ag.services;
-    profileCard.classList.remove('hidden');
-    dashboard.classList.remove('hidden');
-    notFound.classList.add('hidden');
-    renderJobsForAgent();
-  } else {
-    profileCard.classList.add('hidden');
-    dashboard.classList.add('hidden');
-    if (q.length >= 4) notFound.classList.remove('hidden');
-    else notFound.classList.add('hidden');
+  if (!matchedAgent) {
+    errBox.textContent = '❌ Galat Login ID ya Password! Ya aapki ID abhi Admin approval ke liye pending hai.';
+    errBox.classList.remove('hidden');
+    return;
   }
+
+  if (matchedAgent.blocked) {
+    errBox.textContent = '❌ ID is blocked! Aapki Agent ID Admin dwara block kar di gayi hai.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+
+  loggedInAgent = matchedAgent;
+  var stats = getAgentStats(matchedAgent.id);
+  errBox.classList.add('hidden');
+  document.getElementById('displayAgentIdBadge').textContent = '✓ Agent ID: ' + matchedAgent.id;
+  document.getElementById('displayAgentRatingBadge').textContent = '★ ' + stats.avg + ' (' + stats.count + ' Reviews)';
+  document.getElementById('displayAgentPhoto').src = matchedAgent.photo || defaultAvatarImg;
+  document.getElementById('displayAgentName').textContent = matchedAgent.name;
+  document.getElementById('displayAgentInfo').textContent = '📞 ' + matchedAgent.phone + ' • 📲 UPI: ' + (matchedAgent.upi || matchedAgent.phone + '@ybl');
+  document.getElementById('agentUpi').value = matchedAgent.upi || (matchedAgent.phone + '@ybl');
+
+  document.getElementById('agentLoginBox').classList.add('hidden');
+  document.getElementById('agentDashboard').classList.remove('hidden');
+  document.getElementById('agentNav').classList.remove('hidden');
+  renderJobsForAgent();
+  renderAgentPortalReviews();
+  renderAgentWalletAndPayments();
+}
+
+function logoutAgent() {
+  loggedInAgent = null;
+  activeAgentJobTab = null;
+  document.getElementById('loginAgentId').value = '';
+  document.getElementById('loginAgentPassword').value = '';
+  document.getElementById('agentDashboard').classList.add('hidden');
+  document.getElementById('agentNav').classList.add('hidden');
+  document.getElementById('agentLoginBox').classList.remove('hidden');
+  document.getElementById('agentRegCard').classList.add('hidden');
+  document.getElementById('toggleRegBtn').textContent = '📝 New Registration';
+  document.getElementById('agentJobDetailsDrawer').classList.add('hidden');
+  document.getElementById('agentSelectedBoardList').innerHTML = '';
+}
+
+function changeAgentPassword(e) {
+  e.preventDefault();
+  if (!loggedInAgent) return;
+  var oldP = document.getElementById('oldAgentPass').value.trim();
+  var newP = document.getElementById('newAgentPass').value.trim();
+  var currentP = loggedInAgent.password || "Radhey@123";
+
+  if (oldP !== currentP) {
+    alert('❌ Purana Password galat hai!');
+    return;
+  }
+  loggedInAgent.password = newP;
+  for (var i = 0; i < agentsList.length; i++) {
+    if (agentsList[i].id === loggedInAgent.id) agentsList[i].password = newP;
+  }
+  safeSet('radhey_agents_list', agentsList);
+  if (isFirebaseLive && db) db.collection('agents').doc(loggedInAgent.id).set(loggedInAgent, { merge: true });
+  alert('✅ Agent Login Password safaltapoorvak badal gaya hai!');
+  e.target.reset();
 }
 
 function getAgentStats(agentId) {
@@ -569,52 +1973,135 @@ function getAgentStats(agentId) {
   return count === 0 ? { avg: "5.0", count: 0 } : { avg: (sum / count).toFixed(1), count: count };
 }
 
-function renderJobsForAgent() {
-  var list = document.getElementById('customerJobsList');
-  if (jobsList.length === 0) {
-    list.innerHTML = '<div class="card"><p class="muted">Abhi koi nayi booking nahi hai.</p></div>';
+function toggleJobStatus(bookingId, newStatus) {
+  if (!loggedInAgent) return;
+  for (var i = 0; i < jobsList.length; i++) {
+    if (jobsList[i].bookingId === bookingId) {
+      jobsList[i].status = newStatus;
+      jobsList[i].completedBy = newStatus === 'Complete' ? loggedInAgent.id : '';
+      safeSet('radhey_jobs', jobsList);
+      if (isFirebaseLive && db) {
+        db.collection('jobs').doc(bookingId).set(jobsList[i], { merge: true });
+      }
+      break;
+    }
+  }
+  renderJobsForAgent();
+}
+
+function buildJobCardHtml(j) {
+  var isComplete = (j.status === 'Complete');
+  var hasCoords = j.gps && j.gps.indexOf(',') !== -1;
+  var mapLink = hasCoords
+    ? 'https://www.google.com/maps?q=' + j.gps.replace(/\s/g, '')
+    : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(j.address);
+  var typeBadge = j.type === 'Complain' ? 'badge red' : 'badge blue';
+  var statusBadge = isComplete ? '<span class="badge">✓ Complete</span>' : '<span class="badge gold">⏳ Pending</span>';
+  var payBadge = j.paymentMode ? ' <span class="badge purple">💳 ' + j.paymentMode + (j.paidAmount ? ' ₹' + j.paidAmount : '') + '</span>' : '';
+
+  var actionBtn = isComplete
+    ? '<button type="button" class="btn secondary" onclick="toggleJobStatus(\'' + j.bookingId + '\', \'Pending\')" style="font-size:12px;padding:8px 12px;">↩️ Move to Pending</button>'
+    : '<button type="button" class="btn" onclick="toggleJobStatus(\'' + j.bookingId + '\', \'Complete\')" style="font-size:12px;padding:8px 12px;">✅ Mark Complete</button>';
+
+  return '<div class="cust-job-card ' + (isComplete ? 'done' : '') + '">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
+      '<strong style="font-size:16px;color:var(--navy)">👤 ' + j.name + ' <span class="muted small">(' + (j.bookingId || 'WEB') + ')</span></strong>' +
+      '<div>' + statusBadge + payBadge + ' <span class="' + typeBadge + '">' + j.type + ': ' + j.service + '</span></div>' +
+    '</div>' +
+    '<p class="small" style="margin:6px 0;">📍 <b>Address:</b> ' + j.address + '</p>' +
+    '<p class="small" style="margin:6px 0;">📝 <b>Problem:</b> ' + j.details + '</p>' +
+    (j.photo ? '<img src="' + j.photo + '" style="width:90px;height:90px;object-fit:cover;border-radius:8px;margin:6px 0;border:1px solid #ccc">' : '') +
+    '<div class="job-meta">' +
+      '<a class="btn green" href="tel:' + j.phone + '" style="font-size:12px;padding:8px 12px;">📞 ' + j.phone + '</a>' +
+      '<a class="btn secondary" href="' + mapLink + '" target="_blank" rel="noopener" style="font-size:12px;padding:8px 12px;">🗺️ GPS</a>' +
+      actionBtn +
+    '</div>' +
+  '</div>';
+}
+
+function openAgentJobBoard(tabType) {
+  var drawer = document.getElementById('agentJobDetailsDrawer');
+  if (activeAgentJobTab === tabType && !drawer.classList.contains('hidden')) {
+    closeAgentJobBoard();
     return;
   }
-  var html = '';
-  for (var i = 0; i < jobsList.length; i++) {
-    var j = jobsList[i];
-    var hasCoords = j.gps && j.gps.indexOf(',') !== -1;
-    var mapLink = hasCoords
-      ? 'https://www.google.com/maps?q=' + j.gps.replace(/\s/g, '')
-      : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(j.address);
-    var badgeClass = j.type === 'Complain' ? 'badge red' : 'badge blue';
+  activeAgentJobTab = tabType;
+  drawer.classList.remove('hidden');
+  renderJobsForAgent();
+  drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 
-    html += '<div class="cust-job-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<strong style="font-size:17px;color:var(--navy)">👤 ' + j.name + ' <span class="muted small">(' + (j.bookingId || 'WEB') + ')</span></strong>' +
-        '<span class="' + badgeClass + '">' + j.type + ': ' + j.service + '</span>' +
-      '</div>' +
-      '<p class="small" style="margin:6px 0;">📍 <b>Address:</b> ' + j.address + '</p>' +
-      '<p class="small" style="margin:6px 0;">📝 <b>Problem:</b> ' + j.details + '</p>' +
-      (j.photo ? '<img src="' + j.photo + '" style="width:95px;height:95px;object-fit:cover;border-radius:8px;margin:6px 0;border:1px solid #ccc">' : '') +
-      '<div class="job-meta">' +
-        '<a class="btn green" href="tel:' + j.phone + '">📞 Call Customer: ' + j.phone + '</a>' +
-        '<a class="btn" href="' + mapLink + '" target="_blank" rel="noopener">🗺️ Open Customer GPS</a>' +
-      '</div>' +
-    '</div>';
+function closeAgentJobBoard() {
+  activeAgentJobTab = null;
+  document.getElementById('agentJobDetailsDrawer').classList.add('hidden');
+}
+
+function renderJobsForAgent() {
+  if (!loggedInAgent) return;
+
+  var pendingJobs = [];
+  var completeJobs = [];
+
+  for (var i = 0; i < jobsList.length; i++) {
+    if (jobsList[i].status === 'Complete') {
+      completeJobs.push(jobsList[i]);
+    } else {
+      pendingJobs.push(jobsList[i]);
+    }
   }
-  list.innerHTML = html;
+
+  document.getElementById('totalJobsCount').textContent = jobsList.length;
+  document.getElementById('pendingJobsCount').textContent = pendingJobs.length;
+  document.getElementById('completeJobsCount').textContent = completeJobs.length;
+
+  if (!activeAgentJobTab) return;
+
+  var drawer = document.getElementById('agentJobDetailsDrawer');
+  var titleEl = document.getElementById('agentDrawerTitle');
+  var listEl = document.getElementById('agentSelectedBoardList');
+  var filteredList = [];
+
+  if (activeAgentJobTab === 'total') {
+    drawer.style.borderColor = '#93c5fd';
+    drawer.style.background = '#f4f9ff';
+    titleEl.textContent = '1. 📋 Total Booking Board (' + jobsList.length + ')';
+    filteredList = jobsList;
+  } else if (activeAgentJobTab === 'pending') {
+    drawer.style.borderColor = '#fde047';
+    drawer.style.background = '#fffbeb';
+    titleEl.textContent = '2. ⏳ Pending Booking (' + pendingJobs.length + ')';
+    filteredList = pendingJobs;
+  } else if (activeAgentJobTab === 'complete') {
+    drawer.style.borderColor = '#86efac';
+    drawer.style.background = '#f0fdf4';
+    titleEl.textContent = '3. ✅ Complete Booking (' + completeJobs.length + ')';
+    filteredList = completeJobs;
+  }
+
+  if (filteredList.length === 0) {
+    listEl.innerHTML = '<div class="card"><p class="muted small" style="margin:0;">Is board mein abhi koi booking nahi hai.</p></div>';
+  } else {
+    var html = '';
+    for (var k = 0; k < filteredList.length; k++) {
+      html += buildJobCardHtml(filteredList[k]);
+    }
+    listEl.innerHTML = html;
+  }
 }
 
 function renderCustomerReviewsAndRatings() {
-  var select = document.getElementById('reviewAgentSelect');
   var ratingGrid = document.getElementById('customerAgentRatingsGrid');
   var feed = document.getElementById('publicReviewsList');
 
-  var optHtml = '', cardHtml = '';
+  var cardHtml = '';
   for (var i = 0; i < agentsList.length; i++) {
     var ag = agentsList[i];
+    if (ag.blocked) continue;
     var stats = getAgentStats(ag.id);
     var rounded = Math.round(Number(stats.avg));
     var stars = '';
     for (var s = 0; s < 5; s++) stars += (s < rounded ? '★' : '☆');
 
-    optHtml += '<option value="' + ag.id + '">' + ag.name + ' (' + ag.id + ')</option>';
     cardHtml += '<div class="agent-rating-card">' +
       '<img src="' + (ag.photo || defaultAvatarImg) + '" alt="' + ag.name + '">' +
       '<div>' +
@@ -625,7 +2112,6 @@ function renderCustomerReviewsAndRatings() {
       '</div>' +
     '</div>';
   }
-  select.innerHTML = optHtml;
   ratingGrid.innerHTML = cardHtml;
 
   var revHtml = '';
@@ -635,7 +2121,7 @@ function renderCustomerReviewsAndRatings() {
     for (var k = 0; k < 5; k++) rStars += (k < Number(item.rating) ? '★' : '☆');
     revHtml += '<div class="review-item">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
-        '<strong>👤 ' + item.customerName + '</strong>' +
+        '<strong>👤 ' + item.customerName + (item.customerId ? ' <span class="muted small">(' + item.customerId + ')</span>' : '') + '</strong>' +
         '<span class="stars" style="font-size:14px;">' + rStars + ' (' + item.rating + '/5)</span>' +
       '</div>' +
       '<div style="margin:5px 0;">' +
@@ -649,7 +2135,6 @@ function renderCustomerReviewsAndRatings() {
   feed.innerHTML = revHtml;
 }
 
-// Compress image slightly so it fits comfortably in Firestore document limits
 function compressAndReadImage(file, callback) {
   var reader = new FileReader();
   reader.onload = function(ev) {
@@ -702,23 +2187,21 @@ function fetchCustomerGPS() {
   }, { enableHighAccuracy: true, timeout: 10000 });
 }
 
-function copyMerchantUpi() {
-  var upi = document.getElementById('merchantUpi').value;
-  if (navigator.clipboard) navigator.clipboard.writeText(upi);
-  alert('UPI Copied: ' + upi);
-}
-
 function submitBooking(e) {
   e.preventDefault();
   var f = e.target;
   var newId = 'BK-' + (1001 + jobsList.length);
+  var fullAddress = f.address.value.trim() + ', ' + f.state.value + ' - ' + f.pincode.value.trim();
   var jobObj = {
     bookingId: newId,
     type: "Booking",
+    status: "Pending",
     name: f.name.value,
     phone: f.phone.value,
     service: f.appliance.value + ' - ' + f.service.value,
-    address: f.address.value,
+    state: f.state.value,
+    pincode: f.pincode.value.trim(),
+    address: fullAddress,
     gps: f.location.value,
     details: f.details.value || 'No extra details',
     photo: uploadedCustPhotoBase64,
@@ -729,7 +2212,7 @@ function submitBooking(e) {
   if (isFirebaseLive && db) db.collection('jobs').doc(newId).set(jobObj);
 
   var banner = document.getElementById('bookingSuccessMsg');
-  banner.textContent = '✅ Booking Confirmed! Booking ID: ' + newId + '. Technician ko live portal par details aur GPS mil gaya hai.';
+  banner.innerHTML = '✅ Booking Confirmed! Aapka Booking ID: <b>' + newId + '</b> hai. Technician ko live portal par details aur GPS mil gaya hai.';
   banner.classList.remove('hidden');
   f.reset();
   uploadedCustPhotoBase64 = '';
@@ -743,6 +2226,7 @@ function submitComplain(e) {
   var jobObj = {
     bookingId: newId,
     type: "Complain",
+    status: "Pending",
     name: f.cname.value,
     phone: f.cphone.value,
     service: f.cservice.value,
@@ -757,36 +2241,7 @@ function submitComplain(e) {
   if (isFirebaseLive && db) db.collection('jobs').doc(newId).set(jobObj);
 
   var banner = document.getElementById('complainSuccessMsg');
-  banner.textContent = '✅ Complain Registered! Complain ID: ' + newId + '. Agent Portal par update ho gaya hai.';
-  banner.classList.remove('hidden');
-  f.reset();
-}
-
-function submitReview(e) {
-  e.preventDefault();
-  var f = e.target;
-  var agId = f.agentId.value;
-  var agObj = agentsList[0];
-  for (var i = 0; i < agentsList.length; i++) {
-    if (agentsList[i].id === agId) { agObj = agentsList[i]; break; }
-  }
-  var revObj = {
-    customerName: f.rname.value,
-    agentId: agObj.id,
-    agentName: agObj.name,
-    rating: Number(f.rating.value),
-    behaviour: f.behaviour.value,
-    comment: f.review.value,
-    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-    createdAt: Date.now()
-  };
-  reviewsList.unshift(revObj);
-  safeSet('radhey_reviews_list', reviewsList);
-  if (isFirebaseLive && db) db.collection('reviews').add(revObj);
-
-  renderCustomerReviewsAndRatings();
-  var banner = document.getElementById('reviewSuccessMsg');
-  banner.textContent = '⭐ Dhanyawad ' + f.rname.value + '! Aapki ' + f.rating + '/5 rating aur Agent behaviour comment live ho gaya hai.';
+  banner.innerHTML = '✅ Complain Registered! Complain ID: <b>' + newId + '</b> hai.';
   banner.classList.remove('hidden');
   f.reset();
 }
@@ -794,58 +2249,89 @@ function submitReview(e) {
 function registerNewAgent(e) {
   e.preventDefault();
   var f = e.target;
-  var newAgentId = 'AG-' + (101 + agentsList.length);
-  var agObj = {
-    id: newAgentId,
+  var reqId = 'REQ-' + Date.now();
+  var reqObj = {
+    reqId: reqId,
+    password: f.apass.value.trim(),
     name: f.aname.value,
     phone: f.amobile.value,
+    upi: f.aupi.value.trim(),
     city: f.city.value + ' (' + f.pin.value + ')',
     services: f.offered.value,
-    photo: uploadedAgentPhotoBase64 || defaultAvatarImg
+    photo: uploadedAgentPhotoBase64 || defaultAvatarImg,
+    createdAt: Date.now()
   };
-  agentsList.push(agObj);
-  safeSet('radhey_agents_list', agentsList);
-  if (isFirebaseLive && db) db.collection('agents').doc(newAgentId).set(agObj);
+  pendingRegistrations.unshift(reqObj);
+  safeSet('radhey_pending_regs', pendingRegistrations);
+  if (isFirebaseLive && db) db.collection('pending_agents').doc(reqId).set(reqObj);
 
-  renderCustomerReviewsAndRatings();
-  alert('✅ New Agent ID Created & Saved to Firebase: ' + newAgentId);
-  document.getElementById('loginAgentInput').value = newAgentId;
-  lookupAgent();
+  var regMsg = document.getElementById('agentRegSuccess');
+  regMsg.innerHTML = '📤 Registration Request Submit Ho Gayi Hai!<br><b>Admin Approval</b> ke baad aapki Agent ID create ho jayegi aur aap apni ID aur password (<b>' + reqObj.password + '</b>) se login kar sakenge.';
+  regMsg.classList.remove('hidden');
   f.reset();
+  uploadedAgentPhotoBase64 = '';
   document.getElementById('agentPreviewBox').style.display = 'none';
 }
 
 function saveBankSetup(e) {
   e.preventDefault();
+  if (!loggedInAgent) return;
   var f = e.target;
   var isAuto = document.getElementById('autoPayoutToggle').checked ? 'ON' : 'OFF';
+  var newUpi = f.agentUpi.value.trim();
+
+  loggedInAgent.upi = newUpi;
+  for (var i = 0; i < agentsList.length; i++) {
+    if (agentsList[i].id === loggedInAgent.id) agentsList[i].upi = newUpi;
+  }
+  safeSet('radhey_agents_list', agentsList);
+
   var bankObj = {
     accName: f.accName.value,
     bankName: f.bankName.value,
     accNum: f.accNum.value,
     ifsc: f.ifsc.value,
-    agentUpi: f.agentUpi.value,
+    agentUpi: newUpi,
     payoutCycle: f.payoutCycle.value,
     isAuto: isAuto
   };
-  safeSet('radhey_bank', bankObj);
-  if (isFirebaseLive && db) db.collection('banks').doc(document.getElementById('loginAgentInput').value.trim()).set(bankObj);
+  safeSet('radhey_bank_' + loggedInAgent.id, bankObj);
+  if (isFirebaseLive && db) {
+    db.collection('banks').doc(loggedInAgent.id).set(bankObj);
+    db.collection('agents').doc(loggedInAgent.id).set({ upi: newUpi }, { merge: true });
+  }
+  updateSelectedAgentUpi();
   document.getElementById('nextPayoutText').textContent = isAuto === 'ON' ? f.payoutCycle.value : 'Manual Mode';
-  alert('✅ Bank Account aur Auto-Payout settings save ho gayi hain!');
+  alert('✅ Bank Account aur Agent UPI (' + newUpi + ') save ho gaya hai! Ab customer ko yahi UPI show hoga.');
 }
 
 function processWithdraw() {
+  if (!loggedInAgent) return;
   var amt = Number(document.getElementById('withdrawAmt').value);
-  var bank = safeGet('radhey_bank');
+  var bank = safeGet('radhey_bank_' + loggedInAgent.id);
   if (!bank || !bank.accNum) { alert('Pehle Bank Account save karein.'); return; }
-  if (amt < 100 || amt > currentBalance) { alert('Sahi amount dalein.'); return; }
-  currentBalance -= amt;
-  document.getElementById('walletBal').textContent = '₹ ' + currentBalance.toLocaleString('en-IN') + '.00';
-  document.getElementById('payoutTable').insertAdjacentHTML('afterbegin', '<tr><td>Today</td><td>Instant</td><td>₹ ' + amt + '</td><td><span class="badge">Processing</span></td></tr>');
-  alert('✅ ₹' + amt + ' ka payout request submit ho gaya hai.');
+  var bal = getAgentWalletBalance(loggedInAgent.id);
+  if (amt <= 0) { alert('Sahi amount dalein.'); return; }
+  if (amt > bal) { alert('Wallet balance abhi ₹' + bal.toFixed(2) + ' hai.'); return; }
+
+  var newPayout = {
+    agentId: loggedInAgent.id,
+    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
+    mode: bank.agentUpi ? 'UPI / IMPS' : 'Bank IMPS',
+    amount: amt,
+    status: 'Processing',
+    createdAt: Date.now()
+  };
+  payoutHistory.unshift(newPayout);
+  safeSet('radhey_payout_history', payoutHistory);
+  if (isFirebaseLive && db) db.collection('payouts').add(newPayout);
+
+  renderAgentWalletAndPayments();
+  alert('✅ ₹' + amt + ' ka real payout request submit ho gaya hai.');
 }
 
 renderCustomerReviewsAndRatings();
+updateSelectedAgentUpi();
 </script>
 </body>
 </html>
