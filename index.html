@@ -23,6 +23,7 @@ nav{display:flex;gap:14px;flex-wrap:wrap}nav a{color:white;text-decoration:none;
 .btn.green{background:var(--green);color:#fff}
 .btn.red{background:var(--red);color:#fff}
 .btn.purple{background:var(--purple);color:#fff}
+.btn.wa{background:#128c7e;color:#fff}
 .wrap{max-width:1140px;margin:auto;padding:26px 5%}
 h2{color:var(--navy);font-size:23px;margin:0 0 14px}.muted{color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
@@ -118,7 +119,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
   <nav id="adminNav" class="hidden">
     <a href="#adminSearchSection">Search Number</a>
     <a href="#adminCounts">Count Boards</a>
-    <a href="#adminPasswordSection">Admin Password</a>
+    <a href="#adminPasswordSection">ID & Password Reset</a>
   </nav>
 </header>
 
@@ -332,10 +333,10 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
     <!-- CUSTOMER REVIEW SUBMIT FORM -->
     <div class="card" style="margin-bottom:20px;border-top:4px solid var(--gold);">
       <h3>⭐ Apna Review & Star Rating Dein</h3>
-      <p class="muted small" style="margin-top:0;">Apna <b>Customer ID</b> ( <code>Number</code>) aur <b>Name</b> daal kar Technician ko Star Rating dein:</p>
+      <p class="muted small" style="margin-top:0;">Apna <b>Customer ID</b> (jaise <code>BK-1001</code>) aur <b>Name</b> daal kar Technician ko Star Rating dein:</p>
       <form id="customerReviewForm" onsubmit="submitCustomerReview(event)">
-        <label>Customer Number *
-          <input type="text" id="revCustomerId" required placeholder="e.g. Number">
+        <label>Customer ID (Booking / Complain ID) *
+          <input type="text" id="revCustomerId" required placeholder="e.g. BK-1001">
         </label>
         <label>Customer Name *
           <input type="text" id="revCustomerName" required placeholder="Apna naam likhein">
@@ -388,7 +389,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
             <input type="text" id="loginAgentId" required placeholder="e.g. AG-101">
           </label>
           <label>Login Password *
-            <input type="password" id="loginAgentPassword" required placeholder="Apna Password dalein">
+            <input type="password" id="loginAgentPassword" required placeholder="">
           </label>
           <button type="submit" class="btn" style="width:100%;font-size:15px;">🔓 Login to Agent Portal</button>
         </form>
@@ -406,10 +407,10 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
           <h3 style="margin:0;">📝 New Agent Registration</h3>
           <button type="button" class="btn secondary" onclick="toggleNewRegForm()" style="padding:6px 10px;font-size:12px;">✕ Close</button>
         </div>
-        <p class="muted small" style="margin-top:0;">Form submit karne ke baad <b>Admin Approval</b> hone par aapki Agent ID create hogi:</p>
+        <p id="agentApprovalNoticeText" class="muted small hidden" style="margin-top:0;">Form submit karne ke baad <b>Admin Approval</b> hone par aapki Agent ID aur Password aapke WhatsApp par bhej diya jayega:</p>
         <form id="agentForm" onsubmit="registerNewAgent(event)">
           <label>Agent Name *<input name="aname" required placeholder="Technician naam"></label>
-          <label>Mobile Number *<input name="amobile" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile"></label>
+          <label>WhatsApp / Mobile Number *<input name="amobile" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit WhatsApp number"></label>
           <label>Set Login Password *<input type="text" name="apass" required minlength="4" placeholder="Login password banayein"></label>
           <label>Agent UPI ID *<input type="text" name="aupi" required placeholder="e.g. 9956892916@ybl"></label>
           <label>City / District *<input name="city" required placeholder="Maharajganj"></label>
@@ -422,7 +423,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
               <span id="agentPhotoName" class="small"></span>
             </div>
           </label>
-          <button class="btn green full" type="submit">📤 Submit for Admin Approval</button>
+          <button class="btn green full" type="submit" onclick="showAgentApprovalNotice()">📤 Submit for Admin Approval</button>
         </form>
         <div id="agentRegSuccess" class="success-banner hidden"></div>
       </div>
@@ -433,7 +434,12 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
   <!-- PROTECTED AGENT DASHBOARD -->
   <div id="agentDashboard" class="hidden">
 
-    <section class="wrap" style="padding-bottom:0;">
+    <div style="max-width:1140px;margin:auto;padding:12px 5% 0;display:flex;justify-content:flex-end;align-items:center;gap:6px;">
+      <span id="agentTopCityBadge" class="badge gold" style="font-size:11px;padding:3px 9px;">📍 Maharajganj</span>
+      <span id="agentTopLiveTime" class="badge blue" style="font-size:11px;padding:3px 9px;">🕒 --:--:--</span>
+    </div>
+
+    <section class="wrap" style="padding-bottom:0;padding-top:8px;">
       <div id="agentProfileCard" class="agent-lookup-card">
         <div style="display:flex;align-items:center;gap:14px;">
           <img id="displayAgentPhoto" src="" alt="Agent Photo">
@@ -588,16 +594,16 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
   <section class="wrap" id="adminLoginBox">
     <h2>👤 Profile / Admin Control Login</h2>
     <div class="card" style="max-width:460px;margin:auto;border-top:5px solid var(--purple);">
-      <p class="muted small" style="margin-top:0;">Master Admin ID aur Password daal kar full control dashboard kholein.</p>
+      <p class="muted small" style="margin-top:0;"></p>
       <form onsubmit="loginAdmin(event)" style="grid-template-columns:1fr;">
-        <label>Admin ID *
-          <input type="text" id="adminInputId" required placeholder="Admin ID dalein">
+        <label>      ID *
+          <input type="text" id="adminInputId" required placeholder="">
         </label>
-        <label>Admin Password *
-          <input type="password" id="adminInputPass" required placeholder="Admin Password dalein">
+        <label>Password *
+          <input type="password" id="adminInputPass" required placeholder="">
         </label>
-        <button type="submit" class="btn purple" style="width:100%;font-size:15px;">🔓 Open Control Panel</button>
-        <button type="button" class="btn secondary" onclick="exitAdminToPublic()" style="width:100%;">← Back to Website</button>
+        <button type="submit" class="btn purple" style="width:100%;font-size:15px;">🔓 Login</button>
+        <button type="button" class="btn secondary" onclick="exitAdminToPublic()" style="width:100%;">← Back</button>
       </form>
       <div id="adminLoginError" class="error-banner hidden">❌ Galat Admin ID ya Password!</div>
     </div>
@@ -606,14 +612,18 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
   <!-- ADMIN FULL CONTROL DASHBOARD -->
   <div id="adminDashboard" class="hidden">
 
-    <section class="wrap" style="padding-bottom:0;">
+    <div style="max-width:1140px;margin:auto;padding:12px 5% 0;display:flex;justify-content:flex-end;">
+      <span id="adminTopLiveTime" class="badge purple" style="font-size:11px;padding:3px 9px;">🕒 --:--:--</span>
+    </div>
+
+    <section class="wrap" style="padding-bottom:0;padding-top:8px;">
       <div class="agent-lookup-card" style="background:#f3e8ff;border-color:#d8b4fe;">
         <div>
           <span class="badge purple">👤 MASTER ADMIN CONTROL</span>
           <h3 style="margin:4px 0;">Radhey Enterprises — Full System Control</h3>
-          <p class="small muted" style="margin:0;">Mobile Number Search karein ya kisi bhi Count Board par click karke Details open karein</p>
+          <p class="small muted" style="margin:0;"></p>
         </div>
-        <button type="button" class="btn red" onclick="logoutAdmin()">🔒 Exit Panel</button>
+        <button type="button" class="btn red" onclick="logoutAdmin()">🔒 LogOut</button>
       </div>
     </section>
 
@@ -632,12 +642,12 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
 
     <!-- 3 CLICKABLE COUNT BOARDS -->
     <section class="wrap" id="adminCounts">
-      <h2>📊 Master Live Count Boards (Click karke Open Karein)</h2>
+      <h2>📊 Master Live Count Boards</h2>
       <div class="wallet-grid">
         <div class="stat-box clickable" onclick="openAdminBoardDrawer('agent')" title="Click karke Agent Panel Details open karein">
           <small>🛠️ Agent Panel Count Board (Click ▾)</small>
           <strong id="adminAgentCount">0</strong>
-          <span class="sub">Click karke Agent Details, Edit & Block kholein</span>
+          <span class="sub">Click karke Agent Details, Edit & WhatsApp Send kholein</span>
         </div>
 
         <div class="stat-box green clickable" onclick="openAdminBoardDrawer('customer')" title="Click karke Customer Details open karein">
@@ -649,8 +659,26 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
         <div class="stat-box gold clickable" onclick="openAdminBoardDrawer('registration')" title="Click karke New Registration Approval open karein">
           <small>📝 New Registration Count Board (Click ▾)</small>
           <strong id="adminPendingRegCount">0</strong>
-          <span class="sub">Click karke New Agent ID Approve karein</span>
+          <span class="sub">Approve karte hi ID & Password WhatsApp par send hoga</span>
         </div>
+
+        <div class="stat-box purple clickable" onclick="openAdminBoardDrawer('payment')" title="Click karke dekhein kaun sa agent kitna payment liya hai">
+          <small>💰 Total Agent Payment (Click ▾)</small>
+          <strong id="adminTotalAgentPaymentVal">₹ 0</strong>
+          <span class="sub" id="adminAgentPaymentSub">Click karke har agent ka payment dekhein</span>
+        </div>
+      </div>
+
+      <!-- DRAWER 4: TOTAL AGENT PAYMENT BREAKDOWN -->
+      <div id="drawer_payment" class="card hidden" style="border:2px solid #c4b5fd;background:#faf5ff;margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e9d5ff;">
+          <div>
+            <h3 style="margin:0;color:var(--navy);">💰 Agent-Wise Payment Breakdown</h3>
+            <p class="small muted" style="margin:2px 0 0;">Kaun sa Agent kitna Online & Cash payment receive kar chuka hai</p>
+          </div>
+          <button type="button" class="btn secondary" onclick="closeAllAdminDrawers()" style="padding:6px 12px;font-size:12px;">✕ Close</button>
+        </div>
+        <div id="adminAgentPaymentsBreakdownList"></div>
       </div>
 
       <!-- DRAWER 1: AGENT PANEL DETAILS -->
@@ -658,7 +686,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #dbeafe;">
           <div>
             <h3 style="margin:0;color:var(--navy);">🛠️ Agent Panel Details (Edit & Manage)</h3>
-            <p class="small muted" style="margin:2px 0 0;">Agent ke Naam/Number par click karke Profile, Reviews & Star Rating dekhein, Edit karein ya Block karein</p>
+            <p class="small muted" style="margin:2px 0 0;">Agent ka Profile, Reviews dekhein, Edit karein ya WhatsApp par ID/Password bhejein</p>
           </div>
           <button type="button" class="btn secondary" onclick="closeAllAdminDrawers()" style="padding:6px 12px;font-size:12px;">✕ Close</button>
         </div>
@@ -677,28 +705,39 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
         <div id="adminCustomersList"></div>
       </div>
 
-      <!-- DRAWER 3: NEW REGISTRATION APPROVAL -->
+      <!-- DRAWER 3: NEW REGISTRATION APPROVAL (WITH WHATSAPP AUTO-SEND SETTING) -->
       <div id="drawer_registration" class="card hidden" style="border:2px solid #fde047;background:#fffbeb;margin-top:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #fef08a;">
           <div>
-            <h3 style="margin:0;color:var(--navy);">📝 New Registration Agents (ID Approval)</h3>
-            <p class="small muted" style="margin:2px 0 0;">New Agent ki details check karke <b>Approve & Create ID</b> par click karein</p>
+            <h3 style="margin:0;color:var(--navy);">📝 New Registration Agents (ID Approval & WhatsApp Send)</h3>
+            <p class="small muted" style="margin:2px 0 0;"><b>Approve & Send on WhatsApp</b> dabate hi Agent ID create hogi aur Agent ke WhatsApp par ID & Password bhejne ke liye open ho jayega</p>
           </div>
           <button type="button" class="btn secondary" onclick="closeAllAdminDrawers()" style="padding:6px 12px;font-size:12px;">✕ Close</button>
         </div>
+
+        <!-- WHATSAPP AUTO-SEND TOGGLE IN ADMIN PANEL -->
+        <div class="switch-row" style="margin-bottom:14px;background:#dcfce7;border-color:#86efac;">
+          <div>
+            <strong style="color:#166534;">📲 Auto-Send ID & Password on WhatsApp</strong><br>
+            <span class="small" style="color:#166534;">Agent ID Approve hote hi automatically Agent ke WhatsApp par ID aur Password send karein</span>
+          </div>
+          <input type="checkbox" id="adminAutoWhatsAppToggle" checked style="width:22px;height:22px;margin:0">
+        </div>
+
+        <div id="adminApprovalWhatsAppBanner" class="success-banner hidden" style="margin-bottom:14px;"></div>
         <div id="adminPendingRegList"></div>
       </div>
     </section>
 
-    <!-- ADMIN PASSWORD CHANGE -->
+    <!-- ID & PASSWORD RESET OPTIONS -->
     <section class="wrap" id="adminPasswordSection">
-      <h2>🔑 Change Master Admin Password</h2>
+      <h2>🔄 ID Reset & Password Reset</h2>
       <div class="card" style="max-width:460px;">
-        <form onsubmit="changeAdminPassword(event)" style="grid-template-columns:1fr;">
-          <label>Purana Admin Password *<input type="password" id="oldAdminPass" required></label>
-          <label>Naya Admin Password *<input type="text" id="newAdminPass" required minlength="4"></label>
-          <button type="submit" class="btn purple">Update Admin Password</button>
-        </form>
+        <p class="muted small" style="margin-top:0;"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn" style="flex:1;min-width:160px;font-size:15px;" onclick="openAdminIdResetModal()">🆔 ID Reset</button>
+          <button type="button" class="btn purple" style="flex:1;min-width:160px;font-size:15px;" onclick="openAdminForgetPasswordModal()">🔄 Password Reset</button>
+        </div>
       </div>
     </section>
 
@@ -721,9 +760,53 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
   </div>
 </div>
 
-<footer>
+<!-- PASSWORD RESET MODAL (1. ID, 2. PHONE NUMBER, 3. NEW PASSWORD) -->
+<div id="adminForgetModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;color:var(--navy);">🔄 Password Reset</h3>
+      <button type="button" class="btn secondary" onclick="closeAdminForgetPasswordModal()" style="padding:5px 10px;">✕</button>
+    </div>
+    <form onsubmit="resetForgottenAdminPassword(event)" style="grid-template-columns:1fr;">
+      <label>1. ID *
+        <input type="text" id="resetAdminId" required placeholder="Admin ID dalein">
+      </label>
+      <label>2. Phone Number *
+        <input type="tel" id="resetAdminVerifyKey" required inputmode="numeric" pattern="[0-9]{10}" placeholder="10 digit phone number">
+      </label>
+      <label>3. New Password *
+        <input type="text" id="resetAdminNewPass" required minlength="4" placeholder="New password dalein">
+      </label>
+      <button type="submit" class="btn green">✅ Change Password</button>
+    </form>
+  </div>
+</div>
+
+<!-- ID RESET MODAL -->
+<div id="adminIdResetModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;color:var(--navy);">🆔 ID Reset</h3>
+      <button type="button" class="btn secondary" onclick="closeAdminIdResetModal()" style="padding:5px 10px;">✕</button>
+    </div>
+    <form onsubmit="resetAdminIdHandler(event)" style="grid-template-columns:1fr;">
+      <label>1. Purani ID *
+        <input type="text" id="oldAdminIdInput" required placeholder="Purani Admin ID dalein">
+      </label>
+      <label>2. Phone Number *
+        <input type="tel" id="idResetPhoneInput" required inputmode="numeric" pattern="[0-9]{10}" placeholder="10 digit phone number">
+      </label>
+      <label>3. New ID *
+        <input type="text" id="newAdminIdInput" required minlength="2" placeholder="Nayi Admin ID dalein">
+      </label>
+      <button type="submit" class="btn green">✅ Change ID</button>
+    </form>
+  </div>
+</div>
+
+<footer id="mainFooter">
   <b>Radhey Enterprises</b> • AC, Fridge, Washing Machine & Electrician Service<br>
-  Munderakala, Maharajganj, UP (273303) • Call: <a style="color:#ffd27a" href="tel:9956892916">9956892916</a>
+  Munderakala, Maharajganj, UP (273303)<span id="footerPhoneWrap"> • Call: <a style="color:#ffd27a" href="tel:9956892916">9956892916</a></span>
 </footer>
 
 <!-- Firebase Compat SDKs -->
@@ -785,7 +868,8 @@ function safeSet(key, val) {
   try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
 }
 
-var adminCreds = safeGet('radhey_admin_creds') || { id: "ADMIN", password: "RadheyAdmin@123" };
+var adminCreds = safeGet('radhey_admin_creds') || { id: "ADMIN", password: "RadheyAdmin@123", phone: "9956892916" };
+if (!adminCreds.phone) adminCreds.phone = "9956892916";
 var isAdminLoggedIn = false;
 
 var currentPayMode = 'online';
@@ -862,6 +946,7 @@ if (isFirebaseLive && db) {
     customerPaymentsList = snap.docs.map(function(doc) { return doc.data(); });
     safeSet('radhey_customer_payments', customerPaymentsList);
     if (loggedInAgent) renderAgentWalletAndPayments();
+    if (isAdminLoggedIn) renderAdminDashboard();
   });
   db.collection('payouts').orderBy('createdAt', 'desc').onSnapshot(function(snap) {
     if (!snap.empty) {
@@ -870,6 +955,31 @@ if (isFirebaseLive && db) {
       if (loggedInAgent) renderAgentWalletAndPayments();
     }
   });
+}
+
+// =========================================================
+// WHATSAPP AGENT CREDENTIALS HELPER
+// =========================================================
+function buildAgentWhatsAppUrl(agentObj) {
+  var cleanPhone = (agentObj.phone || '').replace(/\D/g, '');
+  if (cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
+  var portalLink = 'https://rk0700226-lab.github.io/Radhey-enterprises-/';
+  var msg =
+    '✅ *Radhey Enterprises — Agent ID Approved!*\n\n' +
+    'Namaste *' + agentObj.name + '*,\n' +
+    'Aapka Technician / Agent registration approve ho gaya hai.\n\n' +
+    '🆔 *Login ID (Agent ID):* ' + agentObj.id + '\n' +
+    '🔑 *Login Password:* ' + (agentObj.password || 'Radhey@123') + '\n' +
+    '🌐 *Agent Portal Link:* ' + portalLink + '\n\n' +
+    'Portal khol kar *Agent Portal* par click karein aur apni ID aur Password se login karein.';
+  return 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg);
+}
+
+function sendAgentCredentialsToWhatsApp(agentId) {
+  var ag = agentsList.find(function(a) { return a.id === agentId; });
+  if (!ag) return;
+  var waUrl = buildAgentWhatsAppUrl(ag);
+  window.open(waUrl, '_blank', 'noopener');
 }
 
 // =========================================================
@@ -1314,19 +1424,62 @@ function logoutAdmin() {
   exitAdminToPublic();
 }
 
-function changeAdminPassword(e) {
+function openAdminForgetPasswordModal() {
+  document.getElementById('adminForgetModal').classList.remove('hidden');
+}
+
+function closeAdminForgetPasswordModal() {
+  document.getElementById('adminForgetModal').classList.add('hidden');
+}
+
+function resetForgottenAdminPassword(e) {
   e.preventDefault();
-  if (!isAdminLoggedIn) return;
-  var oldP = document.getElementById('oldAdminPass').value.trim();
-  var newP = document.getElementById('newAdminPass').value.trim();
-  if (oldP !== adminCreds.password) {
-    alert('❌ Purana Admin Password galat hai!');
+  var idVal = document.getElementById('resetAdminId').value.trim().toUpperCase();
+  var phoneVal = document.getElementById('resetAdminVerifyKey').value.trim();
+  var newPassVal = document.getElementById('resetAdminNewPass').value.trim();
+
+  var validId = (idVal === (adminCreds.id || 'ADMIN').toUpperCase());
+  var validPhone = (phoneVal === (adminCreds.phone || '9956892916'));
+
+  if (!validId || !validPhone) {
+    alert('❌ ID ya Phone Number galat hai!');
     return;
   }
-  adminCreds.password = newP;
+
+  adminCreds.password = newPassVal;
   safeSet('radhey_admin_creds', adminCreds);
-  alert('✅ Master Admin Password update ho gaya hai!');
+  closeAdminForgetPasswordModal();
   e.target.reset();
+  alert('✅ Password change ho gaya hai! Ab naye password se login karein.');
+}
+
+function openAdminIdResetModal() {
+  document.getElementById('adminIdResetModal').classList.remove('hidden');
+}
+
+function closeAdminIdResetModal() {
+  document.getElementById('adminIdResetModal').classList.add('hidden');
+}
+
+function resetAdminIdHandler(e) {
+  e.preventDefault();
+  var oldIdVal = document.getElementById('oldAdminIdInput').value.trim().toUpperCase();
+  var phoneVal = document.getElementById('idResetPhoneInput').value.trim();
+  var newIdVal = document.getElementById('newAdminIdInput').value.trim().toUpperCase();
+
+  var validOldId = (oldIdVal === (adminCreds.id || 'ADMIN').toUpperCase());
+  var validPhone = (phoneVal === (adminCreds.phone || '9956892916'));
+
+  if (!validOldId || !validPhone) {
+    alert('❌ Purani ID ya Phone Number galat hai!');
+    return;
+  }
+
+  adminCreds.id = newIdVal;
+  safeSet('radhey_admin_creds', adminCreds);
+  closeAdminIdResetModal();
+  e.target.reset();
+  alert('✅ Admin ID change ho gaya hai! Nayi ID: ' + newIdVal);
 }
 
 // =========================================================
@@ -1336,6 +1489,7 @@ function closeAllAdminDrawers() {
   document.getElementById('drawer_agent').classList.add('hidden');
   document.getElementById('drawer_customer').classList.add('hidden');
   document.getElementById('drawer_registration').classList.add('hidden');
+  document.getElementById('drawer_payment').classList.add('hidden');
 }
 
 function openAdminBoardDrawer(boardType) {
@@ -1395,7 +1549,8 @@ function searchByMobileNumber() {
         '</div>' +
       '</div>' +
       '<div class="job-meta">' +
-        '<button type="button" class="btn secondary" onclick="openAgentProfileModal(\'' + ag.id + '\')">👤 Full Profile & Reviews</button>' +
+        '<button type="button" class="btn wa" onclick="sendAgentCredentialsToWhatsApp(\'' + ag.id + '\')">📲 Send ID & Pass on WhatsApp</button>' +
+        '<button type="button" class="btn secondary" onclick="openAgentProfileModal(\'' + ag.id + '\')">👤 Full Profile</button>' +
         '<button type="button" class="btn" onclick="openEditAgentModal(\'' + ag.id + '\')">✏️ Edit Agent</button>' +
         (isBlk
           ? '<button type="button" class="btn green" onclick="toggleBlockAgent(\'' + ag.id + '\', false)">✅ Unblock</button>'
@@ -1411,7 +1566,7 @@ function searchByMobileNumber() {
       '<strong style="font-size:16px;">' + req.name + '</strong> • 📞 <b>' + req.phone + '</b><br>' +
       '<span class="small muted">📍 ' + req.city + ' • 📲 UPI: ' + (req.upi || req.phone + '@ybl') + '</span>' +
       '<div class="job-meta">' +
-        '<button type="button" class="btn green" onclick="approvePendingAgent(\'' + req.reqId + '\')">✅ Approve & Create ID</button>' +
+        '<button type="button" class="btn green" onclick="approvePendingAgent(\'' + req.reqId + '\')">✅ Approve & Send on WhatsApp</button>' +
         '<button type="button" class="btn secondary" onclick="openEditPendingRegModal(\'' + req.reqId + '\')">✏️ Edit</button>' +
       '</div>' +
     '</div>';
@@ -1469,6 +1624,7 @@ function openAgentProfileModal(agentId) {
     '<p class="small" style="margin:4px 0 12px;">🛠️ <b>Services:</b> ' + ag.services + '</p>' +
     buildAdminAgentReviewsHtml(ag.id) +
     '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+      '<button type="button" class="btn wa" onclick="sendAgentCredentialsToWhatsApp(\'' + ag.id + '\')">📲 Send ID & Password on WhatsApp</button>' +
       '<button type="button" class="btn" onclick="closeAgentProfileModal(); openEditAgentModal(\'' + ag.id + '\')">✏️ Edit Profile</button>' +
       blockBtn +
       (ag.id !== 'AG-101' ? '<button type="button" class="btn secondary" onclick="closeAgentProfileModal(); deleteApprovedAgent(\'' + ag.id + '\')">🗑️ Delete</button>' : '') +
@@ -1545,10 +1701,68 @@ function renderAdminDashboard() {
   var pendingJobs = jobsList.filter(function(j) { return j.status !== 'Complete'; });
   var completeJobs = jobsList.filter(function(j) { return j.status === 'Complete'; });
 
+  var totalAllAgentPay = 0;
+  var agentPayMap = {};
+  for (var pIdx = 0; pIdx < customerPaymentsList.length; pIdx++) {
+    var payItem = customerPaymentsList[pIdx];
+    var pAmt = Number(payItem.amount || 0);
+    totalAllAgentPay += pAmt;
+    var aid = payItem.agentId || 'UNKNOWN';
+    if (!agentPayMap[aid]) {
+      agentPayMap[aid] = {
+        agentId: aid,
+        agentName: payItem.agentName || aid,
+        onlineAmt: 0,
+        cashAmt: 0,
+        totalAmt: 0,
+        txCount: 0
+      };
+    }
+    var isOn = (payItem.mode === 'Online' || payItem.mode === 'Online UPI');
+    if (isOn) agentPayMap[aid].onlineAmt += pAmt;
+    else agentPayMap[aid].cashAmt += pAmt;
+    agentPayMap[aid].totalAmt += pAmt;
+    agentPayMap[aid].txCount += 1;
+  }
+
   document.getElementById('adminAgentCount').textContent = agentsList.length;
   document.getElementById('adminCustomerCount').textContent = jobsList.length;
   document.getElementById('adminCustomerSubCount').textContent = 'Pending: ' + pendingJobs.length + ' • Complete: ' + completeJobs.length;
   document.getElementById('adminPendingRegCount').textContent = pendingRegistrations.length;
+  document.getElementById('adminTotalAgentPaymentVal').textContent = '₹ ' + totalAllAgentPay.toLocaleString('en-IN');
+  document.getElementById('adminAgentPaymentSub').textContent = customerPaymentsList.length + ' Payments • Click karke Agent-wise dekhein';
+
+  var payBreakBox = document.getElementById('adminAgentPaymentsBreakdownList');
+  if (payBreakBox) {
+    var bHtml = '';
+    for (var aI = 0; aI < agentsList.length; aI++) {
+      var aObj = agentsList[aI];
+      var summary = agentPayMap[aObj.id] || {
+        agentId: aObj.id,
+        agentName: aObj.name,
+        onlineAmt: 0,
+        cashAmt: 0,
+        totalAmt: 0,
+        txCount: 0
+      };
+      bHtml += '<div class="cust-job-card ' + (summary.totalAmt > 0 ? 'done' : '') + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">' +
+          '<div style="display:flex;align-items:center;gap:10px;">' +
+            '<img src="' + (aObj.photo || defaultAvatarImg) + '" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--blue)">' +
+            '<div>' +
+              '<span class="badge blue">' + aObj.id + '</span> <strong style="font-size:15px;color:var(--navy);">' + aObj.name + '</strong><br>' +
+              '<span class="small muted">📲 Online: <b>₹ ' + summary.onlineAmt.toLocaleString('en-IN') + '</b> • 💵 Cash: <b>₹ ' + summary.cashAmt.toLocaleString('en-IN') + '</b> • Payments: <b>' + summary.txCount + '</b></span>' +
+            '</div>' +
+          '</div>' +
+          '<div style="text-align:right;">' +
+            '<span class="small muted">Total Payment</span><br>' +
+            '<strong style="font-size:19px;color:var(--green);">₹ ' + summary.totalAmt.toLocaleString('en-IN') + '</strong>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    payBreakBox.innerHTML = bHtml || '<p class="muted small" style="margin:0;">Abhi koi agent payment record nahi hai.</p>';
+  }
 
   var agBox = document.getElementById('adminAgentsList');
   var aHtml = '';
@@ -1571,6 +1785,7 @@ function renderAdminDashboard() {
         '</div>' +
       '</div>' +
       '<div class="job-meta">' +
+        '<button type="button" class="btn wa" onclick="sendAgentCredentialsToWhatsApp(\'' + ag.id + '\')">📲 Send ID & Pass on WhatsApp</button>' +
         '<button type="button" class="btn secondary" onclick="openAgentProfileModal(\'' + ag.id + '\')">👤 Profile & Reviews</button>' +
         '<button type="button" class="btn" onclick="openEditAgentModal(\'' + ag.id + '\')">✏️ Edit Details</button>' +
         blkActionBtn +
@@ -1622,7 +1837,7 @@ function renderAdminDashboard() {
           '</div>' +
         '</div>' +
         '<div class="job-meta">' +
-          '<button type="button" class="btn green" onclick="approvePendingAgent(\'' + req.reqId + '\')">✅ Approve & Create ID</button>' +
+          '<button type="button" class="btn green" onclick="approvePendingAgent(\'' + req.reqId + '\')">✅ Approve & Send on WhatsApp</button>' +
           '<button type="button" class="btn secondary" onclick="openEditPendingRegModal(\'' + req.reqId + '\')">✏️ Edit Details</button>' +
           '<button type="button" class="btn red" onclick="rejectPendingAgent(\'' + req.reqId + '\')">🗑️ Reject</button>' +
         '</div>' +
@@ -1632,6 +1847,9 @@ function renderAdminDashboard() {
   }
 }
 
+// =========================================================
+// APPROVE NEW AGENT -> CREATE ID & SEND ID + PASSWORD ON WHATSAPP
+// =========================================================
 function approvePendingAgent(reqId) {
   if (!isAdminLoggedIn) return;
   var idx = -1;
@@ -1671,11 +1889,26 @@ function approvePendingAgent(reqId) {
     db.collection('pending_agents').doc(reqId).delete();
   }
 
+  var waLink = buildAgentWhatsAppUrl(approvedAgent);
+  var autoSendToggle = document.getElementById('adminAutoWhatsAppToggle');
+  var shouldAutoSend = autoSendToggle ? autoSendToggle.checked : true;
+
   renderCustomerReviewsAndRatings();
   updateSelectedAgentUpi();
   renderAdminDashboard();
   searchByMobileNumber();
-  alert('✅ Agent Approved! Nayi Agent ID create ho gayi hai: ' + newAgentId);
+
+  var waBanner = document.getElementById('adminApprovalWhatsAppBanner');
+  if (waBanner) {
+    waBanner.innerHTML =
+      '✅ Agent Approved! Nayi Agent ID: <b>' + newAgentId + '</b> • Password: <b>' + approvedAgent.password + '</b><br>' +
+      '<div style="margin-top:8px;"><a class="btn wa" href="' + waLink + '" target="_blank" rel="noopener">📲 Send ID & Password to ' + approvedAgent.name + ' (' + approvedAgent.phone + ') on WhatsApp</a></div>';
+    waBanner.classList.remove('hidden');
+  }
+
+  if (shouldAutoSend) {
+    window.open(waLink, '_blank', 'noopener');
+  }
 }
 
 function rejectPendingAgent(reqId) {
@@ -1917,6 +2150,8 @@ function loginAgent(e) {
   document.getElementById('displayAgentPhoto').src = matchedAgent.photo || defaultAvatarImg;
   document.getElementById('displayAgentName').textContent = matchedAgent.name;
   document.getElementById('displayAgentInfo').textContent = '📞 ' + matchedAgent.phone + ' • 📲 UPI: ' + (matchedAgent.upi || matchedAgent.phone + '@ybl');
+  var topCityEl = document.getElementById('agentTopCityBadge');
+  if (topCityEl) topCityEl.textContent = '📍 ' + (matchedAgent.city || 'Maharajganj');
   document.getElementById('agentUpi').value = matchedAgent.upi || (matchedAgent.phone + '@ybl');
 
   document.getElementById('agentLoginBox').classList.add('hidden');
@@ -2246,15 +2481,40 @@ function submitComplain(e) {
   f.reset();
 }
 
+function showAgentApprovalNotice() {
+  var el = document.getElementById('agentApprovalNoticeText');
+  if (el) el.classList.remove('hidden');
+}
+
+function isPhoneAlreadyRegistered(phoneVal) {
+  var cleanP = (phoneVal || '').replace(/\D/g, '');
+  if (!cleanP) return false;
+  for (var i = 0; i < agentsList.length; i++) {
+    if ((agentsList[i].phone || '').replace(/\D/g, '') === cleanP) return true;
+  }
+  for (var j = 0; j < pendingRegistrations.length; j++) {
+    if ((pendingRegistrations[j].phone || '').replace(/\D/g, '') === cleanP) return true;
+  }
+  return false;
+}
+
 function registerNewAgent(e) {
+  showAgentApprovalNotice();
   e.preventDefault();
   var f = e.target;
+  var mobileVal = f.amobile.value.trim();
+
+  if (isPhoneAlreadyRegistered(mobileVal)) {
+    alert('❌ Ye mobile number (' + mobileVal + ') pehle se register ho chuka hai! Ek number se doobara registration nahi ho sakta.');
+    return;
+  }
+
   var reqId = 'REQ-' + Date.now();
   var reqObj = {
     reqId: reqId,
     password: f.apass.value.trim(),
     name: f.aname.value,
-    phone: f.amobile.value,
+    phone: mobileVal,
     upi: f.aupi.value.trim(),
     city: f.city.value + ' (' + f.pin.value + ')',
     services: f.offered.value,
@@ -2266,7 +2526,7 @@ function registerNewAgent(e) {
   if (isFirebaseLive && db) db.collection('pending_agents').doc(reqId).set(reqObj);
 
   var regMsg = document.getElementById('agentRegSuccess');
-  regMsg.innerHTML = '📤 Registration Request Submit Ho Gayi Hai!<br><b>Admin Approval</b> ke baad aapki Agent ID create ho jayegi aur aap apni ID aur password (<b>' + reqObj.password + '</b>) se login kar sakenge.';
+  regMsg.innerHTML = '📤 Registration Request Submit Ho Gayi Hai!<br><b>Admin Approval</b> ke baad aapki Agent ID aur Password aapke WhatsApp number (<b>' + reqObj.phone + '</b>) par bhej diya jayega.';
   regMsg.classList.remove('hidden');
   f.reset();
   uploadedAgentPhotoBase64 = '';
@@ -2332,6 +2592,49 @@ function processWithdraw() {
 
 renderCustomerReviewsAndRatings();
 updateSelectedAgentUpi();
+
+function updatePanelLiveClocks() {
+  var nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  var agClock = document.getElementById('agentTopLiveTime');
+  var adClock = document.getElementById('adminTopLiveTime');
+  if (agClock) agClock.textContent = '🕒 ' + nowStr;
+  if (adClock) adClock.textContent = '🕒 ' + nowStr;
+}
+updatePanelLiveClocks();
+setInterval(updatePanelLiveClocks, 1000);
+
+function syncFooterPhoneVisibility() {
+  var phoneWrap = document.getElementById('footerPhoneWrap');
+  var adminSec = document.getElementById('adminSection');
+  if (!phoneWrap) return;
+  var isAdminVisible = adminSec && !adminSec.classList.contains('hidden');
+  if (isAdminVisible) {
+    phoneWrap.classList.remove('hidden');
+  } else {
+    phoneWrap.classList.add('hidden');
+  }
+}
+
+var _origOpenCustomer = openCustomerPanel;
+openCustomerPanel = function() {
+  _origOpenCustomer();
+  syncFooterPhoneVisibility();
+};
+
+var _origOpenAgent = openAgentPanel;
+openAgentPanel = function() {
+  _origOpenAgent();
+  syncFooterPhoneVisibility();
+};
+
+var _origOpenAdmin = openAdminAccess;
+openAdminAccess = function() {
+  _origOpenAdmin();
+  syncFooterPhoneVisibility();
+};
+
+syncFooterPhoneVisibility();
+
 </script>
 </body>
 </html>
