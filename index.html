@@ -309,7 +309,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
         <label>Customer Name *
           <input type="text" id="payCustName" required placeholder="Apna naam likhein">
         </label>
-        <label>Agent Mobile numbar
+        <label>Customer Mobile (Booking Complete ke liye) *
           <input type="tel" id="payCustPhone" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile">
         </label>
 
@@ -1064,10 +1064,25 @@ function buildAgentWhatsAppUrl(agentObj) {
   var portalLink = 'https://rk0700226-lab.github.io/Radhey-enterprises-/';
   var msg =
     'WhatsApp Messenger\n\n' +
-    'Radhey Enterprises Agent me aap ka swagat hai, aap ki ID aur password hai:\n' +
-    'ID: ' + agentObj.id + '\n' +
-    'Password: ' + (agentObj.password || 'Radhey@123') + '\n' +
-    'Portal Link: ' + portalLink + '\n\n' +
+    'Approved\n' +
+    '🎉 Welcome to Radhey Enterprises!\n\n' +
+    'Dear Agent,\n\n' +
+    'आपका Registration सफलतापूर्वक Approve हो गया है।\n\n' +
+    'Radhey Enterprises Agent me aap ka swagat hai, aap ki ID aur password hai:\n\n' +
+    'Your Login Details\n\n' +
+    'Agent ID: ' + agentObj.id + '\n\n' +
+    'Password: ' + (agentObj.password || 'Radhey@123') + '\n\n' +
+    '       Option \n\n' +
+    'Your Dashboard\n\n' +
+    'New Bookings\n\n' +
+    'My Earnings\n\n' +
+    'Wallet Balance\n\n' +
+    'Bank Account\n\n' +
+    'Payment History\n\n' +
+    'Customer Location\n\n' +
+    'Login Now: ' + portalLink + '\n\n' +
+    'Thank You!\n\n' +
+    'RADHEY ENTERPRISES \n\n' +
     'Welcome';
   return 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg);
 }
