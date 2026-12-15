@@ -871,6 +871,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn green" id="adminAddGstBtn" onclick="openAdminAddGstBox()" style="padding:5px 11px;font-size:12px;">➕ Add GST</button>
             <button type="button" class="btn" id="adminBillEditToggleBtn" onclick="toggleAdminBillEditSelectBox()" style="padding:5px 11px;font-size:12px;">✏️ Bill Edit</button>
+            <button type="button" class="btn red" id="adminBillDeleteToggleBtn" onclick="toggleAdminBillDeleteSelectBox()" style="padding:5px 11px;font-size:12px;">🗑️ Bill Delete</button>
             <button type="button" class="btn secondary" onclick="toggleAdminCustomerBillPanel()" style="padding:5px 10px;font-size:12px;">✕ Close</button>
           </div>
         </div>
@@ -896,6 +897,17 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
             <select id="adminBillEditSelect" style="margin-top:0;flex:1;min-width:200px;"></select>
             <button type="button" class="btn" onclick="openSelectedBillEditModal()" style="padding:8px 14px;">Edit Selected Bill</button>
             <button type="button" class="btn red" onclick="deleteSelectedBillFromAdmin()" style="padding:8px 14px;">🗑️ Delete Bill</button>
+          </div>
+        </div>
+
+        <div id="adminBillDeleteSelectorBox" class="hidden" style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <strong style="color:var(--red);">🗑️ Bill Delete (Only Admin — Agent ID se bhi delete hoga)</strong>
+            <button type="button" class="btn secondary" onclick="toggleAdminBillDeleteSelectBox()" style="padding:3px 8px;font-size:11px;">✕</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="adminBillDeleteSelect" style="margin-top:0;flex:1;min-width:200px;"></select>
+            <button type="button" class="btn red" onclick="deleteFromBillDeleteDropdown()" style="padding:8px 14px;">🗑️ Delete Selected Bill</button>
           </div>
         </div>
 
@@ -1687,10 +1699,48 @@ function adminDeleteCustomerBill(payId, fromModal) {
     sel.innerHTML = opts;
   }
 
+  populateBillDeleteDropdown();
   renderAdminCustomerBillSearch();
   renderAdminDashboard();
   if (loggedInAgent) renderAgentWalletAndPayments();
   alert('✅ Bill (' + payId + ') Admin Panel aur Agent ID' + agInfo + ' se delete ho gaya hai!');
+}
+
+function populateBillDeleteDropdown() {
+  var sel = document.getElementById('adminBillDeleteSelect');
+  if (!sel) return;
+  if (!customerPaymentsList || customerPaymentsList.length === 0) {
+    sel.innerHTML = '<option value="">Koi bill available nahi hai</option>';
+    return;
+  }
+  var opts = '<option value="">-- Delete karne ke liye Bill select karein --</option>';
+  for (var i = 0; i < customerPaymentsList.length; i++) {
+    var p = customerPaymentsList[i];
+    opts += '<option value="' + p.payId + '">' + p.payId + ' • Agent: ' + (p.agentId || '-') + ' • Code: ' + (p.bookingCode || '-') + ' • ₹' + Number(p.amount || 0) + '</option>';
+  }
+  sel.innerHTML = opts;
+}
+
+function toggleAdminBillDeleteSelectBox() {
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin Bill delete kar sakta hai.'); return; }
+  var box = document.getElementById('adminBillDeleteSelectorBox');
+  if (!box) return;
+  box.classList.toggle('hidden');
+  if (!box.classList.contains('hidden')) {
+    populateBillDeleteDropdown();
+  }
+}
+
+function deleteFromBillDeleteDropdown() {
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin Bill delete kar sakta hai.'); return; }
+  var sel = document.getElementById('adminBillDeleteSelect');
+  var targetId = sel ? sel.value : '';
+  if (!targetId) {
+    alert('❌ Delete karne ke liye pehle koi Bill select karein.');
+    return;
+  }
+  adminDeleteCustomerBill(targetId, false);
+  populateBillDeleteDropdown();
 }
 
 function deleteSelectedBillFromAdmin() {
@@ -1702,6 +1752,7 @@ function deleteSelectedBillFromAdmin() {
     return;
   }
   adminDeleteCustomerBill(targetId, false);
+  populateBillDeleteDropdown();
 }
 
 function toggleAdminCustomerBillPanel() {
