@@ -4067,11 +4067,7 @@ function isPinSameOrNearby(custPinRaw, agentPinRaw) {
 
 function getJobsForLoggedInAgent() {
   if (!loggedInAgent) return [];
-  var aPin = getAgentPinCode(loggedInAgent);
-  if (!aPin) return jobsList;
-  return jobsList.filter(function(j) {
-    return isPinSameOrNearby(getJobPinCode(j), aPin);
-  });
+  return jobsList;
 }
 
 function renderJobsForAgent() {
