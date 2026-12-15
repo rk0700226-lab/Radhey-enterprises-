@@ -4058,16 +4058,24 @@ function isPinSameOrNearby(custPinRaw, agentPinRaw) {
   if (!aPin) return true;
   var cPin = extractSixDigitPin(custPinRaw);
   if (!cPin) return false;
-  if (cPin === aPin) return true;
-  if (cPin.slice(0, 4) === aPin.slice(0, 4)) {
-    return Math.abs(Number(cPin) - Number(aPin)) <= 25;
-  }
-  return false;
+  var estDist = estimatePinDistanceKm(cPin, aPin);
+  return estDist !== null && estDist <= 20;
 }
 
 function getJobsForLoggedInAgent() {
   if (!loggedInAgent) return [];
-  return jobsList;
+  var aPin = getAgentPinCode(loggedInAgent);
+  return jobsList.filter(function(j) {
+    if (!j) return false;
+    // Count/show ONLY bookings belonging to this agent ID
+    if (j.assignedAgentId) {
+      return j.assignedAgentId === loggedInAgent.id;
+    }
+    if (j.completedBy) {
+      return j.completedBy === loggedInAgent.id;
+    }
+    return aPin ? isPinSameOrNearby(getJobPinCode(j), aPin) : false;
+  });
 }
 
 function renderJobsForAgent() {
@@ -4268,6 +4276,98 @@ function fetchCustomerGPS() {
   );
 }
 
+function haversineKm(lat1, lon1, lat2, lon2) {
+  var R = 6371;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+function parseLatLng(gpsStr) {
+  var parts = String(gpsStr || '').split(',');
+  if (parts.length !== 2) return null;
+  var lat = parseFloat(parts[0].trim());
+  var lng = parseFloat(parts[1].trim());
+  if (isNaN(lat) || isNaN(lng)) return null;
+  return { lat: lat, lng: lng };
+}
+
+function estimatePinDistanceKm(pin1Raw, pin2Raw) {
+  var p1 = extractSixDigitPin(pin1Raw);
+  var p2 = extractSixDigitPin(pin2Raw);
+  if (!p1 || !p2) return null;
+  if (p1 === p2) return 0;
+  var diff = Math.abs(Number(p1) - Number(p2));
+  if (p1.slice(0, 4) === p2.slice(0, 4)) {
+    // In Indian postal PIN codes, consecutive/nearby PINs in the same sub-region are ~2-4 km apart
+    return diff * 3.5;
+  }
+  return 25 + diff;
+}
+
+function resolveAgentForBooking(custPinRaw, custGpsRaw) {
+  var activeAgents = agentsList.filter(function(a) { return !a.blocked; });
+  if (activeAgents.length === 0) return { agentId: '', distanceKm: null, matchedBy: 'none' };
+
+  var custCoords = parseLatLng(custGpsRaw);
+  var custPin = extractSixDigitPin(custPinRaw);
+
+  var candidates = [];
+  for (var i = 0; i < activeAgents.length; i++) {
+    var ag = activeAgents[i];
+    var agPin = getAgentPinCode(ag);
+    var distKm = null;
+
+    var agCoords = parseLatLng(ag.gps || '');
+    if (custCoords && agCoords) {
+      distKm = haversineKm(custCoords.lat, custCoords.lng, agCoords.lat, agCoords.lng);
+    } else if (custPin && agPin) {
+      distKm = estimatePinDistanceKm(custPin, agPin);
+    }
+
+    candidates.push({
+      agent: ag,
+      agPin: agPin,
+      distKm: distKm
+    });
+  }
+
+  // Sort by smallest distance first
+  candidates.sort(function(x, y) {
+    if (x.distKm === null && y.distKm === null) return 0;
+    if (x.distKm === null) return 1;
+    if (y.distKm === null) return -1;
+    return x.distKm - y.distKm;
+  });
+
+  // Prefer agents within 20 km distance (same PIN or nearby PIN within 20 km)
+  var within20Km = candidates.filter(function(c) {
+    return c.distKm !== null && c.distKm <= 20;
+  });
+
+  if (within20Km.length > 0) {
+    var chosen = within20Km[0];
+    return {
+      agentId: chosen.agent.id,
+      distanceKm: Number(chosen.distKm.toFixed(1)),
+      matchedBy: chosen.distKm === 0 ? 'same_pin' : 'nearby_20km'
+    };
+  }
+
+  // If no agent is within 20 km, book to the nearest nearby PIN agent
+  var nearest = candidates[0];
+  return {
+    agentId: nearest.agent.id,
+    distanceKm: nearest.distKm !== null ? Number(nearest.distKm.toFixed(1)) : null,
+    matchedBy: 'nearest_nearby_pin'
+  };
+}
+
 function submitBooking(e) {
   e.preventDefault();
   var f = e.target;
@@ -4277,16 +4377,22 @@ function submitBooking(e) {
     return;
   }
   var newId = 'BK-' + (1001 + jobsList.length);
-  var fullAddress = f.address.value.trim() + ', ' + f.state.value + ' - ' + f.pincode.value.trim();
+  var pinVal = f.pincode.value.trim();
+  var fullAddress = f.address.value.trim() + ', ' + f.state.value + ' - ' + pinVal;
+  var routing = resolveAgentForBooking(pinVal, gpsVal);
+
   var jobObj = {
     bookingId: newId,
     type: "Booking",
     status: "Pending",
+    assignedAgentId: routing.agentId,
+    distanceKm: routing.distanceKm,
+    matchedBy: routing.matchedBy,
     name: f.name.value,
     phone: f.phone.value,
     service: f.appliance.value + ' - ' + f.service.value,
     state: f.state.value,
-    pincode: f.pincode.value.trim(),
+    pincode: pinVal,
     address: fullAddress,
     gps: gpsVal,
     details: f.details.value || 'No extra details',
