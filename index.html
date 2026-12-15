@@ -3930,21 +3930,58 @@ function closeAgentJobBoard() {
   document.getElementById('agentJobDetailsDrawer').classList.add('hidden');
 }
 
+function extractSixDigitPin(raw) {
+  var m = String(raw || '').match(/\b([1-9][0-9]{5})\b/);
+  return m ? m[1] : '';
+}
+
+function getAgentPinCode(ag) {
+  if (!ag) return '';
+  return extractSixDigitPin(ag.pincode || '') || extractSixDigitPin(ag.city || '') || extractSixDigitPin(ag.address || '');
+}
+
+function getJobPinCode(j) {
+  if (!j) return '';
+  return extractSixDigitPin(j.pincode || '') || extractSixDigitPin(j.address || '');
+}
+
+function isPinSameOrNearby(custPinRaw, agentPinRaw) {
+  var aPin = extractSixDigitPin(agentPinRaw);
+  if (!aPin) return true;
+  var cPin = extractSixDigitPin(custPinRaw);
+  if (!cPin) return false;
+  if (cPin === aPin) return true;
+  if (cPin.slice(0, 4) === aPin.slice(0, 4)) {
+    return Math.abs(Number(cPin) - Number(aPin)) <= 25;
+  }
+  return false;
+}
+
+function getJobsForLoggedInAgent() {
+  if (!loggedInAgent) return [];
+  var aPin = getAgentPinCode(loggedInAgent);
+  if (!aPin) return jobsList;
+  return jobsList.filter(function(j) {
+    return isPinSameOrNearby(getJobPinCode(j), aPin);
+  });
+}
+
 function renderJobsForAgent() {
   if (!loggedInAgent) return;
 
+  var agentVisibleJobs = getJobsForLoggedInAgent();
   var pendingJobs = [];
   var completeJobs = [];
 
-  for (var i = 0; i < jobsList.length; i++) {
-    if (jobsList[i].status === 'Complete') {
-      completeJobs.push(jobsList[i]);
+  for (var i = 0; i < agentVisibleJobs.length; i++) {
+    if (agentVisibleJobs[i].status === 'Complete') {
+      completeJobs.push(agentVisibleJobs[i]);
     } else {
-      pendingJobs.push(jobsList[i]);
+      pendingJobs.push(agentVisibleJobs[i]);
     }
   }
 
-  document.getElementById('totalJobsCount').textContent = jobsList.length;
+  document.getElementById('totalJobsCount').textContent = agentVisibleJobs.length;
   document.getElementById('pendingJobsCount').textContent = pendingJobs.length;
   document.getElementById('completeJobsCount').textContent = completeJobs.length;
 
@@ -3958,8 +3995,8 @@ function renderJobsForAgent() {
   if (activeAgentJobTab === 'total') {
     drawer.style.borderColor = '#93c5fd';
     drawer.style.background = '#f4f9ff';
-    titleEl.textContent = '1. 📋 Total Booking Board (' + jobsList.length + ')';
-    filteredList = jobsList;
+    titleEl.textContent = '1. 📋 Total Booking Board (' + agentVisibleJobs.length + ')';
+    filteredList = agentVisibleJobs;
   } else if (activeAgentJobTab === 'pending') {
     drawer.style.borderColor = '#fde047';
     drawer.style.background = '#fffbeb';
