@@ -895,6 +895,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <select id="adminBillEditSelect" style="margin-top:0;flex:1;min-width:200px;"></select>
             <button type="button" class="btn" onclick="openSelectedBillEditModal()" style="padding:8px 14px;">Edit Selected Bill</button>
+            <button type="button" class="btn red" onclick="deleteSelectedBillFromAdmin()" style="padding:8px 14px;">🗑️ Delete Bill</button>
           </div>
         </div>
 
@@ -1644,8 +1645,63 @@ function openEditBillModal(payId) {
     '<label>Booking Code *<input name="bookingCode" value="' + (rec.bookingCode || '-') + '" required></label>' +
     '<label>Customer Number *<input name="customerPhone" value="' + (rec.customerPhone || '-') + '" required></label>' +
     '<label>Agent UPI ID *<input name="agentUpi" value="' + (rec.agentUpi || '-') + '" required></label>' +
-    '<button type="submit" class="btn green">💾 Save Bill Changes</button>';
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+      '<button type="submit" class="btn green" style="flex:1;min-width:140px;">💾 Save Bill Changes</button>' +
+      '<button type="button" class="btn red" style="flex:1;min-width:140px;" onclick="adminDeleteCustomerBill(\'' + payId + '\', true)">🗑️ Delete Bill</button>' +
+    '</div>';
   document.getElementById('adminEditModal').classList.remove('hidden');
+}
+
+function adminDeleteCustomerBill(payId, fromModal) {
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin Bill delete kar sakta hai.'); return; }
+  var target = customerPaymentsList.find(function(p) { return p.payId === payId; });
+  if (!target) {
+    alert('❌ Bill record nahi mila.');
+    return;
+  }
+  var agInfo = target.agentId ? (' (Agent ID: ' + target.agentId + ')') : '';
+  if (!confirm('Kya aap is bill (' + payId + ')' + agInfo + ' ko delete karna chahte hain? Delete karne par ye Agent ID ke record aur wallet se bhi hat jayega.')) return;
+
+  customerPaymentsList = customerPaymentsList.filter(function(p) { return p.payId !== payId; });
+  safeSet('radhey_customer_payments', customerPaymentsList);
+
+  if (adminBillOverrides && adminBillOverrides[payId]) {
+    delete adminBillOverrides[payId];
+    safeSet('radhey_admin_bill_overrides', adminBillOverrides);
+  }
+
+  if (isFirebaseLive && db) {
+    db.collection('customer_payments').doc(payId).delete();
+  }
+
+  if (fromModal) closeEditModal();
+
+  var box = document.getElementById('adminBillEditSelectorBox');
+  var sel = document.getElementById('adminBillEditSelect');
+  if (box && !box.classList.contains('hidden') && sel) {
+    var opts = '<option value="__TEMPLATE__">Default Agent Bill Template (New Agent Bills)</option>';
+    for (var i = 0; i < customerPaymentsList.length; i++) {
+      var p = customerPaymentsList[i];
+      opts += '<option value="' + p.payId + '">' + p.payId + ' • ' + (p.bookingCode || '-') + ' • ₹' + Number(p.amount || 0) + '</option>';
+    }
+    sel.innerHTML = opts;
+  }
+
+  renderAdminCustomerBillSearch();
+  renderAdminDashboard();
+  if (loggedInAgent) renderAgentWalletAndPayments();
+  alert('✅ Bill (' + payId + ') Admin Panel aur Agent ID' + agInfo + ' se delete ho gaya hai!');
+}
+
+function deleteSelectedBillFromAdmin() {
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin Bill delete kar sakta hai.'); return; }
+  var sel = document.getElementById('adminBillEditSelect');
+  var targetId = sel ? sel.value : '';
+  if (!targetId || targetId === '__TEMPLATE__') {
+    alert('❌ Delete karne ke liye dropdown se koi Customer Bill select karein.');
+    return;
+  }
+  adminDeleteCustomerBill(targetId, false);
 }
 
 function toggleAdminCustomerBillPanel() {
@@ -1716,6 +1772,7 @@ function renderAdminCustomerBillSearch() {
       '</div>' +
       '<div class="job-meta">' +
         (isAdminLoggedIn ? '<button type="button" class="btn" style="padding:3px 7px;font-size:10px;" onclick="openEditBillModal(\'' + rec.payId + '\')">✏️ Edit</button>' : '') +
+        (isAdminLoggedIn ? '<button type="button" class="btn red" style="padding:3px 7px;font-size:10px;" onclick="adminDeleteCustomerBill(\'' + rec.payId + '\', false)">🗑️ Delete</button>' : '') +
         '<button type="button" class="btn green" style="padding:5px 10px;font-size:11px;" onclick="shareBillAsPdf(\'' + rec.payId + '\')">📄 Share / Save Bill PDF</button>' +
       '</div>' +
     '</div>';
