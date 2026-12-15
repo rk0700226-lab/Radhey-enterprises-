@@ -2517,87 +2517,106 @@ function shareBillAsPdf(payId) {
   var payMode = rec.mode || 'Online / UPI';
   var amtStr = 'Rs. ' + Number(rec.amount || 0).toFixed(2);
 
-  var billText =
-    companyName + ' - INVOICE (NO. ' + rec.payId + ')\n' +
-    'Date: ' + rec.date + ' | Booking No: ' + bkCode + '\n' +
-    'Billed to: ' + custName + ' (' + custPhone + '), ' + custAddr + '\n' +
-    'From: ' + companyName + ', ' + compAddr + (compEmail ? (' | ' + compEmail) : '') + (gstNum ? (' | GST: ' + gstNum) : '') + '\n' +
-    'Item: ' + bookingOption + ' | Qty: 1 | Total: ' + amtStr + '\n' +
-    'Payment method: ' + payMode + '\n' +
-    'Note: Thank you for choosing us!';
-
-  function escapePdfText(str) {
-    return String(str).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  function pdfSafe(str) {
+    return String(str || '')
+      .replace(/[^\x20-\x7E]/g, ' ')
+      .replace(/\\/g, '\\\\')
+      .replace(/\(/g, '\\(')
+      .replace(/\)/g, '\\)');
   }
 
-  // Exact A4 dimensions in PDF points: 595.28 x 841.89
-  var lines = [
-    [52, 795, 10, companyName.toUpperCase() + '          NO. ' + rec.payId],
-    [52, 742, 28, 'INVOICE'],
-    [52, 712, 10, 'Date: ' + rec.date + '    Booking No: ' + bkCode],
-    [52, 676, 10, 'Billed to: ' + custName + ' (' + custPhone + ')'],
-    [52, 660, 10, 'Address: ' + custAddr],
-    [315, 676, 10, 'From: ' + companyName + (gstNum ? (' | GST: ' + gstNum) : '')],
-    [315, 660, 10, compAddr + (compEmail ? (' | ' + compEmail) : '')],
-    [52, 616, 10, 'Item: ' + bookingOption + ' (' + bkCode + ')    Qty: 1    Amount: ' + amtStr],
-    [52, 586, 11, 'Total: ' + amtStr],
-    [52, 548, 10, 'Payment method: ' + payMode + (rec.agentUpi ? (' (' + rec.agentUpi + ')') : '')],
-    [52, 530, 10, 'Note: Thank you for choosing us!'],
-    [52, 496, 10, 'Customer Sign: ' + (rec.customerSign || '________________') + '        Company Sign: ' + (rec.companySign || companyName)]
-  ];
-
-  var streamParts = [
-    'q',
-    '0.82 0.84 0.86 rg',
-    '0 0 595.28 95 re f',
-    '0.30 0.33 0.37 rg',
-    '0 0 595.28 58 re f',
-    'Q',
+  var textOps = [
     '0.07 0.09 0.13 rg',
-    'BT'
-  ];
-  for (var i = 0; i < lines.length; i++) {
-    var ln = lines[i];
-    streamParts.push('/F1 ' + ln[2] + ' Tf');
-    streamParts.push('1 0 0 1 ' + ln[0] + ' ' + ln[1] + ' Tm');
-    streamParts.push('(' + escapePdfText(ln[3]) + ') Tj');
+    'BT',
+    '/F1 11 Tf',
+    '1 0 0 1 52 795 Tm',
+    '(' + pdfSafe(companyName.toUpperCase() + '    NO. ' + rec.payId) + ') Tj',
+    '/F1 26 Tf',
+    '1 0 0 1 52 745 Tm',
+    '(INVOICE) Tj',
+    '/F1 10 Tf',
+    '1 0 0 1 52 715 Tm',
+    '(' + pdfSafe('Date: ' + (rec.date || '') + '    Booking No: ' + bkCode) + ') Tj',
+    '1 0 0 1 52 680 Tm',
+    '(' + pdfSafe('Billed to: ' + custName + ' (' + custPhone + ')') + ') Tj',
+    '1 0 0 1 52 664 Tm',
+    '(' + pdfSafe('Address: ' + custAddr) + ') Tj',
+    '1 0 0 1 315 680 Tm',
+    '(' + pdfSafe('From: ' + companyName + (gstNum ? (' | GST: ' + gstNum) : '')) + ') Tj',
+    '1 0 0 1 315 664 Tm',
+    '(' + pdfSafe(compAddr + (compEmail ? (' | ' + compEmail) : '')) + ') Tj',
+    '1 0 0 1 52 620 Tm',
+    '(' + pdfSafe('Item: ' + bookingOption + ' (' + bkCode + ')   Qty: 1   Amount: ' + amtStr) + ') Tj',
+    '1 0 0 1 52 588 Tm',
+    '(' + pdfSafe('Total: ' + amtStr) + ') Tj',
+    '1 0 0 1 52 548 Tm',
+    '(' + pdfSafe('Payment method: ' + payMode + (rec.agentUpi ? (' (' + rec.agentUpi + ')') : '')) + ') Tj',
+    '1 0 0 1 52 530 Tm',
+    '(Note: Thank you for choosing us!) Tj',
+    '1 0 0 1 52 496 Tm',
+    '(' + pdfSafe('Customer Sign: ' + (rec.customerSign || '________________') + '    Company Sign: ' + (rec.companySign || companyName)) + ') Tj',
+    'ET'
+  ].join('\n');
+
+  var encoder = new TextEncoder();
+  var streamBytes = encoder.encode(textOps);
+  var obj1 = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+  var obj2 = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+  var obj3 = '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n';
+  var obj4 = '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n';
+  var obj5Head = '5 0 obj\n<< /Length ' + streamBytes.length + ' >>\nstream\n';
+  var obj5Tail = '\nendstream\nendobj\n';
+
+  var header = '%PDF-1.4\n';
+  var off1 = encoder.encode(header).length;
+  var off2 = off1 + encoder.encode(obj1).length;
+  var off3 = off2 + encoder.encode(obj2).length;
+  var off4 = off3 + encoder.encode(obj3).length;
+  var off5 = off4 + encoder.encode(obj4).length;
+
+  var bodyBeforeXref = header + obj1 + obj2 + obj3 + obj4 + obj5Head;
+  var bodyBytes = encoder.encode(bodyBeforeXref);
+  var tailBytes = encoder.encode(obj5Tail);
+
+  var fullPrefix = new Uint8Array(bodyBytes.length + streamBytes.length + tailBytes.length);
+  fullPrefix.set(bodyBytes, 0);
+  fullPrefix.set(streamBytes, bodyBytes.length);
+  fullPrefix.set(tailBytes, bodyBytes.length + streamBytes.length);
+
+  var xrefStart = fullPrefix.length;
+  function pad10(n) {
+    var s = String(n);
+    while (s.length < 10) s = '0' + s;
+    return s;
   }
-  streamParts.push('ET');
-  var contentStream = streamParts.join('\n');
-  var streamByteLen = new TextEncoder().encode(contentStream).length;
+  var xref =
+    'xref\n0 6\n' +
+    '0000000000 65535 f \n' +
+    pad10(off1) + ' 00000 n \n' +
+    pad10(off2) + ' 00000 n \n' +
+    pad10(off3) + ' 00000 n \n' +
+    pad10(off4) + ' 00000 n \n' +
+    pad10(off5) + ' 00000 n \n' +
+    'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF';
 
-  var objects = [];
-  objects.push('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj');
-  objects.push('2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj');
-  objects.push('3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj');
-  objects.push('4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj');
-  objects.push('5 0 obj << /Length ' + streamByteLen + ' >> stream\n' + contentStream + '\nendstream endobj');
+  var xrefBytes = encoder.encode(xref);
+  var finalPdf = new Uint8Array(fullPrefix.length + xrefBytes.length);
+  finalPdf.set(fullPrefix, 0);
+  finalPdf.set(xrefBytes, fullPrefix.length);
 
-  var pdfBody = '%PDF-1.4\n' + objects.join('\n') + '\n%%EOF';
-  var pdfBlob = new Blob([pdfBody], { type: 'application/pdf' });
-  var pdfFile = new File([pdfBlob], 'Invoice_' + rec.payId + '.pdf', { type: 'application/pdf' });
-
-  if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-    navigator.share({
-      title: 'Invoice ' + rec.payId,
-      text: billText,
-      files: [pdfFile]
-    }).catch(function() {});
-    return;
-  }
-
+  var pdfBlob = new Blob([finalPdf], { type: 'application/pdf' });
   var url = URL.createObjectURL(pdfBlob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = 'Invoice_' + rec.payId + '.pdf';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
 
-  if (navigator.share) {
-    navigator.share({ title: 'Invoice ' + rec.payId, text: billText }).catch(function() {});
+  var opened = window.open(url, '_blank', 'noopener');
+  if (!opened) {
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'Invoice_' + rec.payId + '.pdf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   }
+  setTimeout(function() { URL.revokeObjectURL(url); }, 15000);
 }
 
 function createAgentMoneyReceivedBill(e) {
@@ -3839,14 +3858,6 @@ function getAgentStats(agentId) {
 
 function toggleJobStatus(bookingId, newStatus) {
   if (!loggedInAgent) return;
-  if (newStatus === 'Complete') {
-    var enteredCode = prompt('Booking complete karne ke liye Booking Code (' + bookingId + ') dalein:');
-    if (enteredCode === null) return;
-    if (enteredCode.trim().toUpperCase() !== bookingId.toUpperCase()) {
-      alert('❌ Galat Booking Code! Sahi Booking Code (' + bookingId + ') dalne par hi booking complete hogi.');
-      return;
-    }
-  }
   for (var i = 0; i < jobsList.length; i++) {
     if (jobsList[i].bookingId === bookingId) {
       jobsList[i].status = newStatus;
