@@ -120,6 +120,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
   <nav id="adminNav" class="hidden">
     <a href="#adminSearchSection">Search Number</a>
     <a href="#adminCounts">Count Boards</a>
+    <a href="#adminPaymentControlSection">Payment & %</a>
     <a href="#adminPasswordSection">ID & Password Reset</a>
   </nav>
 </header>
@@ -300,53 +301,52 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
       </div>
 
       <form id="customerPaymentForm" onsubmit="confirmCustomerPayment(event)">
-        <label>Technician / Agent ID ya Mobile *
-          <input type="text" id="payAgentInput" required placeholder="e.g. AG-101 ya Mobile Number dalein" oninput="updateSelectedAgentUpi()">
+        <label>Customer Number *
+          <input type="tel" id="payCustPhone" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit customer number">
         </label>
-        <label>Service Amount (₹) *
-          <input type="number" id="payAmountInput" min="1" required placeholder="e.g. 500" oninput="updateSelectedAgentUpi()">
+        <label>Agent Number *
+          <input type="text" id="payAgentInput" required placeholder="Agent Number (or Agent ID)" oninput="onCustPayAgentInputChange()">
         </label>
-        <label>Customer Name *
-          <input type="text" id="payCustName" required placeholder="Apna naam likhein">
+        <label>Booking Number *
+          <input type="text" id="payBookingNumberInput" required placeholder="e.g. BK-1001" oninput="onCustPayAgentInputChange()">
         </label>
-        <label>Customer Mobile (Booking Complete ke liye) *
-          <input type="tel" id="payCustPhone" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile">
+        <label>Amount (₹) *
+          <input type="number" id="payAmountInput" min="1" step="0.01" required placeholder="Amount daalein (₹)" oninput="onCustPayAgentInputChange()">
         </label>
 
-        <!-- OPTION 1: ONLINE PAYMENT (AGENT KA UPI SHOW HOGA) -->
+        <div class="full" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="btnShowAgentPayDetails" onclick="showCustomerPaymentAgentDetails()" style="flex:1;min-width:160px;font-size:14px;padding:11px 16px;">🔍 Payment</button>
+        </div>
+
+        <!-- AGENT DETAILS & UPI PAYMENT BOX -->
         <div id="onlineUpiBox" class="full hidden" style="background:#eef6ff;border:1px solid #bfdbfe;padding:14px;border-radius:12px;">
-          <div id="payAgentNotFoundHint" class="small hidden" style="color:var(--red);font-weight:700;">❌ Is ID ya Mobile Number se koi active Technician nahi mila. Sahi Agent ID dalein.</div>
+          <div id="payAgentNotFoundHint" class="small hidden" style="color:var(--red);font-weight:700;">❌ Is Agent ID se koi active Technician nahi mila. Sahi Agent ID dalein.</div>
 
           <div id="payAgentMatchedBox" class="hidden">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-              <img id="payAgentPhoto" src="" alt="Agent" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--blue)">
+              <img id="payAgentPhoto" src="" alt="Agent" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--blue)">
               <div>
                 <strong id="payAgentTitle" style="color:var(--navy);font-size:15px;">Agent Name</strong><br>
-                <span class="small muted">Agent ke UPI ID par direct payment karein</span>
+                <span class="small" id="payAgentDetailsMeta" style="color:var(--ink);">Agent ID • Mobile • Services</span>
               </div>
             </div>
 
-            <label style="margin-bottom:10px;">Agent UPI ID
+            <label style="margin-bottom:10px;">Agent UPI ID / Number
               <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;">
                 <input id="selectedAgentUpiDisplay" readonly style="margin-top:0;font-weight:800;color:var(--navy);background:#fff;flex:1;min-width:160px;">
-                <button type="button" class="btn secondary" onclick="copyAgentUpi()">Copy UPI</button>
-                <a id="upiDeepLinkBtn" class="btn" href="#" onclick="markOnlinePaidStep()">📲 Pay on UPI App</a>
+                <a id="upiDeepLinkBtn" class="btn green" href="#" onclick="recordCustomerUpiPayment()">📲 Pay UPI</a>
               </div>
             </label>
-            <p class="small" style="margin:6px 0 0;color:#1e40af;font-weight:700;">* UPI app se payment karne ke baad niche <b>✅ Complete</b> button dabayein.</p>
           </div>
         </div>
 
         <!-- OPTION 2: CASH PAYMENT -->
         <div id="cashPayBox" class="full hidden" style="background:#f0fdf4;border:1px solid #86efac;padding:14px;border-radius:12px;">
           <div id="cashAgentMatchedInfo" class="small" style="margin-bottom:8px;font-weight:700;color:var(--navy);"></div>
-          <p style="margin:0;font-weight:700;color:#166534;">💵 Technician ko Cash payment dene ke baad niche <b>✅ Complete</b> button par click karein.</p>
+          <p style="margin:0;font-weight:700;color:#166534;">💵 Technician ko Cash payment dene ke baad niche <b>Submit</b> button par click karein.</p>
         </div>
 
-        <!-- COMPLETE BUTTON -->
-        <div id="paymentCompleteBtnWrap" class="full hidden">
-          <button type="submit" class="btn green" style="width:100%;font-size:16px;padding:13px;">✅ Complete</button>
-        </div>
+
       </form>
 
       <div id="paymentSuccessMsg" class="success-banner hidden"></div>
@@ -529,29 +529,98 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
 
     <section class="wrap" id="agentWallet">
       <h2>Agent Wallet, Received Payments & Automatic Bank Payout</h2>
-      <div class="wallet-grid">
-        <div class="stat-box">
-          <small>Wallet Balance (Online Received)</small>
-          <strong id="walletBal">₹ 0.00</strong>
+      <div class="wallet-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:540px;">
+        <div class="stat-box" style="padding:10px 12px;border-radius:10px;">
+          <small style="font-size:11px;">Wallet</small>
+          <strong id="walletBal" style="font-size:16px;margin-top:2px;">₹ 0.00</strong>
+          <span class="sub" id="agentWalletCompanyPctInfo" style="font-size:11px;margin-top:4px;line-height:1.3;">Company %: 0% • Company ko dena hai: ₹ 0.00</span>
         </div>
-        <div class="stat-box green">
-          <small>Total Bank Settled</small>
-          <strong id="settledBal">₹ 0.00</strong>
+        <div class="stat-box green" style="padding:10px 12px;border-radius:10px;">
+          <small style="font-size:11px;">Settled</small>
+          <strong id="settledBal" style="font-size:16px;margin-top:2px;">₹ 0.00</strong>
         </div>
-        <div class="stat-box gold">
-          <small>Auto-Payout Status</small>
-          <strong id="nextPayoutText">Daily • 8:00 PM</strong>
+        <div class="stat-box gold" style="padding:10px 12px;border-radius:10px;">
+          <small style="font-size:11px;">Payout</small>
+          <strong id="nextPayoutText" style="font-size:14px;margin-top:2px;">Daily • 8:00 PM</strong>
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:18px;">
-        <h3>💰 Customer Payments Received (Complete Payments)</h3>
-        <table>
-          <thead><tr><th>Date</th><th>Customer</th><th>Mode</th><th>Amount</th><th>Status</th></tr></thead>
-          <tbody id="agentReceivedPaymentsTable">
-            <tr><td colspan="5" class="muted small" style="text-align:center;">Abhi koi customer payment receive nahi hui hai.</td></tr>
-          </tbody>
-        </table>
+      <div style="margin-bottom:16px;">
+        <button type="button" class="btn green" id="toggleMoneyReceivedBtn" onclick="toggleMoneyReceivedPanel()" style="font-size:15px;padding:12px 18px;">💰 Money Received</button>
+      </div>
+
+      <div class="card hidden" id="moneyReceivedDrawerCard" style="margin-bottom:18px;border:2px solid #86efac;background:#f8fff9;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #bbf7d0;">
+          <h3 style="margin:0;color:var(--green);">💰 Money Received & UPI QR Bill</h3>
+          <button type="button" class="btn secondary" onclick="toggleMoneyReceivedPanel()" style="padding:5px 10px;font-size:12px;">✕ Close</button>
+        </div>
+
+        <form id="agentMoneyReceivedForm" onsubmit="createAgentMoneyReceivedBill(event)" style="margin-bottom:14px;">
+          <label>Agent ID *
+            <input type="text" id="mrAgentIdInput" readonly style="background:#f1f5f9;font-weight:700;">
+          </label>
+          <label>Customer Number ya Booking Code *
+            <input type="text" id="mrLookupInput" required placeholder="Customer Number ya Booking Code (e.g. BK-1001) dalein" oninput="lookupCustomerForMr(); refreshLiveMrQr();">
+          </label>
+          <label>Amount (₹) *
+            <input type="number" id="mrAmount" min="1" step="0.01" required placeholder="e.g. 500" oninput="refreshLiveMrQr()">
+          </label>
+          <label>UPI ID *
+            <input type="text" id="mrUpiId" required placeholder="Profile UPI" oninput="refreshLiveMrQr()">
+          </label>
+
+          <div id="mrCustomerLookupCard" class="full" style="background:#eef6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;">
+            <span class="small muted">Customer Number ya Booking Code dalte hi customer details yahan show honge.</span>
+          </div>
+
+          <div class="full">
+            <button type="submit" class="btn green" style="width:100%;">✅ Payment Received & Generate Bill</button>
+          </div>
+        </form>
+
+        <div id="mrLiveQrPreviewBox" style="background:#fff;border:1px solid #cbd6e3;border-radius:12px;padding:14px;margin-bottom:14px;">
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+            <div style="flex:1;min-width:220px;">
+              <strong style="color:var(--navy);">🧾 UPI QR Preview</strong>
+              <div class="small" id="mrMetaSummary" style="margin-top:6px;line-height:1.6;">
+                Agent ID: <b id="mrDispAgentId">-</b> • UPI ID: <b id="mrDispUpi">-</b><br>
+                Booking Code: <b id="mrDispBookingCode">-</b> • Customer: <b id="mrDispCustName">-</b> (<b id="mrDispCustPhone">-</b>)
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <canvas id="mrQrCanvas" width="140" height="140" style="border:1px solid #cbd6e3;border-radius:8px;background:#fff;"></canvas>
+              <div class="small muted" style="font-size:11px;margin-top:4px;">Scan UPI QR</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="mrGeneratedBillBox" class="hidden" style="background:#fff;border:2px solid var(--navy);border-radius:12px;padding:16px;margin-bottom:14px;"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;margin-bottom:8px;">
+          <h3 style="margin:0;">📋 Received Payments History</h3>
+          <button type="button" class="btn secondary" id="toggleMrBillSearchBtn" onclick="toggleMrBillSearchBox()" style="padding:6px 12px;font-size:12px;">🔍 Bill Search</button>
+        </div>
+        <div id="mrBillSearchDrawer" class="hidden" style="display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap;background:#fff;padding:10px;border-radius:10px;border:1px solid #cbd6e3;">
+          <input type="text" id="mrHistorySearchInput" placeholder="Customer Number ya Booking Code se bill search karein..." oninput="renderAgentWalletAndPayments()" style="margin-top:0;flex:1;min-width:200px;">
+          <button type="button" class="btn secondary" onclick="clearMrHistorySearch()" style="padding:8px 12px;">Clear</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking Code</th>
+                <th>Agent ID</th>
+                <th>Customer / No.</th>
+                <th>UPI ID</th>
+                <th>Amount</th>
+                <th>Bill / PDF</th>
+              </tr>
+            </thead>
+            <tbody id="agentReceivedPaymentsTable">
+              <tr><td colspan="6" class="muted small" style="text-align:center;">Abhi koi customer payment receive nahi hui hai.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div style="margin-bottom:16px;">
@@ -592,16 +661,19 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
 
         <div class="card">
           <h3>💸 Instant Withdraw & History</h3>
+          <p class="small muted" style="margin-top:0;">Withdraw request Admin Panel mein jayegi. Admin Approval ke baad withdraw complete hoga.</p>
           <div style="display:flex;gap:8px;margin-bottom:12px;">
             <input type="number" id="withdrawAmt" value="0" min="1" placeholder="Amount ₹" style="margin-top:0">
             <button type="button" class="btn green" onclick="processWithdraw()" style="white-space:nowrap">Withdraw Now</button>
           </div>
-          <table>
-            <thead><tr><th>Date</th><th>Mode</th><th>Amount</th><th>Status</th></tr></thead>
-            <tbody id="payoutTable">
-              <tr><td colspan="4" class="muted small" style="text-align:center;">Abhi koi withdraw history nahi hai.</td></tr>
-            </tbody>
-          </table>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Date</th><th>Mode</th><th>Amount</th><th>Admin Status</th></tr></thead>
+              <tbody id="payoutTable">
+                <tr><td colspan="4" class="muted small" style="text-align:center;">Abhi koi withdraw history nahi hai.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -681,7 +753,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
       </div>
     </section>
 
-    <!-- 3 CLICKABLE COUNT BOARDS -->
+    <!-- 4 CLICKABLE COUNT BOARDS -->
     <section class="wrap" id="adminCounts">
       <h2>📊 Master Live Count Boards</h2>
       <div class="wallet-grid">
@@ -767,6 +839,182 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
 
         <div id="adminApprovalWhatsAppBanner" class="success-banner hidden" style="margin-bottom:14px;"></div>
         <div id="adminPendingRegList"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN PAYMENT CONTROL: ADD / DELETE / RESET PAYMENT & AMOUNT PERCENTAGE BOX -->
+    <section class="wrap" id="adminPaymentControlSection">
+      <h2>💳 Admin Payment Control & Amount Percentage</h2>
+
+      <div style="margin-bottom:16px;">
+        <button type="button" class="btn" id="adminCustomerBillBtn" onclick="toggleAdminCustomerBillPanel()" style="font-size:15px;padding:12px 18px;">🧾 Customer Bill</button>
+      </div>
+
+      <div class="card hidden" id="adminCustomerBillDrawer" style="margin-bottom:18px;border:2px solid var(--blue);background:#f8fbff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #dbeafe;">
+          <h3 style="margin:0;color:var(--navy);">🧾 Customer Bill Search (Agent & Customer Details)</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn green" id="adminAddGstBtn" onclick="openAdminAddGstBox()" style="padding:5px 11px;font-size:12px;">➕ Add GST</button>
+            <button type="button" class="btn" id="adminBillEditToggleBtn" onclick="toggleAdminBillEditSelectBox()" style="padding:5px 11px;font-size:12px;">✏️ Bill Edit</button>
+            <button type="button" class="btn secondary" onclick="toggleAdminCustomerBillPanel()" style="padding:5px 10px;font-size:12px;">✕ Close</button>
+          </div>
+        </div>
+
+        <div id="adminAddGstBox" class="hidden" style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <strong style="color:var(--green);">🧾 GST Number Set / Update (Admin Only)</strong>
+            <button type="button" class="btn secondary" onclick="closeAdminAddGstBox()" style="padding:3px 8px;font-size:11px;">✕</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="text" id="adminGstNumberInput" maxlength="20" placeholder="GST Number dalein (e.g. 09ABCDE1234F1Z5)" style="margin-top:0;flex:1;min-width:200px;text-transform:uppercase;">
+            <button type="button" class="btn green" onclick="saveAdminGstNumber()" style="padding:8px 14px;">💾 Save GST</button>
+          </div>
+          <div class="small muted" id="adminCurrentGstStatus" style="margin-top:6px;">Current GST: Not Set</div>
+        </div>
+
+        <div id="adminBillEditSelectorBox" class="hidden" style="background:#fffbeb;border:1px solid #fde047;border-radius:10px;padding:12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <strong style="color:var(--navy);">✏️ Bill Edit (Only Admin)</strong>
+            <button type="button" class="btn secondary" onclick="toggleAdminBillEditSelectBox()" style="padding:3px 8px;font-size:11px;">✕</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="adminBillEditSelect" style="margin-top:0;flex:1;min-width:200px;"></select>
+            <button type="button" class="btn" onclick="openSelectedBillEditModal()" style="padding:8px 14px;">Edit Selected Bill</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="adminCustomerBillSearchInput" placeholder="Customer Number ya Booking Code dalein..." oninput="renderAdminCustomerBillSearch()" style="margin-top:0;flex:1;min-width:220px;">
+          <button type="button" class="btn secondary" onclick="clearAdminCustomerBillSearch()" style="padding:8px 12px;">Clear</button>
+        </div>
+
+        <div id="adminCustomerBillResults" style="margin-top:14px;">
+          <p class="small muted" style="margin:0;">Customer Number ya Booking Code dalte hi Agent aur Customer ki details yahan show hongi.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- 1. ADD / DELETE / RESET PAYMENT FOR AGENT ID -->
+        <div class="card" style="border-top:4px solid var(--green);">
+          <button type="button" class="btn green" id="toggleAdminPayControlBtn" onclick="toggleAdminPayControlDrawer()" style="width:100%;font-size:15px;padding:13px 18px;">💰 Agent Payment</button>
+
+          <div id="adminPayControlDrawer" class="hidden" style="margin-top:14px;padding-top:12px;border-top:1px solid #dcfce7;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <h3 style="margin:0;">➕ Add / 🗑️ Delete / 🔄 Reset Payment (Agent ID)</h3>
+              <button type="button" class="btn secondary" onclick="toggleAdminPayControlDrawer()" style="padding:4px 10px;font-size:12px;">✕ Close</button>
+            </div>
+            <form onsubmit="adminAddPaymentToAgent(event)">
+              <label>Agent ID *
+                <select id="adminPayAgentSelect" required>
+                  <option value="">Agent ID Select karein</option>
+                </select>
+              </label>
+              <label>Amount (₹) *
+                <input type="number" id="adminPayAmountInput" min="1" step="0.01" required placeholder="e.g. 500">
+              </label>
+              <label>Mode *
+                <select id="adminPayModeSelect">
+                  <option value="Online">Online</option>
+                  <option value="Cash">Cash</option>
+                </select>
+              </label>
+              <label>Customer / Note
+                <input type="text" id="adminPayNoteInput" placeholder="Admin Credit / Customer Name">
+              </label>
+              <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="submit" class="btn green" style="flex:1;min-width:140px;">➕ Add Payment</button>
+                <button type="button" class="btn red" onclick="adminResetPayments()" style="flex:1;min-width:140px;">🔄 Payment Reset</button>
+              </div>
+            </form>
+
+            <div style="margin-top:14px;max-height:210px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>Agent ID</th><th>Customer</th><th>Mode</th><th>₹</th><th>Action</th></tr></thead>
+                <tbody id="adminPaymentRecordsBody">
+                  <tr><td colspan="5" class="muted small" style="text-align:center;">Koi payment record nahi hai.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. AMOUNT PERCENTAGE BUTTON (CLICK KARNE PAR OPEN HOGA) -->
+        <div class="card" style="border-top:4px solid var(--purple);">
+          <button type="button" class="btn purple" id="toggleAdminAmountPctBtn" onclick="toggleAdminAmountPercentageCard()" style="width:100%;font-size:15px;padding:13px 18px;">📊 Amount Percentage</button>
+
+          <div id="adminAmountPercentageDrawer" class="hidden" style="margin-top:14px;padding-top:12px;border-top:1px solid #e9d5ff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <h3 style="margin:0;">📊 Amount Percentage</h3>
+              <button type="button" class="btn secondary" onclick="toggleAdminAmountPercentageCard()" style="padding:4px 10px;font-size:12px;">✕ Close</button>
+            </div>
+            <p class="small muted" style="margin-top:0;">Agent ID select karke Percentage likhein — seedha us Agent ID ke Wallet mein show hoga.</p>
+            <form onsubmit="adminSaveAmountPercentage(event)">
+              <label>Agent ID *
+                <select id="adminPctAgentSelect" required onchange="syncAdminPctFormForAgent(); renderAdminPercentageBreakdown();">
+                  <option value="">Agent ID Select karein</option>
+                </select>
+              </label>
+              <label>Percentage (%) *
+                <input type="number" id="adminPctValueInput" step="0.1" required placeholder="e.g. 10 ya -5" oninput="renderAdminPercentageBreakdown()">
+              </label>
+              <label class="full">Deduction / Cut Mode (Amount -)
+                <select id="adminPctMinusMode" onchange="renderAdminPercentageBreakdown()">
+                  <option value="same_pct">Same % as Deduction (Amount -)</option>
+                  <option value="zero_minus">0% Deduction (Only Percentage+)</option>
+                </select>
+              </label>
+              <div class="full">
+                <button type="submit" class="btn purple" style="width:100%;">✅ Save & Show in Agent Wallet</button>
+              </div>
+            </form>
+            <div id="adminPctSavedBanner" class="success-banner hidden"></div>
+
+            <div id="adminPercentageBreakdownBox" style="margin-top:14px;padding:12px;border-radius:12px;background:#faf5ff;border:1px solid #d8b4fe;">
+              <div style="margin-bottom:8px;">
+                <strong style="color:var(--purple);">💼 Wallet Breakdown (<span id="adminBreakdownAgentLabel">-</span>)</strong>
+              </div>
+              <div class="wallet-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:0;">
+                <div class="stat-box" style="padding:10px;">
+                  <small style="font-size:11px;">Amount</small>
+                  <strong id="adminBdAmount" style="font-size:15px;">₹ 0.00</strong>
+                </div>
+                <div class="stat-box green" style="padding:10px;">
+                  <small style="font-size:11px;">Percentage+</small>
+                  <strong id="adminBdPlus" style="font-size:15px;">+ ₹ 0.00</strong>
+                </div>
+                <div class="stat-box gold" style="padding:10px;background:linear-gradient(135deg,#991b1b,#dc2626);">
+                  <small style="font-size:11px;">Amount -</small>
+                  <strong id="adminBdMinus" style="font-size:15px;">- ₹ 0.00</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN AGENT WITHDRAW APPROVAL SECTION -->
+    <section class="wrap" id="adminWithdrawApprovalSection" style="padding-bottom:0;">
+      <h2>💸 Agent Withdraw Requests (Admin Approval)</h2>
+      <div class="card" style="border-top:4px solid var(--green);">
+        <p class="small muted" style="margin-top:0;">Agent ke withdraw requests yahan show honge. <b>Approve</b> karne par money withdraw approve aur settle hoga.</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Agent ID / Name</th>
+                <th>Mode / UPI</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminWithdrawRequestsBody">
+              <tr><td colspan="6" class="muted small" style="text-align:center;">Koi withdraw request nahi hai.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -912,10 +1160,24 @@ function safeSet(key, val) {
 var adminCreds = safeGet('radhey_admin_creds') || { id: "ADMIN", password: "RadheyAdmin@123", phone: "9956892916" };
 if (!adminCreds.phone) adminCreds.phone = "9956892916";
 var isAdminLoggedIn = false;
+var adminBillSettings = safeGet('radhey_admin_bill_settings') || {
+  gstNumber: "",
+  companyName: "Radhey Enterprises",
+  bookingOption: "",
+  defaultPayment: "",
+  defaultCustomerName: "",
+  companySign: "Radhey Enterprises",
+  companyEmail: "",
+  companyAddress: "Munderakala, Maharajganj, UP (273303)",
+  customerSign: "",
+  defaultCustomerAddress: ""
+};
+var adminBillOverrides = safeGet('radhey_admin_bill_overrides') || {};
 
 var currentPayMode = 'online';
 var customerPaymentsList = safeGet('radhey_customer_payments') || [];
 var payoutHistory = safeGet('radhey_payout_history') || [];
+var adminAgentPercentConfig = safeGet('radhey_admin_pct_config') || {};
 var uploadedAgentPhotoBase64 = '';
 var uploadedCustPhotoBase64 = '';
 var loggedInAgent = null;
@@ -1000,11 +1262,471 @@ if (isFirebaseLive && db) {
   });
   db.collection('payouts').orderBy('createdAt', 'desc').onSnapshot(function(snap) {
     if (!snap.empty) {
-      payoutHistory = snap.docs.map(function(doc) { return doc.data(); });
+      payoutHistory = snap.docs.map(function(doc) {
+        var d = doc.data();
+        if (!d.payoutId) d.payoutId = doc.id;
+        return d;
+      });
       safeSet('radhey_payout_history', payoutHistory);
       if (loggedInAgent) renderAgentWalletAndPayments();
+      if (isAdminLoggedIn) renderAdminWithdrawRequests();
     }
   });
+  db.collection('agent_percent_config').onSnapshot(function(snap) {
+    snap.docs.forEach(function(doc) {
+      adminAgentPercentConfig[doc.id] = doc.data();
+    });
+    safeSet('radhey_admin_pct_config', adminAgentPercentConfig);
+    if (loggedInAgent) renderAgentWalletAndPayments();
+    if (isAdminLoggedIn) renderAdminPercentageBreakdown();
+  });
+}
+
+// =========================================================
+// ADMIN PAYMENT CONTROL: ADD / DELETE / RESET & AMOUNT PERCENTAGE
+// =========================================================
+function populateAdminAgentSelects() {
+  var s1 = document.getElementById('adminPayAgentSelect');
+  var s2 = document.getElementById('adminPctAgentSelect');
+  if (!s1 && !s2) return;
+
+  var prev1 = s1 ? s1.value : '';
+  var prev2 = s2 ? s2.value : '';
+
+  var opts = '<option value="">Agent ID Select karein</option>';
+  for (var i = 0; i < agentsList.length; i++) {
+    var a = agentsList[i];
+    opts += '<option value="' + a.id + '">' + a.id + ' - ' + a.name + '</option>';
+  }
+  if (s1) {
+    s1.innerHTML = opts;
+    if (prev1) s1.value = prev1;
+    else if (agentsList.length > 0) s1.value = agentsList[0].id;
+  }
+  if (s2) {
+    s2.innerHTML = opts;
+    if (prev2) s2.value = prev2;
+    else if (agentsList.length > 0) s2.value = agentsList[0].id;
+    syncAdminPctFormForAgent();
+  }
+}
+
+function adminAddPaymentToAgent(e) {
+  e.preventDefault();
+  if (!isAdminLoggedIn) return;
+  var agentId = document.getElementById('adminPayAgentSelect').value;
+  var amt = Number(document.getElementById('adminPayAmountInput').value);
+  var mode = document.getElementById('adminPayModeSelect').value || 'Online';
+  var note = (document.getElementById('adminPayNoteInput').value || '').trim() || 'Admin Added Payment';
+
+  if (!agentId || isNaN(amt) || amt <= 0) {
+    alert('❌ Sahi Agent ID aur Amount dalein.');
+    return;
+  }
+
+  var ag = agentsList.find(function(x) { return x.id === agentId; });
+  var payObj = {
+    payId: 'PAY-' + Date.now(),
+    agentId: agentId,
+    agentName: ag ? ag.name : agentId,
+    agentUpi: ag ? (ag.upi || ag.phone + '@ybl') : '',
+    customerName: note,
+    customerPhone: ag ? ag.phone : '',
+    mode: mode,
+    amount: amt,
+    status: 'Complete',
+    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    createdAt: Date.now()
+  };
+
+  customerPaymentsList.unshift(payObj);
+  safeSet('radhey_customer_payments', customerPaymentsList);
+  if (isFirebaseLive && db) db.collection('customer_payments').doc(payObj.payId).set(payObj);
+
+  document.getElementById('adminPayAmountInput').value = '';
+  document.getElementById('adminPayNoteInput').value = '';
+
+  renderAdminDashboard();
+  if (loggedInAgent) renderAgentWalletAndPayments();
+  alert('✅ ₹' + amt + ' payment Agent ID (' + agentId + ') mein add ho gaya hai!');
+}
+
+function adminDeletePayment(payId) {
+  if (!isAdminLoggedIn) return;
+  if (!confirm('Kya aap is payment entry ko delete karna chahte hain?')) return;
+
+  customerPaymentsList = customerPaymentsList.filter(function(p) { return p.payId !== payId; });
+  safeSet('radhey_customer_payments', customerPaymentsList);
+  if (isFirebaseLive && db) db.collection('customer_payments').doc(payId).delete();
+
+  renderAdminDashboard();
+  if (loggedInAgent) renderAgentWalletAndPayments();
+}
+
+function adminResetPayments() {
+  if (!isAdminLoggedIn) return;
+  var selAgent = document.getElementById('adminPayAgentSelect') ? document.getElementById('adminPayAgentSelect').value : '';
+  var msg = selAgent
+    ? 'Kya aap Agent ID (' + selAgent + ') ki saari payments reset/delete karna chahte hain? (OK = Sirf ' + selAgent + ' reset, Cancel = Kuch nahi)'
+    : 'Kya aap sabhi payments reset karna chahte hain?';
+  if (!confirm(msg)) return;
+
+  if (selAgent) {
+    var removedIds = customerPaymentsList.filter(function(p) { return p.agentId === selAgent; }).map(function(p) { return p.payId; });
+    customerPaymentsList = customerPaymentsList.filter(function(p) { return p.agentId !== selAgent; });
+    safeSet('radhey_customer_payments', customerPaymentsList);
+    if (isFirebaseLive && db) {
+      for (var i = 0; i < removedIds.length; i++) {
+        db.collection('customer_payments').doc(removedIds[i]).delete();
+      }
+    }
+  } else {
+    customerPaymentsList = [];
+    safeSet('radhey_customer_payments', customerPaymentsList);
+  }
+
+  renderAdminDashboard();
+  if (loggedInAgent) renderAgentWalletAndPayments();
+  alert('✅ Payment reset ho gaya hai!');
+}
+
+function syncAdminPctFormForAgent() {
+  var sel = document.getElementById('adminPctAgentSelect');
+  var pctInp = document.getElementById('adminPctValueInput');
+  var modeSel = document.getElementById('adminPctMinusMode');
+  if (!sel || !pctInp) return;
+  var cfg = adminAgentPercentConfig[sel.value];
+  if (cfg) {
+    pctInp.value = cfg.pct;
+    if (modeSel && cfg.minusMode) modeSel.value = cfg.minusMode;
+  } else {
+    pctInp.value = 0;
+  }
+}
+
+function adminSaveAmountPercentage(e) {
+  e.preventDefault();
+  if (!isAdminLoggedIn) return;
+  var agentId = document.getElementById('adminPctAgentSelect').value;
+  var pctVal = Number(document.getElementById('adminPctValueInput').value);
+  var minusMode = document.getElementById('adminPctMinusMode').value || 'same_pct';
+
+  if (!agentId || isNaN(pctVal)) {
+    alert('❌ Sahi Agent ID aur Percentage dalein.');
+    return;
+  }
+
+  adminAgentPercentConfig[agentId] = {
+    pct: pctVal,
+    minusMode: minusMode,
+    updatedAt: Date.now()
+  };
+  safeSet('radhey_admin_pct_config', adminAgentPercentConfig);
+  if (isFirebaseLive && db) {
+    db.collection('agent_percent_config').doc(agentId).set(adminAgentPercentConfig[agentId]);
+  }
+
+  var banner = document.getElementById('adminPctSavedBanner');
+  if (banner) {
+    banner.innerHTML = '✅ Agent <b>' + agentId + '</b> ke liye <b>' + pctVal + '%</b> save ho gaya hai! Agent Panel ke Wallet mein automatic update ho gaya hai.';
+    banner.classList.remove('hidden');
+  }
+
+  renderAdminPercentageBreakdown();
+  if (loggedInAgent) renderAgentWalletAndPayments();
+}
+
+function toggleAdminPayControlDrawer() {
+  var drawer = document.getElementById('adminPayControlDrawer');
+  if (!drawer) return;
+  drawer.classList.toggle('hidden');
+  if (!drawer.classList.contains('hidden')) {
+    populateAdminAgentSelects();
+    renderAdminPaymentsTable();
+  }
+}
+
+function toggleAdminAmountPercentageCard() {
+  var drawer = document.getElementById('adminAmountPercentageDrawer');
+  if (!drawer) return;
+  drawer.classList.toggle('hidden');
+  if (!drawer.classList.contains('hidden')) {
+    populateAdminAgentSelects();
+    renderAdminPercentageBreakdown();
+  }
+}
+
+function toggleAdminPercentageBreakdown() {
+  var box = document.getElementById('adminPercentageBreakdownBox');
+  if (!box) return;
+  box.classList.toggle('hidden');
+  if (!box.classList.contains('hidden')) {
+    renderAdminPercentageBreakdown();
+  }
+}
+
+function renderAdminPercentageBreakdown() {
+  var sel = document.getElementById('adminPctAgentSelect');
+  if (!sel || !sel.value) return;
+  var agentId = sel.value;
+  var pctInp = document.getElementById('adminPctValueInput');
+  var modeSel = document.getElementById('adminPctMinusMode');
+
+  var totalReceived = 0;
+  for (var i = 0; i < customerPaymentsList.length; i++) {
+    if (customerPaymentsList[i].agentId === agentId) {
+      totalReceived += Number(customerPaymentsList[i].amount || 0);
+    }
+  }
+
+  var livePct = (pctInp && pctInp.value !== '') ? Number(pctInp.value) : Number((adminAgentPercentConfig[agentId] && adminAgentPercentConfig[agentId].pct) || 0);
+  var liveMode = (modeSel && modeSel.value) ? modeSel.value : ((adminAgentPercentConfig[agentId] && adminAgentPercentConfig[agentId].minusMode) || 'same_pct');
+
+  var plusAmt = (totalReceived * livePct) / 100;
+  var minusPct = (liveMode === 'zero_minus') ? 0 : Math.abs(livePct);
+  var minusAmt = (totalReceived * minusPct) / 100;
+
+  var lblEl = document.getElementById('adminBreakdownAgentLabel');
+  var amtEl = document.getElementById('adminBdAmount');
+  var plusEl = document.getElementById('adminBdPlus');
+  var minusEl = document.getElementById('adminBdMinus');
+
+  if (lblEl) lblEl.textContent = agentId + ' (' + livePct + '%)';
+  if (amtEl) amtEl.textContent = '₹ ' + totalReceived.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (plusEl) plusEl.textContent = '+ ₹ ' + plusAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (minusEl) minusEl.textContent = '- ₹ ' + minusAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function getEffectiveBillRecord(rec) {
+  if (!rec) return null;
+  var ov = adminBillOverrides[rec.payId] || {};
+  var merged = {};
+  for (var k in rec) merged[k] = rec[k];
+  for (var ok in ov) {
+    if (ov[ok] !== undefined && ov[ok] !== null && ov[ok] !== '') {
+      merged[ok] = ov[ok];
+    }
+  }
+  if (adminBillSettings && adminBillSettings.gstNumber) {
+    merged.gstNumber = ov.gstNumber !== undefined ? ov.gstNumber : adminBillSettings.gstNumber;
+  } else if (merged.gstNumber === undefined) {
+    merged.gstNumber = '';
+  }
+  if (adminBillSettings && adminBillSettings.companyName && !ov.companyName) {
+    merged.companyName = adminBillSettings.companyName;
+  }
+  if (ov.amount !== undefined && ov.amount !== null && ov.amount !== '') {
+    merged.amount = Number(ov.amount);
+  } else if (adminBillSettings && adminBillSettings.defaultPayment !== undefined && adminBillSettings.defaultPayment !== '') {
+    merged.amount = Number(adminBillSettings.defaultPayment);
+  }
+  if (!ov.customerName && adminBillSettings && adminBillSettings.defaultCustomerName) {
+    merged.customerName = adminBillSettings.defaultCustomerName;
+  }
+  merged.companySign = ov.companySign || (adminBillSettings && adminBillSettings.companySign) || 'Radhey Enterprises';
+  merged.companyEmail = ov.companyEmail || (adminBillSettings && adminBillSettings.companyEmail) || '';
+  merged.companyAddress = ov.companyAddress || (adminBillSettings && adminBillSettings.companyAddress) || 'Munderakala, Maharajganj, UP (273303)';
+  merged.customerSign = ov.customerSign || (adminBillSettings && adminBillSettings.customerSign) || '';
+  if (!ov.customerAddress && adminBillSettings && adminBillSettings.defaultCustomerAddress) {
+    merged.customerAddress = adminBillSettings.defaultCustomerAddress;
+  }
+  return merged;
+}
+
+function openAdminAddGstBox() {
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin GST set kar sakta hai.'); return; }
+  var box = document.getElementById('adminAddGstBox');
+  var inp = document.getElementById('adminGstNumberInput');
+  var st = document.getElementById('adminCurrentGstStatus');
+  if (!box) return;
+  box.classList.remove('hidden');
+  if (inp) {
+    inp.value = (adminBillSettings && adminBillSettings.gstNumber) || '';
+    inp.focus();
+  }
+  if (st) {
+    st.textContent = (adminBillSettings && adminBillSettings.gstNumber)
+      ? ('Current GST: ' + adminBillSettings.gstNumber)
+      : 'Current GST: Not Set';
+  }
+}
+
+function closeAdminAddGstBox() {
+  var box = document.getElementById('adminAddGstBox');
+  if (box) box.classList.add('hidden');
+}
+
+function saveAdminGstNumber() {
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin GST save kar sakta hai.'); return; }
+  var inp = document.getElementById('adminGstNumberInput');
+  if (!inp) return;
+  var gstVal = inp.value.trim().toUpperCase();
+  adminBillSettings.gstNumber = gstVal;
+  safeSet('radhey_admin_bill_settings', adminBillSettings);
+  var st = document.getElementById('adminCurrentGstStatus');
+  if (st) st.textContent = gstVal ? ('Current GST: ' + gstVal) : 'Current GST: Not Set';
+  renderAdminCustomerBillSearch();
+  alert(gstVal ? ('✅ GST Number (' + gstVal + ') save ho gaya! Ab Agent ke naye bills mein bhi show hoga.') : '✅ GST Number clear ho gaya.');
+}
+
+function toggleAdminBillEditSelectBox() {
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin Bill Edit kar sakta hai.'); return; }
+  var box = document.getElementById('adminBillEditSelectorBox');
+  var sel = document.getElementById('adminBillEditSelect');
+  if (!box) return;
+  box.classList.toggle('hidden');
+  if (!box.classList.contains('hidden') && sel) {
+    var opts = '<option value="__TEMPLATE__">Default Agent Bill Template (New Agent Bills)</option>';
+    for (var i = 0; i < customerPaymentsList.length; i++) {
+      var p = customerPaymentsList[i];
+      opts += '<option value="' + p.payId + '">' + p.payId + ' • ' + (p.bookingCode || '-') + ' • ₹' + Number(p.amount || 0) + '</option>';
+    }
+    sel.innerHTML = opts;
+  }
+}
+
+function openSelectedBillEditModal() {
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin Bill Edit kar sakta hai.'); return; }
+  var sel = document.getElementById('adminBillEditSelect');
+  var targetId = sel ? sel.value : '__TEMPLATE__';
+  if (targetId === '__TEMPLATE__') {
+    openEditBillTemplateModal();
+  } else {
+    openEditBillModal(targetId);
+  }
+}
+
+function openEditBillTemplateModal() {
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin Bill Edit kar sakta hai.'); return; }
+  currentEditContext = { type: 'bill_template', id: '__TEMPLATE__' };
+  document.getElementById('modalTitle').textContent = '✏️ Bill Edit (Only Admin)';
+  document.getElementById('adminEditForm').innerHTML =
+    '<label>1. Payment (₹)<input type="number" step="0.01" name="defaultPayment" value="' + (adminBillSettings.defaultPayment || '') + '" placeholder="Payment amount (₹)"></label>' +
+    '<label>3. Company Sign<input name="companySign" value="' + (adminBillSettings.companySign || 'Radhey Enterprises') + '" placeholder="Company Sign"></label>' +
+    '<label>4. Company Email ID<input type="email" name="companyEmail" value="' + (adminBillSettings.companyEmail || '') + '" placeholder="e.g. radheyenterprises@gmail.com"></label>' +
+    '<label>5. Company Address<input name="companyAddress" value="' + (adminBillSettings.companyAddress || 'Munderakala, Maharajganj, UP (273303)') + '" placeholder="Company Address"></label>' +
+    '<label>Company Name *<input name="companyName" value="' + (adminBillSettings.companyName || 'Radhey Enterprises') + '" required></label>' +
+    '<label>GST Number<input name="gstNumber" value="' + (adminBillSettings.gstNumber || '') + '" placeholder="e.g. 09ABCDE1234F1Z5" style="text-transform:uppercase"></label>' +
+    '<button type="submit" class="btn green">💾 Save Bill Edit</button>';
+  document.getElementById('adminEditModal').classList.remove('hidden');
+}
+
+function openEditBillModal(payId) {
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin Bill Edit kar sakta hai.'); return; }
+  var rawRec = customerPaymentsList.find(function(p) { return p.payId === payId; });
+  if (!rawRec) return;
+  var rec = getEffectiveBillRecord(rawRec);
+  currentEditContext = { type: 'bill', id: payId };
+  document.getElementById('modalTitle').textContent = '✏️ Bill Edit (' + payId + ') — Admin Only';
+  document.getElementById('adminEditForm').innerHTML =
+    '<label>1. Payment (₹) *<input type="number" step="0.01" name="amount" value="' + Number(rec.amount || 0) + '" required></label>' +
+    '<label>3. Company Sign *<input name="companySign" value="' + (rec.companySign || 'Radhey Enterprises') + '" required></label>' +
+    '<label>4. Company Email ID<input type="email" name="companyEmail" value="' + (rec.companyEmail || '') + '" placeholder="e.g. radheyenterprises@gmail.com"></label>' +
+    '<label>5. Company Address *<input name="companyAddress" value="' + (rec.companyAddress || 'Munderakala, Maharajganj, UP (273303)') + '" required></label>' +
+    '<label>Company Name *<input name="companyName" value="' + (rec.companyName || 'Radhey Enterprises') + '" required></label>' +
+    '<label>GST Number<input name="gstNumber" value="' + (rec.gstNumber || '') + '" placeholder="GST Number" style="text-transform:uppercase"></label>' +
+    '<label>Booking Option *<input name="bookingOption" value="' + (rec.bookingOption || 'Service Booking') + '" required></label>' +
+    '<label>Booking Code *<input name="bookingCode" value="' + (rec.bookingCode || '-') + '" required></label>' +
+    '<label>Customer Number *<input name="customerPhone" value="' + (rec.customerPhone || '-') + '" required></label>' +
+    '<label>Agent UPI ID *<input name="agentUpi" value="' + (rec.agentUpi || '-') + '" required></label>' +
+    '<button type="submit" class="btn green">💾 Save Bill Changes</button>';
+  document.getElementById('adminEditModal').classList.remove('hidden');
+}
+
+function toggleAdminCustomerBillPanel() {
+  var drawer = document.getElementById('adminCustomerBillDrawer');
+  if (!drawer) return;
+  drawer.classList.toggle('hidden');
+  if (!drawer.classList.contains('hidden')) {
+    renderAdminCustomerBillSearch();
+    drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function clearAdminCustomerBillSearch() {
+  var inp = document.getElementById('adminCustomerBillSearchInput');
+  if (inp) inp.value = '';
+  renderAdminCustomerBillSearch();
+}
+
+function renderAdminCustomerBillSearch() {
+  var inp = document.getElementById('adminCustomerBillSearchInput');
+  var box = document.getElementById('adminCustomerBillResults');
+  if (!inp || !box) return;
+
+  var q = inp.value.trim().toUpperCase();
+  var digits = q.replace(/\D/g, '');
+
+  if (!q) {
+    box.innerHTML = '<p class="small muted" style="margin:0;">Customer Number ya Booking Code dalte hi Agent aur Customer ki details yahan show hongi.</p>';
+    return;
+  }
+
+  var matches = customerPaymentsList.filter(function(p) {
+    var codeMatch = (p.bookingCode || '').toUpperCase().indexOf(q) !== -1 || (p.payId || '').toUpperCase().indexOf(q) !== -1;
+    var custPhoneClean = (p.customerPhone || '').replace(/\D/g, '');
+    var phoneMatch = (digits.length > 0 && custPhoneClean.indexOf(digits) !== -1) || custPhoneClean.indexOf(q) !== -1;
+    return codeMatch || phoneMatch;
+  });
+
+  if (matches.length === 0) {
+    box.innerHTML = '<div class="error-banner" style="margin-top:0;">❌ "<b>' + q + '</b>" ke liye koi bill record nahi mila.</div>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < matches.length; i++) {
+    var rec = getEffectiveBillRecord(matches[i]);
+    var agObj = agentsList.find(function(a) { return a.id === rec.agentId; });
+    var agName = rec.agentName || (agObj ? agObj.name : '-');
+    var agPhone = rec.agentPhone || (agObj ? agObj.phone : '-');
+    var agUpi = rec.agentUpi || getProfileUpiForAgent(agObj) || '-';
+    var custName = rec.customerName || '-';
+    var custPhone = rec.customerPhone || '-';
+    var custAddr = rec.customerAddress || '-';
+    var bkCode = rec.bookingCode || '-';
+    var bkOpt = rec.bookingOption || 'Service Booking';
+    var compName = rec.companyName || 'Radhey Enterprises';
+    var gstLine = rec.gstNumber ? (' &nbsp;|&nbsp; <b>GST No:</b> <b>' + rec.gstNumber + '</b>') : '';
+
+    html += '<div class="cust-job-card done" style="margin-bottom:12px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px;">' +
+        '<div><strong style="color:var(--navy);font-size:15px;">🧾 ' + compName + '</strong> • <span class="small muted">Bill No: <b>' + rec.payId + '</b> • ' + (rec.date || '') + '</span></div>' +
+        '<span class="badge">₹ ' + Number(rec.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</span>' +
+      '</div>' +
+      '<div class="small" style="line-height:1.7;">' +
+        '<b>Booking Option:</b> ' + bkOpt + ' &nbsp;|&nbsp; <b>Booking Code:</b> <b>' + bkCode + '</b>' + gstLine + '<br>' +
+        '<b>Agent Details:</b> ID: <b>' + (rec.agentId || '-') + '</b> • Name: <b>' + agName + '</b> • Mobile: <b>' + agPhone + '</b> • UPI ID: <b>' + agUpi + '</b><br>' +
+        '<b>Customer Details:</b> Name: <b>' + custName + '</b> • Number: <b>' + custPhone + '</b> • Address: <b>' + custAddr + '</b>' +
+      '</div>' +
+      '<div class="job-meta">' +
+        (isAdminLoggedIn ? '<button type="button" class="btn" style="padding:3px 7px;font-size:10px;" onclick="openEditBillModal(\'' + rec.payId + '\')">✏️ Edit</button>' : '') +
+        '<button type="button" class="btn green" style="padding:5px 10px;font-size:11px;" onclick="shareBillAsPdf(\'' + rec.payId + '\')">📄 Share / Save Bill PDF</button>' +
+      '</div>' +
+    '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function renderAdminPaymentsTable() {
+  var tbody = document.getElementById('adminPaymentRecordsBody');
+  if (!tbody) return;
+  if (!customerPaymentsList || customerPaymentsList.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="muted small" style="text-align:center;">Koi payment record nahi hai.</td></tr>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < customerPaymentsList.length; i++) {
+    var p = customerPaymentsList[i];
+    html += '<tr>' +
+      '<td><b>' + (p.agentId || '-') + '</b></td>' +
+      '<td>' + (p.customerName || '-') + '</td>' +
+      '<td>' + (p.mode || 'Online') + '</td>' +
+      '<td><b>₹ ' + Number(p.amount || 0).toLocaleString('en-IN') + '</b></td>' +
+      '<td><button type="button" class="btn red" style="padding:4px 8px;font-size:11px;" onclick="adminDeletePayment(\'' + p.payId + '\')">Delete</button></td>' +
+    '</tr>';
+  }
+  tbody.innerHTML = html;
 }
 
 // =========================================================
@@ -1286,9 +2008,66 @@ function findAgentByManualInput(rawVal) {
   return null;
 }
 
-function markOnlinePaidStep() {
-  var wrap = document.getElementById('paymentCompleteBtnWrap');
-  if (wrap) wrap.classList.remove('hidden');
+function recordCustomerUpiPayment() {
+  var rawAgent = (document.getElementById('payAgentInput') ? document.getElementById('payAgentInput').value : '');
+  var ag = findAgentByManualInput(rawAgent);
+  if (!ag) return;
+
+  var amt = Number((document.getElementById('payAmountInput') ? document.getElementById('payAmountInput').value : 0)) || 0;
+  var bookingNum = (document.getElementById('payBookingNumberInput') ? document.getElementById('payBookingNumberInput').value.trim().toUpperCase() : '');
+  var custPhone = (document.getElementById('payCustPhone') ? document.getElementById('payCustPhone').value.trim() : '');
+  var matchedJob = jobsList.find(function(j) {
+    return (bookingNum && (j.bookingId || '').toUpperCase() === bookingNum) || (custPhone && (j.phone || '').replace(/\D/g, '') === custPhone.replace(/\D/g, ''));
+  });
+  var custName = (matchedJob && matchedJob.name) ? matchedJob.name : ('Customer ' + custPhone);
+  var agentUpi = (document.getElementById('selectedAgentUpiDisplay') && document.getElementById('selectedAgentUpiDisplay').value.trim()) || getProfileUpiForAgent(ag) || (ag.phone + '@ybl');
+
+  var upiUrl = 'upi://pay?pa=' + encodeURIComponent(agentUpi) + '&pn=' + encodeURIComponent(ag.name) + '&cu=INR' + (amt > 0 ? '&am=' + amt : '');
+  var linkBtn = document.getElementById('upiDeepLinkBtn');
+  if (linkBtn) linkBtn.href = upiUrl;
+
+  if (amt > 0) {
+    var payObj = {
+      payId: 'PAY-' + Date.now(),
+      bookingCode: bookingNum || ('BK-' + (1001 + jobsList.length)),
+      agentId: ag.id,
+      agentName: ag.name,
+      agentPhone: ag.phone || '',
+      agentUpi: agentUpi,
+      customerName: custName,
+      customerPhone: custPhone,
+      mode: 'Online',
+      amount: amt,
+      status: 'Complete',
+      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      createdAt: Date.now()
+    };
+    customerPaymentsList.unshift(payObj);
+    safeSet('radhey_customer_payments', customerPaymentsList);
+    if (isFirebaseLive && db) db.collection('customer_payments').doc(payObj.payId).set(payObj);
+    if (loggedInAgent) {
+      renderJobsForAgent();
+      renderAgentWalletAndPayments();
+    }
+    if (isAdminLoggedIn) renderAdminDashboard();
+  }
+}
+
+function onCustPayAgentInputChange() {
+  var box = document.getElementById('onlineUpiBox');
+  var cashBox = document.getElementById('cashPayBox');
+  if ((box && !box.classList.contains('hidden')) || (cashBox && !cashBox.classList.contains('hidden'))) {
+    updateSelectedAgentUpi();
+  }
+}
+
+function showCustomerPaymentAgentDetails() {
+  var raw = (document.getElementById('payAgentInput').value || '').trim();
+  if (!raw) {
+    alert('❌ Kripya pehle Agent ID (jaise AG-101) dalein.');
+    return;
+  }
+  updateSelectedAgentUpi();
 }
 
 function updateSelectedAgentUpi() {
@@ -1298,58 +2077,50 @@ function updateSelectedAgentUpi() {
   var onlineBox = document.getElementById('onlineUpiBox');
   var notFoundHint = document.getElementById('payAgentNotFoundHint');
   var matchedBox = document.getElementById('payAgentMatchedBox');
-  var completeWrap = document.getElementById('paymentCompleteBtnWrap');
   var cashMatchedInfo = document.getElementById('cashAgentMatchedInfo');
 
   if (!raw) {
     onlineBox.classList.add('hidden');
     notFoundHint.classList.add('hidden');
     matchedBox.classList.add('hidden');
-    completeWrap.classList.add('hidden');
     if (cashMatchedInfo) cashMatchedInfo.textContent = '';
     return;
   }
 
   var ag = findAgentByManualInput(raw);
   if (!ag) {
-    if (currentPayMode === 'online') onlineBox.classList.remove('hidden');
+    onlineBox.classList.remove('hidden');
     notFoundHint.classList.remove('hidden');
     matchedBox.classList.add('hidden');
-    completeWrap.classList.add('hidden');
     if (cashMatchedInfo) cashMatchedInfo.textContent = '';
     return;
   }
 
-  var agentUpi = ag.upi || (ag.phone + '@ybl');
+  var agentUpi = getProfileUpiForAgent(ag) || (ag.phone + '@ybl');
   var amt = Number(document.getElementById('payAmountInput').value) || 0;
 
-  if (currentPayMode === 'online') onlineBox.classList.remove('hidden');
   notFoundHint.classList.add('hidden');
-  matchedBox.classList.remove('hidden');
+  if (currentPayMode === 'online') {
+    onlineBox.classList.remove('hidden');
+    matchedBox.classList.remove('hidden');
+    if (cashMatchedInfo) cashMatchedInfo.textContent = '';
+  } else {
+    onlineBox.classList.add('hidden');
+    if (cashMatchedInfo) {
+      cashMatchedInfo.textContent = '✓ Agent: ' + ag.name + ' (' + ag.id + ') • Mobile: ' + (ag.phone || '-') + ' • UPI: ' + agentUpi;
+    }
+  }
 
   document.getElementById('payAgentPhoto').src = ag.photo || defaultAvatarImg;
   document.getElementById('payAgentTitle').textContent = ag.name + ' (' + ag.id + ')';
-  document.getElementById('selectedAgentUpiDisplay').value = agentUpi;
-
-  if (cashMatchedInfo) {
-    cashMatchedInfo.textContent = '✓ Technician: ' + ag.name + ' (' + ag.id + ')';
+  var metaEl = document.getElementById('payAgentDetailsMeta');
+  if (metaEl) {
+    metaEl.textContent = 'Agent ID: ' + ag.id + ' • Mobile: ' + (ag.phone || '-') + ' • UPI: ' + agentUpi;
   }
+  document.getElementById('selectedAgentUpiDisplay').value = agentUpi;
 
   var upiUrl = 'upi://pay?pa=' + encodeURIComponent(agentUpi) + '&pn=' + encodeURIComponent(ag.name) + '&cu=INR' + (amt > 0 ? '&am=' + amt : '');
   document.getElementById('upiDeepLinkBtn').href = upiUrl;
-
-  if (amt > 0) {
-    completeWrap.classList.remove('hidden');
-  } else {
-    completeWrap.classList.add('hidden');
-  }
-}
-
-function copyAgentUpi() {
-  var upi = document.getElementById('selectedAgentUpiDisplay').value;
-  if (navigator.clipboard) navigator.clipboard.writeText(upi);
-  alert('Agent UPI Copied: ' + upi);
-  markOnlinePaidStep();
 }
 
 function confirmCustomerPayment(e) {
@@ -1357,20 +2128,35 @@ function confirmCustomerPayment(e) {
   var rawAgent = document.getElementById('payAgentInput').value;
   var ag = findAgentByManualInput(rawAgent);
   if (!ag) {
-    alert('❌ Kripya sahi Technician Agent ID (jaise AG-101) ya Registered Mobile Number dalein!');
+    alert('❌ Kripya sahi Agent Number (ya Agent ID) dalein!');
     return;
   }
 
   var amt = Number(document.getElementById('payAmountInput').value);
-  var custName = document.getElementById('payCustName').value.trim();
+  var bookingNum = (document.getElementById('payBookingNumberInput') ? document.getElementById('payBookingNumberInput').value.trim().toUpperCase() : '');
   var custPhone = document.getElementById('payCustPhone').value.trim();
-  var agentUpi = ag.upi || (ag.phone + '@ybl');
+  var matchedJob = jobsList.find(function(j) {
+    return (bookingNum && (j.bookingId || '').toUpperCase() === bookingNum) || (custPhone && (j.phone || '').replace(/\D/g, '') === custPhone.replace(/\D/g, ''));
+  });
+  var custName = (matchedJob && matchedJob.name) ? matchedJob.name : ('Customer ' + custPhone);
+  var agentUpi = (document.getElementById('selectedAgentUpiDisplay') && document.getElementById('selectedAgentUpiDisplay').value.trim()) || getProfileUpiForAgent(ag) || (ag.phone + '@ybl');
   var payModeLabel = currentPayMode === 'online' ? 'Online' : 'Cash';
+
+  if (currentPayMode === 'online' && agentUpi) {
+    var upiUrl = 'upi://pay?pa=' + encodeURIComponent(agentUpi) + '&pn=' + encodeURIComponent(ag.name) + '&cu=INR' + (amt > 0 ? '&am=' + amt : '');
+    var linkBtn = document.getElementById('upiDeepLinkBtn');
+    if (linkBtn) linkBtn.href = upiUrl;
+    try {
+      window.location.href = upiUrl;
+    } catch (err) {}
+  }
 
   var payObj = {
     payId: 'PAY-' + Date.now(),
+    bookingCode: linkedBookingId || bookingNum || ('BK-' + (1001 + jobsList.length)),
     agentId: ag.id,
     agentName: ag.name,
+    agentPhone: ag.phone || '',
     agentUpi: agentUpi,
     customerName: custName,
     customerPhone: custPhone,
@@ -1387,7 +2173,9 @@ function confirmCustomerPayment(e) {
 
   var linkedBookingId = '';
   for (var i = 0; i < jobsList.length; i++) {
-    if (jobsList[i].status !== 'Complete' && (jobsList[i].phone === custPhone || jobsList[i].name.trim().toLowerCase() === custName.toLowerCase())) {
+    var codeMatches = bookingNum && (jobsList[i].bookingId || '').toUpperCase() === bookingNum;
+    var phoneMatches = custPhone && (jobsList[i].phone || '').replace(/\D/g, '') === custPhone.replace(/\D/g, '');
+    if (jobsList[i].status !== 'Complete' && (codeMatches || phoneMatches)) {
       jobsList[i].status = 'Complete';
       jobsList[i].completedBy = ag.id;
       jobsList[i].paymentMode = payModeLabel;
@@ -1401,7 +2189,7 @@ function confirmCustomerPayment(e) {
   }
 
   if (!linkedBookingId) {
-    var autoBkId = 'BK-' + (1001 + jobsList.length);
+    var autoBkId = bookingNum || ('BK-' + (1001 + jobsList.length));
     var completedJobObj = {
       bookingId: autoBkId,
       type: "Booking",
@@ -1433,55 +2221,466 @@ function confirmCustomerPayment(e) {
 
   var banner = document.getElementById('paymentSuccessMsg');
   if (currentPayMode === 'online') {
-    banner.innerHTML = '✅ Payment Complete! <b>₹' + amt + '</b> Online payment Agent <b>' + ag.name + ' (' + agentUpi + ')</b> ko mil gaya hai aur Agent Panel ke <b>Complete</b> board mein show ho gaya hai.';
+    banner.innerHTML = '✅ Payment Submitted! <b>₹' + amt + '</b> UPI payment Agent <b>' + ag.name + ' (' + agentUpi + ')</b> ke liye initiate ho gaya hai aur Agent Wallet mein update ho gaya hai.';
   } else {
-    banner.innerHTML = '✅ Payment Complete! <b>₹' + amt + '</b> Cash payment Agent <b>' + ag.name + '</b> ke record aur <b>Complete</b> board mein update ho gaya hai.';
+    banner.innerHTML = '✅ Payment Submitted! <b>₹' + amt + '</b> Cash payment Agent <b>' + ag.name + '</b> ke Wallet aur record mein update ho gaya hai.';
   }
   banner.classList.remove('hidden');
 
   document.getElementById('payAgentInput').value = '';
   document.getElementById('payAmountInput').value = '';
-  document.getElementById('payCustName').value = '';
+  if (document.getElementById('payBookingNumberInput')) document.getElementById('payBookingNumberInput').value = '';
   document.getElementById('payCustPhone').value = '';
   updateSelectedAgentUpi();
 }
 
 // =========================================================
-// AGENT WALLET & RECEIVED PAYMENTS CALCULATION
+// AGENT WALLET, WITHDRAW APPROVAL & MONEY RECEIVED (QR + BILL + PDF)
 // =========================================================
-function getAgentWalletBalance(agentId) {
-  var onlineReceived = 0;
-  for (var i = 0; i < customerPaymentsList.length; i++) {
-    if (customerPaymentsList[i].agentId === agentId && (customerPaymentsList[i].mode === 'Online' || customerPaymentsList[i].mode === 'Online UPI')) {
-      onlineReceived += Number(customerPaymentsList[i].amount || 0);
+function toggleMoneyReceivedPanel() {
+  var card = document.getElementById('moneyReceivedDrawerCard');
+  if (!card) return;
+  card.classList.toggle('hidden');
+  if (!card.classList.contains('hidden')) {
+    prefillMoneyReceivedAgentInfo();
+    refreshLiveMrQr();
+    renderAgentWalletAndPayments();
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+var matchedMrCustomer = null;
+
+function getProfileUpiForAgent(ag) {
+  if (!ag) return '';
+  var bank = safeGet('radhey_bank_' + ag.id);
+  if (bank && bank.agentUpi) return bank.agentUpi;
+  return ag.upi || (ag.phone ? ag.phone + '@ybl' : '');
+}
+
+function prefillMoneyReceivedAgentInfo() {
+  if (!loggedInAgent) return;
+  var idInp = document.getElementById('mrAgentIdInput');
+  var upiInp = document.getElementById('mrUpiId');
+  if (idInp) idInp.value = loggedInAgent.id || '';
+  if (upiInp) {
+    var profUpi = getProfileUpiForAgent(loggedInAgent);
+    if (profUpi) upiInp.value = profUpi;
+  }
+}
+
+function lookupCustomerForMr() {
+  var inp = document.getElementById('mrLookupInput');
+  var card = document.getElementById('mrCustomerLookupCard');
+  if (!inp || !card) return;
+  var raw = inp.value.trim();
+  var upper = raw.toUpperCase();
+  var digits = raw.replace(/\D/g, '');
+
+  if (!raw) {
+    matchedMrCustomer = null;
+    card.innerHTML = '<span class="small muted">Customer Number ya Booking Code dalte hi customer details yahan show honge.</span>';
+    return;
+  }
+
+  var found = null;
+  for (var i = 0; i < jobsList.length; i++) {
+    var j = jobsList[i];
+    var codeMatch = (j.bookingId || '').toUpperCase() === upper;
+    var phoneMatch = digits.length >= 4 && (j.phone || '').replace(/\D/g, '') === digits;
+    if (codeMatch || phoneMatch) {
+      found = j;
+      break;
     }
   }
-  var withdrawn = 0;
+
+  if (found) {
+    matchedMrCustomer = {
+      bookingCode: found.bookingId || upper,
+      customerName: found.name || 'Customer',
+      customerPhone: found.phone || digits || '-',
+      service: found.service || (found.type || 'Booking'),
+      address: found.address || '-'
+    };
+    card.innerHTML =
+      '<div class="small" style="line-height:1.6;color:var(--navy);">' +
+        '<b>✓ Customer Details Found:</b><br>' +
+        '<b>Booking Code:</b> ' + matchedMrCustomer.bookingCode + ' &nbsp;|&nbsp; <b>Booking Option:</b> ' + matchedMrCustomer.service + '<br>' +
+        '<b>Customer Name:</b> ' + matchedMrCustomer.customerName + ' &nbsp;|&nbsp; <b>Customer Number:</b> ' + matchedMrCustomer.customerPhone + '<br>' +
+        '<b>Address:</b> ' + matchedMrCustomer.address +
+      '</div>';
+  } else {
+    var isCodeLike = isNaN(Number(digits)) || upper.indexOf('BK-') === 0 || upper.indexOf('CMP-') === 0;
+    matchedMrCustomer = {
+      bookingCode: isCodeLike ? upper : ('BK-' + (1001 + jobsList.length)),
+      customerName: 'Customer (' + (digits || upper) + ')',
+      customerPhone: digits || '-',
+      service: 'Service Booking',
+      address: '-'
+    };
+    card.innerHTML =
+      '<div class="small" style="line-height:1.6;color:var(--navy);">' +
+        '<b>Booking Code:</b> ' + matchedMrCustomer.bookingCode + ' &nbsp;|&nbsp; <b>Customer Number:</b> ' + matchedMrCustomer.customerPhone + ' &nbsp;|&nbsp; <b>Booking Option:</b> ' + matchedMrCustomer.service +
+      '</div>';
+  }
+}
+
+function drawQrMatrixOnCanvas(canvas, text) {
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var size = canvas.width;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+
+  var cells = 21;
+  var margin = 12;
+  var cellSize = Math.floor((size - margin * 2) / cells);
+  var offset = Math.floor((size - cellSize * cells) / 2);
+
+  function isFinder(r, c) {
+    return (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
+  }
+
+  function drawFinder(topR, leftC) {
+    for (var r = 0; r < 7; r++) {
+      for (var c = 0; c < 7; c++) {
+        var border = (r === 0 || r === 6 || c === 0 || c === 6);
+        var center = (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+        if (border || center) {
+          ctx.fillStyle = '#102b46';
+          ctx.fillRect(offset + (leftC + c) * cellSize, offset + (topR + r) * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+  }
+
+  drawFinder(0, 0);
+  drawFinder(0, cells - 7);
+  drawFinder(cells - 7, 0);
+
+  var bytes = [];
+  for (var i = 0; i < text.length; i++) {
+    bytes.push(text.charCodeAt(i) & 255);
+  }
+  if (bytes.length === 0) bytes = [65, 71];
+
+  var bIdx = 0;
+  var bitIdx = 0;
+  for (var r = 0; r < cells; r++) {
+    for (var c = 0; c < cells; c++) {
+      if (isFinder(r, c)) continue;
+      var byteVal = bytes[bIdx % bytes.length];
+      var bit = (byteVal >> (7 - bitIdx)) & 1;
+      var mix = ((r * 7 + c * 13 + bIdx) % 2) ^ bit;
+      if (mix === 1) {
+        ctx.fillStyle = '#102b46';
+        ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+      }
+      bitIdx++;
+      if (bitIdx >= 8) {
+        bitIdx = 0;
+        bIdx++;
+      }
+    }
+  }
+}
+
+function refreshLiveMrQr() {
+  if (!loggedInAgent) return;
+  lookupCustomerForMr();
+  var bkCode = (matchedMrCustomer && matchedMrCustomer.bookingCode) || '-';
+  var cName = (matchedMrCustomer && matchedMrCustomer.customerName) || '-';
+  var cPhone = (matchedMrCustomer && matchedMrCustomer.customerPhone) || '-';
+  var amt = Number((document.getElementById('mrAmount') && document.getElementById('mrAmount').value) || 0);
+  var upi = (document.getElementById('mrUpiId') && document.getElementById('mrUpiId').value.trim()) || getProfileUpiForAgent(loggedInAgent);
+
+  document.getElementById('mrDispAgentId').textContent = loggedInAgent.id;
+  document.getElementById('mrDispUpi').textContent = upi || '-';
+  document.getElementById('mrDispBookingCode').textContent = bkCode;
+  document.getElementById('mrDispCustName').textContent = cName;
+  document.getElementById('mrDispCustPhone').textContent = cPhone;
+
+  var upiPayload = 'upi://pay?pa=' + encodeURIComponent(upi) + '&pn=' + encodeURIComponent(loggedInAgent.name || loggedInAgent.id) + '&tn=' + encodeURIComponent(bkCode) + '&cu=INR' + (amt > 0 ? '&am=' + amt : '');
+  drawQrMatrixOnCanvas(document.getElementById('mrQrCanvas'), upiPayload);
+}
+
+function buildBillHtml(rawRec) {
+  var rec = getEffectiveBillRecord(rawRec) || rawRec;
+  var companyName = rec.companyName || 'Radhey Enterprises';
+  var bookingOption = rec.bookingOption || 'Service Booking';
+  var gstText = rec.gstNumber ? (' &nbsp;|&nbsp; <b>GST No:</b> <b>' + rec.gstNumber + '</b>') : '';
+  var compEmailText = rec.companyEmail ? (' • Email: <b>' + rec.companyEmail + '</b>') : '';
+  var compAddrText = rec.companyAddress ? ('<br><b>Company Address:</b> ' + rec.companyAddress + compEmailText) : '';
+  var signRow = '<div style="display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding-top:8px;border-top:1px dashed #cbd6e3;flex-wrap:wrap;">' +
+    '<div><b>Customer Sign:</b> ' + (rec.customerSign || '____________________') + '</div>' +
+    '<div><b>Company Sign:</b> ' + (rec.companySign || 'Radhey Enterprises') + '</div>' +
+  '</div>';
+
+  return '<div id="printableBillCard_' + rec.payId + '" style="font-family:Arial,sans-serif;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--navy);padding-bottom:8px;margin-bottom:10px;flex-wrap:wrap;gap:8px;">' +
+      '<div>' +
+        '<strong style="font-size:18px;color:var(--navy);">🏢 ' + companyName + '</strong><br>' +
+        '<span class="small muted">Bill No: <b>' + rec.payId + '</b> • Date: <b>' + rec.date + '</b></span>' +
+      '</div>' +
+      '<span class="badge">✓ Payment Received</span>' +
+    '</div>' +
+    '<div class="small" style="line-height:1.75;">' +
+      '<b>Company Name:</b> ' + companyName + ' &nbsp;|&nbsp; <b>Booking Option:</b> ' + bookingOption + ' (' + (rec.bookingCode || '-') + ')' + gstText + compAddrText + '<br>' +
+      '<b>Agent Full Details:</b> ID: <b>' + rec.agentId + '</b> • Name: <b>' + (rec.agentName || '-') + '</b> • Mobile: <b>' + (rec.agentPhone || '-') + '</b> • UPI ID: <b>' + (rec.agentUpi || '-') + '</b><br>' +
+      '<b>Customer Full Details:</b> Name: <b>' + (rec.customerName || '-') + '</b> • Mobile: <b>' + (rec.customerPhone || '-') + '</b> • Address: <b>' + (rec.customerAddress || '-') + '</b><br>' +
+      '<b style="font-size:15px;color:var(--green);">Payment Received: ₹ ' + Number(rec.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</b>' +
+      signRow +
+    '</div>' +
+    '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">' +
+      '<button type="button" class="btn" onclick="shareBillAsPdf(\'' + rec.payId + '\')">📄 Share / Save Bill PDF</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function showGeneratedBill(rec) {
+  var box = document.getElementById('mrGeneratedBillBox');
+  if (!box || !rec) return;
+  box.innerHTML = buildBillHtml(rec);
+  box.classList.remove('hidden');
+}
+
+function openBillFromHistory(payId) {
+  var rec = customerPaymentsList.find(function(p) { return p.payId === payId; });
+  if (!rec) return;
+  showGeneratedBill(rec);
+  document.getElementById('mrGeneratedBillBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function shareBillAsPdf(payId) {
+  var rawRec = customerPaymentsList.find(function(p) { return p.payId === payId; });
+  if (!rawRec) return;
+  var rec = getEffectiveBillRecord(rawRec);
+
+  var companyName = rec.companyName || 'Radhey Enterprises';
+  var bookingOption = rec.bookingOption || 'Service Booking';
+  var gstNum = rec.gstNumber || '';
+
+  var billText =
+    companyName + ' - PAYMENT BILL\n' +
+    'Bill No: ' + rec.payId + ' | Date: ' + rec.date + '\n' +
+    'Company Name: ' + companyName + (gstNum ? (' | GST: ' + gstNum) : '') + '\n' +
+    'Company Address: ' + (rec.companyAddress || '-') + (rec.companyEmail ? (' | Email: ' + rec.companyEmail) : '') + '\n' +
+    'Booking Option: ' + bookingOption + ' (' + (rec.bookingCode || '-') + ')\n' +
+    'Agent Full Details: ID ' + rec.agentId + ' | Name ' + (rec.agentName || '-') + ' | Mobile ' + (rec.agentPhone || '-') + ' | UPI ' + (rec.agentUpi || '-') + '\n' +
+    'Customer Full Details: Name ' + (rec.customerName || '-') + ' | Mobile ' + (rec.customerPhone || '-') + ' | Address ' + (rec.customerAddress || '-') + '\n' +
+    'Payment: Rs. ' + Number(rec.amount || 0).toFixed(2) + '\n' +
+    'Customer Sign: ' + (rec.customerSign || '-') + ' | Company Sign: ' + (rec.companySign || 'Radhey Enterprises');
+
+  var pdfLines = [
+    companyName + ' - Payment Bill' + (gstNum ? (' | GST: ' + gstNum) : ''),
+    'Bill No: ' + rec.payId + ' | Date: ' + rec.date,
+    'Company Addr: ' + (rec.companyAddress || '-') + (rec.companyEmail ? (' | Email: ' + rec.companyEmail) : ''),
+    'Booking Option: ' + bookingOption + ' (' + (rec.bookingCode || '-') + ')',
+    'Agent: ' + rec.agentId + ' | ' + (rec.agentName || '-') + ' | Ph: ' + (rec.agentPhone || '-') + ' | UPI: ' + (rec.agentUpi || '-'),
+    'Customer: ' + (rec.customerName || '-') + ' | Ph: ' + (rec.customerPhone || '-') + ' | Addr: ' + (rec.customerAddress || '-'),
+    'Payment Received: INR ' + Number(rec.amount || 0).toFixed(2),
+    'Customer Sign: ' + (rec.customerSign || '________') + ' | Company Sign: ' + (rec.companySign || 'Radhey Enterprises')
+  ];
+
+  function escapePdfText(str) {
+    return String(str).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  }
+
+  var streamLines = ['BT', '/F1 11 Tf', '36 755 Td', '17 TL'];
+  for (var i = 0; i < pdfLines.length; i++) {
+    streamLines.push('(' + escapePdfText(pdfLines[i]) + ') Tj T*');
+  }
+  streamLines.push('ET');
+  var contentStream = streamLines.join('\n');
+  var streamByteLen = new TextEncoder().encode(contentStream).length;
+
+  var objects = [];
+  objects.push('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj');
+  objects.push('2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj');
+  objects.push('3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj');
+  objects.push('4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj');
+  objects.push('5 0 obj << /Length ' + streamByteLen + ' >> stream\n' + contentStream + '\nendstream endobj');
+
+  var pdfBody = '%PDF-1.4\n' + objects.join('\n') + '\n%%EOF';
+  var pdfBlob = new Blob([pdfBody], { type: 'application/pdf' });
+  var pdfFile = new File([pdfBlob], 'Bill_' + rec.payId + '.pdf', { type: 'application/pdf' });
+
+  if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+    navigator.share({
+      title: 'Payment Bill ' + rec.payId,
+      text: billText,
+      files: [pdfFile]
+    }).catch(function() {});
+    return;
+  }
+
+  var url = URL.createObjectURL(pdfBlob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'Bill_' + rec.payId + '.pdf';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+
+  if (navigator.share) {
+    navigator.share({ title: 'Payment Bill ' + rec.payId, text: billText }).catch(function() {});
+  }
+}
+
+function createAgentMoneyReceivedBill(e) {
+  e.preventDefault();
+  if (!loggedInAgent) return;
+
+  lookupCustomerForMr();
+  var amt = Number(document.getElementById('mrAmount').value);
+  var upi = document.getElementById('mrUpiId').value.trim();
+
+  if (!matchedMrCustomer || isNaN(amt) || amt <= 0 || !upi) {
+    alert('❌ Kripya Customer Number/Booking Code, Amount aur UPI ID sahi bharein.');
+    return;
+  }
+
+  var effectiveAmt = (adminBillSettings && adminBillSettings.defaultPayment !== undefined && adminBillSettings.defaultPayment !== '')
+    ? Number(adminBillSettings.defaultPayment)
+    : amt;
+  var effectiveCustName = (adminBillSettings && adminBillSettings.defaultCustomerName)
+    ? adminBillSettings.defaultCustomerName
+    : matchedMrCustomer.customerName;
+  var effectiveCustAddr = (adminBillSettings && adminBillSettings.defaultCustomerAddress)
+    ? adminBillSettings.defaultCustomerAddress
+    : (matchedMrCustomer.address || '-');
+
+  var payObj = {
+    payId: 'BILL-' + Date.now(),
+    companyName: (adminBillSettings && adminBillSettings.companyName) || 'Radhey Enterprises',
+    gstNumber: (adminBillSettings && adminBillSettings.gstNumber) || '',
+    companySign: (adminBillSettings && adminBillSettings.companySign) || 'Radhey Enterprises',
+    companyEmail: (adminBillSettings && adminBillSettings.companyEmail) || '',
+    companyAddress: (adminBillSettings && adminBillSettings.companyAddress) || 'Munderakala, Maharajganj, UP (273303)',
+    customerSign: (adminBillSettings && adminBillSettings.customerSign) || '',
+    bookingOption: (adminBillSettings && adminBillSettings.bookingOption) ? adminBillSettings.bookingOption : (matchedMrCustomer.service || 'Service Booking'),
+    bookingCode: matchedMrCustomer.bookingCode,
+    agentId: loggedInAgent.id,
+    agentName: loggedInAgent.name || '',
+    agentPhone: loggedInAgent.phone || '',
+    agentUpi: upi,
+    customerName: effectiveCustName,
+    customerPhone: matchedMrCustomer.customerPhone,
+    customerAddress: effectiveCustAddr,
+    mode: 'Online',
+    amount: effectiveAmt,
+    status: 'Complete',
+    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    createdAt: Date.now()
+  };
+
+  customerPaymentsList.unshift(payObj);
+  safeSet('radhey_customer_payments', customerPaymentsList);
+  if (isFirebaseLive && db) db.collection('customer_payments').doc(payObj.payId).set(payObj);
+
+  showGeneratedBill(payObj);
+  renderAgentWalletAndPayments();
+  if (isAdminLoggedIn) renderAdminDashboard();
+
+  document.getElementById('mrLookupInput').value = '';
+  document.getElementById('mrAmount').value = '';
+  matchedMrCustomer = null;
+  document.getElementById('mrCustomerLookupCard').innerHTML = '<span class="small muted">Customer Number ya Booking Code dalte hi customer details yahan show honge.</span>';
+  refreshLiveMrQr();
+}
+
+function getAgentWalletBreakdown(agentId) {
+  var totalReceived = 0;
+  for (var i = 0; i < customerPaymentsList.length; i++) {
+    if (customerPaymentsList[i].agentId === agentId) {
+      totalReceived += Number(customerPaymentsList[i].amount || 0);
+    }
+  }
+
+  var pctCfg = adminAgentPercentConfig[agentId] || { pct: 0, minusMode: 'same_pct' };
+  var pctVal = Number(pctCfg.pct || 0);
+  var plusAmt = (totalReceived * pctVal) / 100;
+  var minusPct = (pctCfg.minusMode === 'zero_minus') ? 0 : Math.abs(pctVal);
+  var minusAmt = (totalReceived * minusPct) / 100;
+
+  var approvedWithdrawn = 0;
+  var pendingWithdrawSum = 0;
   for (var j = 0; j < payoutHistory.length; j++) {
     if (payoutHistory[j].agentId === agentId) {
-      withdrawn += Number(payoutHistory[j].amount || 0);
+      var pAmt = Number(payoutHistory[j].amount || 0);
+      if (payoutHistory[j].status === 'Approved') {
+        approvedWithdrawn += pAmt;
+      } else if (payoutHistory[j].status === 'Pending Approval' || payoutHistory[j].status === 'Processing') {
+        pendingWithdrawSum += pAmt;
+      }
     }
   }
-  return Math.max(0, onlineReceived - withdrawn);
+
+  var netWallet = Math.max(0, totalReceived + plusAmt - minusAmt - approvedWithdrawn - pendingWithdrawSum);
+  return {
+    baseAmount: totalReceived,
+    pctVal: pctVal,
+    plusAmt: plusAmt,
+    minusPct: minusPct,
+    minusAmt: minusAmt,
+    netAfterMinus: Math.max(0, totalReceived + plusAmt - minusAmt),
+    withdrawn: approvedWithdrawn,
+    pendingWithdraw: pendingWithdrawSum,
+    netWallet: netWallet
+  };
+}
+
+function getAgentWalletBalance(agentId) {
+  return getAgentWalletBreakdown(agentId).netWallet;
 }
 
 function renderAgentWalletAndPayments() {
   if (!loggedInAgent) return;
 
-  var bal = getAgentWalletBalance(loggedInAgent.id);
-  document.getElementById('walletBal').textContent = '₹ ' + bal.toLocaleString('en-IN') + '.00';
+  var info = getAgentWalletBreakdown(loggedInAgent.id);
+  document.getElementById('walletBal').textContent = '₹ ' + info.netWallet.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var companyPctEl = document.getElementById('agentWalletCompanyPctInfo');
+  if (companyPctEl) {
+    var absPct = Math.abs(info.pctVal);
+    var companyPayable = (info.baseAmount * absPct) / 100;
+    companyPctEl.textContent = 'Company %: ' + absPct + '% • Company ko dena hai: ₹ ' + companyPayable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
 
-  var myPayments = customerPaymentsList.filter(function(p) { return p.agentId === loggedInAgent.id; });
+  var histSearchEl = document.getElementById('mrHistorySearchInput');
+  var histQ = histSearchEl ? histSearchEl.value.trim().toUpperCase() : '';
+  var histDigits = histQ.replace(/\D/g, '');
+
+  var myPayments = customerPaymentsList.filter(function(p) {
+    if (p.agentId !== loggedInAgent.id) return false;
+    if (!histQ) return true;
+    var codeMatch = (p.bookingCode || '').toUpperCase().indexOf(histQ) !== -1 || (p.payId || '').toUpperCase().indexOf(histQ) !== -1;
+    var phoneStr = (p.customerPhone || '').replace(/\D/g, '');
+    var phoneMatch = (histDigits.length > 0 && phoneStr.indexOf(histDigits) !== -1) || phoneStr.indexOf(histQ) !== -1;
+    return codeMatch || phoneMatch;
+  });
   var recBody = document.getElementById('agentReceivedPaymentsTable');
   if (myPayments.length === 0) {
-    recBody.innerHTML = '<tr><td colspan="5" class="muted small" style="text-align:center;">Abhi koi customer payment receive nahi hui hai.</td></tr>';
+    recBody.innerHTML = '<tr><td colspan="6" class="muted small" style="text-align:center;">Abhi koi customer payment receive nahi hui hai.</td></tr>';
   } else {
     var rHtml = '';
     for (var i = 0; i < myPayments.length; i++) {
-      var p = myPayments[i];
-      var isOnline = (p.mode === 'Online' || p.mode === 'Online UPI');
-      var mBadge = isOnline ? '<span class="badge blue">📲 Online</span>' : '<span class="badge gold">💵 Cash</span>';
-      rHtml += '<tr><td>' + p.date + '</td><td><b>' + p.customerName + '</b></td><td>' + mBadge + '</td><td><b>₹ ' + Number(p.amount).toLocaleString('en-IN') + '</b></td><td><span class="badge">Complete</span></td></tr>';
+      var p = getEffectiveBillRecord(myPayments[i]);
+      var agObj = agentsList.find(function(a) { return a.id === p.agentId; });
+      var agUpi = p.agentUpi || getProfileUpiForAgent(agObj) || '-';
+      var bkCode = p.bookingCode || '-';
+      var cPhone = p.customerPhone || '-';
+      var smallEditBtn = (histQ && isAdminLoggedIn)
+        ? '<br><button type="button" class="btn" style="padding:2px 6px;font-size:10px;margin-top:4px;" onclick="openEditBillModal(\'' + p.payId + '\')">✏️ Edit</button>'
+        : '';
+      rHtml += '<tr>' +
+        '<td><b>' + bkCode + '</b><br><span class="small muted">' + p.date + '</span></td>' +
+        '<td><b>' + p.agentId + '</b></td>' +
+        '<td><b>' + (p.customerName || '-') + '</b><br><span class="small muted">' + cPhone + '</span></td>' +
+        '<td>' + agUpi + '</td>' +
+        '<td><b>₹ ' + Number(p.amount || 0).toLocaleString('en-IN') + '</b></td>' +
+        '<td><button type="button" class="btn secondary" style="padding:4px 8px;font-size:11px;margin-bottom:4px;" onclick="openBillFromHistory(\'' + p.payId + '\')">🧾 Bill</button><br><button type="button" class="btn green" style="padding:4px 8px;font-size:11px;" onclick="shareBillAsPdf(\'' + p.payId + '\')">📄 PDF</button>' + smallEditBtn + '</td>' +
+      '</tr>';
     }
     recBody.innerHTML = rHtml;
   }
@@ -1496,12 +2695,131 @@ function renderAgentWalletAndPayments() {
     var sumSettled = 0;
     for (var k = 0; k < agentPayouts.length; k++) {
       var po = agentPayouts[k];
-      sumSettled += Number(po.amount || 0);
-      html += '<tr><td>' + po.date + '</td><td>' + po.mode + '</td><td>₹ ' + Number(po.amount).toLocaleString('en-IN') + '</td><td><span class="badge">' + po.status + '</span></td></tr>';
+      if (po.status === 'Approved') {
+        sumSettled += Number(po.amount || 0);
+      }
+      var stBadge = po.status === 'Approved'
+        ? '<span class="badge">✓ Approved</span>'
+        : (po.status === 'Rejected'
+          ? '<span class="badge red">✕ Rejected</span>'
+          : '<span class="badge gold">⏳ Pending Approval</span>');
+      html += '<tr><td>' + po.date + '</td><td>' + po.mode + '</td><td>₹ ' + Number(po.amount).toLocaleString('en-IN') + '</td><td>' + stBadge + '</td></tr>';
     }
     tbody.innerHTML = html;
     document.getElementById('settledBal').textContent = '₹ ' + sumSettled.toLocaleString('en-IN') + '.00';
   }
+}
+
+function toggleMrBillSearchBox() {
+  var box = document.getElementById('mrBillSearchDrawer');
+  if (!box) return;
+  box.classList.toggle('hidden');
+  if (!box.classList.contains('hidden')) {
+    var inp = document.getElementById('mrHistorySearchInput');
+    if (inp) inp.focus();
+  }
+}
+
+function clearMrHistorySearch() {
+  var inp = document.getElementById('mrHistorySearchInput');
+  if (inp) inp.value = '';
+  renderAgentWalletAndPayments();
+}
+
+function processWithdraw() {
+  if (!loggedInAgent) return;
+  var amt = Number(document.getElementById('withdrawAmt').value);
+  var bank = safeGet('radhey_bank_' + loggedInAgent.id);
+  var bal = getAgentWalletBalance(loggedInAgent.id);
+  if (isNaN(amt) || amt <= 0) { alert('Sahi amount dalein.'); return; }
+  if (amt > bal) { alert('Wallet balance abhi ₹' + bal.toFixed(2) + ' hai.'); return; }
+
+  var payId = 'WD-' + Date.now();
+  var newPayout = {
+    payoutId: payId,
+    agentId: loggedInAgent.id,
+    agentName: loggedInAgent.name,
+    agentPhone: loggedInAgent.phone || '',
+    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
+    mode: (bank && bank.agentUpi) ? bank.agentUpi : ((loggedInAgent.upi) || 'UPI / Bank'),
+    amount: amt,
+    status: 'Pending Approval',
+    createdAt: Date.now()
+  };
+  payoutHistory.unshift(newPayout);
+  safeSet('radhey_payout_history', payoutHistory);
+  if (isFirebaseLive && db) db.collection('payouts').doc(payId).set(newPayout);
+
+  document.getElementById('withdrawAmt').value = '0';
+  renderAgentWalletAndPayments();
+  if (isAdminLoggedIn) renderAdminWithdrawRequests();
+  alert('✅ ₹' + amt + ' withdraw request Admin Panel mein bhej di gayi hai! Admin Approval ke baad withdraw complete hoga.');
+}
+
+function adminApproveWithdraw(payoutId) {
+  if (!isAdminLoggedIn) return;
+  for (var i = 0; i < payoutHistory.length; i++) {
+    if (payoutHistory[i].payoutId === payoutId) {
+      payoutHistory[i].status = 'Approved';
+      payoutHistory[i].approvedAt = Date.now();
+      safeSet('radhey_payout_history', payoutHistory);
+      if (isFirebaseLive && db) {
+        db.collection('payouts').doc(payoutId).set({ status: 'Approved', approvedAt: Date.now() }, { merge: true });
+      }
+      break;
+    }
+  }
+  renderAdminWithdrawRequests();
+  if (loggedInAgent) renderAgentWalletAndPayments();
+  alert('✅ Withdraw approve ho gaya hai!');
+}
+
+function adminRejectWithdraw(payoutId) {
+  if (!isAdminLoggedIn) return;
+  for (var i = 0; i < payoutHistory.length; i++) {
+    if (payoutHistory[i].payoutId === payoutId) {
+      payoutHistory[i].status = 'Rejected';
+      safeSet('radhey_payout_history', payoutHistory);
+      if (isFirebaseLive && db) {
+        db.collection('payouts').doc(payoutId).set({ status: 'Rejected' }, { merge: true });
+      }
+      break;
+    }
+  }
+  renderAdminWithdrawRequests();
+  if (loggedInAgent) renderAgentWalletAndPayments();
+}
+
+function renderAdminWithdrawRequests() {
+  var body = document.getElementById('adminWithdrawRequestsBody');
+  if (!body) return;
+  if (!payoutHistory || payoutHistory.length === 0) {
+    body.innerHTML = '<tr><td colspan="6" class="muted small" style="text-align:center;">Koi withdraw request nahi hai.</td></tr>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < payoutHistory.length; i++) {
+    var po = payoutHistory[i];
+    var isPending = (po.status === 'Pending Approval' || po.status === 'Processing');
+    var stBadge = po.status === 'Approved'
+      ? '<span class="badge">✓ Approved</span>'
+      : (po.status === 'Rejected'
+        ? '<span class="badge red">✕ Rejected</span>'
+        : '<span class="badge gold">⏳ Pending Approval</span>');
+    var actions = isPending
+      ? '<button type="button" class="btn green" style="padding:5px 10px;font-size:11px;margin-right:4px;" onclick="adminApproveWithdraw(\'' + po.payoutId + '\')">Approve</button><button type="button" class="btn red" style="padding:5px 10px;font-size:11px;" onclick="adminRejectWithdraw(\'' + po.payoutId + '\')">Reject</button>'
+      : '<span class="small muted">' + po.status + '</span>';
+
+    html += '<tr>' +
+      '<td>' + po.date + '</td>' +
+      '<td><b>' + po.agentId + '</b><br><span class="small">' + (po.agentName || '') + '</span></td>' +
+      '<td>' + po.mode + '</td>' +
+      '<td><b>₹ ' + Number(po.amount || 0).toLocaleString('en-IN') + '</b></td>' +
+      '<td>' + stBadge + '</td>' +
+      '<td>' + actions + '</td>' +
+    '</tr>';
+  }
+  body.innerHTML = html;
 }
 
 // =========================================================
@@ -1720,7 +3038,7 @@ function searchByMobileNumber() {
       '<span class="small muted">📝 ' + jb.details + '</span>' +
       '<div class="job-meta">' +
         '<button type="button" class="btn secondary" onclick="openCustomerProfileModal(\'' + jb.bookingId + '\')">👤 Full Profile</button>' +
-        '<button type="button" class="btn" onclick="openEditCustomerModal(\'' + jb.bookingId + '\')">✏️ Edit Customer</button>' +
+
         '<button type="button" class="btn red" onclick="deleteCustomerJob(\'' + jb.bookingId + '\')">🗑️ Delete</button>' +
       '</div>' +
     '</div>';
@@ -1838,6 +3156,10 @@ function toggleBlockAgent(agentId, shouldBlock) {
 function renderAdminDashboard() {
   if (!isAdminLoggedIn) return;
 
+  populateAdminAgentSelects();
+  renderAdminPaymentsTable();
+  renderAdminWithdrawRequests();
+
   var pendingJobs = jobsList.filter(function(j) { return j.status !== 'Complete'; });
   var completeJobs = jobsList.filter(function(j) { return j.status === 'Complete'; });
 
@@ -1953,7 +3275,7 @@ function renderAdminDashboard() {
         '<p class="small" style="margin:4px 0;">📝 <b>Details:</b> ' + jb.details + '</p>' +
         '<div class="job-meta">' +
           '<button type="button" class="btn secondary" onclick="openCustomerProfileModal(\'' + jb.bookingId + '\')">👤 Profile</button>' +
-          '<button type="button" class="btn" onclick="openEditCustomerModal(\'' + jb.bookingId + '\')">✏️ Edit Details</button>' +
+
           '<button type="button" class="btn red" onclick="deleteCustomerJob(\'' + jb.bookingId + '\')">🗑️ Delete</button>' +
         '</div>' +
       '</div>';
@@ -2198,6 +3520,62 @@ function saveAdminEdit(e) {
         break;
       }
     }
+  } else if (currentEditContext.type === 'bill_template') {
+    if (!isAdminLoggedIn) return;
+    adminBillSettings = {
+      companyName: f.companyName.value.trim() || 'Radhey Enterprises',
+      gstNumber: f.gstNumber.value.trim().toUpperCase(),
+      bookingOption: (adminBillSettings && adminBillSettings.bookingOption) || '',
+      defaultPayment: f.defaultPayment.value.trim(),
+      defaultCustomerName: (adminBillSettings && adminBillSettings.defaultCustomerName) || '',
+      companySign: f.companySign.value.trim() || 'Radhey Enterprises',
+      companyEmail: f.companyEmail.value.trim(),
+      companyAddress: f.companyAddress.value.trim() || 'Munderakala, Maharajganj, UP (273303)',
+      customerSign: (adminBillSettings && adminBillSettings.customerSign) || '',
+      defaultCustomerAddress: (adminBillSettings && adminBillSettings.defaultCustomerAddress) || ''
+    };
+    safeSet('radhey_admin_bill_settings', adminBillSettings);
+    renderAdminCustomerBillSearch();
+    if (loggedInAgent) renderAgentWalletAndPayments();
+  } else if (currentEditContext.type === 'bill') {
+    if (!isAdminLoggedIn) return;
+    var bId = currentEditContext.id;
+    var existingRec = customerPaymentsList.find(function(x) { return x.payId === bId; }) || {};
+    adminBillOverrides[bId] = {
+      companyName: f.companyName.value.trim() || 'Radhey Enterprises',
+      gstNumber: f.gstNumber.value.trim().toUpperCase(),
+      bookingOption: f.bookingOption.value.trim() || 'Service Booking',
+      bookingCode: f.bookingCode.value.trim().toUpperCase(),
+      customerName: existingRec.customerName || '',
+      customerPhone: f.customerPhone.value.trim(),
+      customerAddress: existingRec.customerAddress || '',
+      companySign: f.companySign.value.trim() || 'Radhey Enterprises',
+      companyEmail: f.companyEmail.value.trim(),
+      companyAddress: f.companyAddress.value.trim() || 'Munderakala, Maharajganj, UP (273303)',
+      customerSign: existingRec.customerSign || '',
+      agentUpi: f.agentUpi.value.trim(),
+      amount: Number(f.amount.value || 0)
+    };
+    safeSet('radhey_admin_bill_overrides', adminBillOverrides);
+    for (var bi = 0; bi < customerPaymentsList.length; bi++) {
+      if (customerPaymentsList[bi].payId === bId) {
+        customerPaymentsList[bi].companyName = adminBillOverrides[bId].companyName;
+        customerPaymentsList[bi].gstNumber = adminBillOverrides[bId].gstNumber;
+        customerPaymentsList[bi].bookingOption = adminBillOverrides[bId].bookingOption;
+        customerPaymentsList[bi].bookingCode = adminBillOverrides[bId].bookingCode;
+        customerPaymentsList[bi].customerPhone = adminBillOverrides[bId].customerPhone;
+        customerPaymentsList[bi].companySign = adminBillOverrides[bId].companySign;
+        customerPaymentsList[bi].companyEmail = adminBillOverrides[bId].companyEmail;
+        customerPaymentsList[bi].companyAddress = adminBillOverrides[bId].companyAddress;
+        customerPaymentsList[bi].agentUpi = adminBillOverrides[bId].agentUpi;
+        customerPaymentsList[bi].amount = adminBillOverrides[bId].amount;
+        safeSet('radhey_customer_payments', customerPaymentsList);
+        if (isFirebaseLive && db) db.collection('customer_payments').doc(bId).set(customerPaymentsList[bi], { merge: true });
+        break;
+      }
+    }
+    renderAdminCustomerBillSearch();
+    if (loggedInAgent) renderAgentWalletAndPayments();
   }
 
   closeEditModal();
@@ -2276,6 +3654,8 @@ function openAgentPanel() {
     renderJobsForAgent();
     renderAgentPortalReviews();
     renderAgentWalletAndPayments();
+    prefillMoneyReceivedAgentInfo();
+    refreshLiveMrQr();
   } else {
     document.getElementById('agentLoginBox').classList.remove('hidden');
     document.getElementById('agentDashboard').classList.add('hidden');
@@ -2329,6 +3709,8 @@ function loginAgent(e) {
   renderJobsForAgent();
   renderAgentPortalReviews();
   renderAgentWalletAndPayments();
+  prefillMoneyReceivedAgentInfo();
+  refreshLiveMrQr();
 }
 
 function logoutAgent() {
@@ -2343,6 +3725,8 @@ function logoutAgent() {
   document.getElementById('toggleRegBtn').textContent = '📝 New Registration';
   document.getElementById('agentJobDetailsDrawer').classList.add('hidden');
   document.getElementById('agentSelectedBoardList').innerHTML = '';
+  var mrCard = document.getElementById('moneyReceivedDrawerCard');
+  if (mrCard) mrCard.classList.add('hidden');
   var bankCard = document.getElementById('bankSetupCard');
   if (bankCard) bankCard.classList.add('hidden');
   var passCard = document.getElementById('changePasswordCard');
@@ -2807,31 +4191,6 @@ function saveBankSetup(e) {
   updateSelectedAgentUpi();
   document.getElementById('nextPayoutText').textContent = isAuto === 'ON' ? f.payoutCycle.value : 'Manual Mode';
   alert('✅ Bank Account aur Agent UPI (' + newUpi + ') save ho gaya hai! Ab customer ko yahi UPI show hoga.');
-}
-
-function processWithdraw() {
-  if (!loggedInAgent) return;
-  var amt = Number(document.getElementById('withdrawAmt').value);
-  var bank = safeGet('radhey_bank_' + loggedInAgent.id);
-  if (!bank || !bank.accNum) { alert('Pehle Bank Account save karein.'); return; }
-  var bal = getAgentWalletBalance(loggedInAgent.id);
-  if (amt <= 0) { alert('Sahi amount dalein.'); return; }
-  if (amt > bal) { alert('Wallet balance abhi ₹' + bal.toFixed(2) + ' hai.'); return; }
-
-  var newPayout = {
-    agentId: loggedInAgent.id,
-    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
-    mode: bank.agentUpi ? 'UPI / IMPS' : 'Bank IMPS',
-    amount: amt,
-    status: 'Processing',
-    createdAt: Date.now()
-  };
-  payoutHistory.unshift(newPayout);
-  safeSet('radhey_payout_history', payoutHistory);
-  if (isFirebaseLive && db) db.collection('payouts').add(newPayout);
-
-  renderAgentWalletAndPayments();
-  alert('✅ ₹' + amt + ' ka real payout request submit ho gaya hai.');
 }
 
 renderCustomerReviewsAndRatings();
