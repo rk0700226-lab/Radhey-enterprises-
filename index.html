@@ -2886,7 +2886,7 @@ function buildPdfQrVectorOps(text, xLeft, yBottom, boxSize) {
   return ops.join('\n');
 }
 
-var BILL_SMALL_LOGO_SRC = 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20120%20120%27%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2760%27%20r%3D%2755%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23102b46%27%20stroke-width%3D%276%27/%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2760%27%20r%3D%2747%27%20fill%3D%27none%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%273%27/%3E%3Cpolygon%20points%3D%2760%2C20%2026%2C46%2034%2C46%2034%2C74%2086%2C74%2086%2C46%2094%2C46%27%20fill%3D%27%23102b46%27/%3E%3Crect%20x%3D%2753%27%20y%3D%2744%27%20width%3D%2714%27%20height%3D%2714%27%20fill%3D%27%23ffffff%27/%3E%3Cline%20x1%3D%2760%27%20y1%3D%2744%27%20x2%3D%2760%27%20y2%3D%2758%27%20stroke%3D%27%23102b46%27%20stroke-width%3D%272%27/%3E%3Cline%20x1%3D%2753%27%20y1%3D%2751%27%20x2%3D%2767%27%20y2%3D%2751%27%20stroke%3D%27%23102b46%27%20stroke-width%3D%272%27/%3E%3Ctext%20x%3D%2760%27%20y%3D%2772%27%20text-anchor%3D%27middle%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2715%27%20font-weight%3D%27900%27%20font-style%3D%27italic%27%20fill%3D%27%23102b46%27%3ERadhey%3C/text%3E%3Ctext%20x%3D%2760%27%20y%3D%2786%27%20text-anchor%3D%27middle%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2711%27%20font-weight%3D%27800%27%20font-style%3D%27italic%27%20fill%3D%27%23dc2626%27%3EEnterprises%3C/text%3E%3C/svg%3E';
+var BILL_SMALL_LOGO_SRC = "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23102b46%22%20stroke-width%3D%227%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2245%22%20fill%3D%22none%22%20stroke%3D%22%23c81e1e%22%20stroke-width%3D%223%22/%3E%3Cpolygon%20points%3D%2260%2C22%2028%2C47%2036%2C47%2036%2C74%2084%2C74%2084%2C47%2092%2C47%22%20fill%3D%22%23102b46%22/%3E%3Crect%20x%3D%2253%22%20y%3D%2245%22%20width%3D%2214%22%20height%3D%2213%22%20fill%3D%22%23ffffff%22/%3E%3Ctext%20x%3D%2260%22%20y%3D%2272%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2215%22%20font-weight%3D%22900%22%20fill%3D%22%23102b46%22%3ERadhey%3C/text%3E%3Ctext%20x%3D%2260%22%20y%3D%2286%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2210.5%22%20font-weight%3D%22800%22%20fill%3D%22%23c81e1e%22%3EEnterprises%3C/text%3E%3C/svg%3E";
 
 function buildBillHtml(rawRec) {
   var rec = getEffectiveBillRecord(rawRec) || rawRec;
@@ -2916,7 +2916,7 @@ function buildBillHtml(rawRec) {
   return '<div id="printableBillCard_' + rec.payId + '" class="a4-invoice-sheet">' +
     '<div>' +
       '<div style="position:relative;text-align:center;padding-bottom:10px;border-bottom:2px solid #111827;">' +
-        '<img src="' + BILL_SMALL_LOGO_SRC + '" alt="Logo" style="position:absolute;left:2px;top:0;width:44px;height:44px;object-fit:contain;">' +
+        '<img src="' + BILL_SMALL_LOGO_SRC + '" alt="Radhey Enterprises Logo" style="position:absolute;left:4px;top:2px;width:52px;height:52px;border-radius:50%;background:#ffffff;object-fit:contain;display:block;z-index:2;">' +
         '<div style="font-size:24px;font-weight:900;color:#111827;line-height:1.2;padding-left:50px;padding-right:50px;">' + companyName + '</div>' +
         '<div class="pv-comp-sub">' + compAddr + compEmail + '<br>State Name : Uttar Pradesh, Code : 09' + gstLine + '</div>' +
         '<div class="pv-doc-title">PAYMENT INVOICE</div>' +
@@ -3051,6 +3051,14 @@ function shareBillAsPdf(payId) {
   }
 
   var lineOps = [
+    'q',
+    '0.06 0.17 0.27 RG',
+    '2 w',
+    '62 802 m 79 802 l S',
+    '0.78 0.07 0.12 RG',
+    '1.2 w',
+    '62 798 m 79 798 l S',
+    'Q',
     '0.07 0.09 0.13 RG',
     '1.5 w',
     '42 782 m 553 782 l S',
@@ -3075,6 +3083,15 @@ function shareBillAsPdf(payId) {
   var textOps = [
     '0.07 0.09 0.13 rg',
     'BT',
+    '0.06 0.17 0.27 rg',
+    '/F1 8 Tf',
+    '1 0 0 1 56 806 Tm',
+    '(RADHEY) Tj',
+    '0.78 0.07 0.12 rg',
+    '/F1 6.5 Tf',
+    '1 0 0 1 55 789 Tm',
+    '(ENTERPRISES) Tj',
+    '0.07 0.09 0.13 rg',
     '/F1 18 Tf',
     '1 0 0 1 175 790 Tm',
     '(' + pdfSafe(companyName) + ') Tj',
