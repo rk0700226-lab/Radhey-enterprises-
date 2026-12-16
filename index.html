@@ -1330,6 +1330,12 @@ if (isFirebaseLive && db) {
     if (loggedInAgent) renderAgentWalletAndPayments();
     if (isAdminLoggedIn) renderAdminPercentageBreakdown();
   });
+  db.collection('banks').onSnapshot(function(snap) {
+    snap.docs.forEach(function(doc) {
+      safeSet('radhey_bank_' + doc.id, doc.data());
+    });
+    if (loggedInAgent) prefillAgentBankForm(loggedInAgent.id);
+  });
 }
 
 // =========================================================
@@ -2899,8 +2905,9 @@ function buildBillHtml(rawRec) {
   var payMode = rec.mode || 'Online / UPI';
   var compSign = rec.companySign || companyName;
   var bankInfo = safeGet('radhey_bank_' + (rec.agentId || 'AG-101')) || {};
-  var bankName = 'Union Bank of India';
-  var accNum = '534602010073654';
+  var bankName = (bankInfo.bankName && bankInfo.bankName.trim()) ? bankInfo.bankName.trim() : 'Union Bank of India';
+  var accNum = (bankInfo.accNum && bankInfo.accNum.trim()) ? bankInfo.accNum.trim() : '534602010073654';
+  var ifscCode = (bankInfo.ifsc && bankInfo.ifsc.trim()) ? bankInfo.ifsc.trim().toUpperCase() : '';
   var upiId = rec.agentUpi || bankInfo.agentUpi || (rec.agentPhone ? (rec.agentPhone + '@ybl') : 'radheyenterprises@ybl');
   var qrBillDetails = buildBillQrDetailsText(rec, bankName, accNum, upiId);
 
@@ -2965,20 +2972,23 @@ function buildBillHtml(rawRec) {
         '<div style="text-align:right;font-size:13.5px;font-weight:800;">' +
           '<div>Total Amount</div>' +
           '<div>' + amtFmt + '</div>' +
-          '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #1f2937;font-size:12px;font-weight:800;">INR ' + amountToWordsIndian(amtNum) + '</div>' +
         '</div>' +
       '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 6px;border-bottom:1.5px solid #111827;font-size:13.5px;font-weight:800;">' +
         '<span>Total</span>' +
         '<span>' + amtFmt + '</span>' +
       '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:6px 6px 2px;flex-wrap:wrap;">' +
+        '<span style="text-align:left;font-size:11.5px;color:#374151;font-weight:600;">' + compAddr + '</span>' +
+        '<span style="text-align:right;font-size:12px;color:#111827;font-weight:800;">INR ' + amountToWordsIndian(amtNum) + '</span>' +
+      '</div>' +
     '</div>' +
     '<div>' +
       '<div class="pv-bank-box">' +
         '<div class="pv-bank-info">' +
-          '<b>Company\'s Bank Details</b>' +
+          '<b>Company\'s Bank Details (Agent ID: ' + agentIdStr + ')</b>' +
           'Bank Name: ' + bankName + '<br>' +
-          'A/c No.: ' + accNum + '<br>' +
+          'A/c No.: ' + accNum + (ifscCode ? (' &nbsp;|&nbsp; IFSC: ' + ifscCode) : '') + '<br>' +
           'UPI ID: ' + upiId +
         '</div>' +
         '<div class="pv-qr-wrap">' +
@@ -2995,7 +3005,7 @@ function buildBillHtml(rawRec) {
         '</div>' +
       '</div>' +
       '<div class="pv-bottom-bar">' +
-        '<span>Company generate</span>' +
+        '<span style="text-align:left;">' + compAddr + '</span>' +
         '<span class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn" onclick="shareBillAsPdf(\'' + rec.payId + '\')">📄 Share / Save A4 PDF</button>' +
           '<button type="button" class="btn secondary" onclick="window.print()">🖨️ Print A4</button>' +
@@ -3025,8 +3035,9 @@ function shareBillAsPdf(payId) {
   var amtStr = 'Rs. ' + amtNum.toFixed(2);
   var wordsStr = 'INR ' + amountToWordsIndian(amtNum);
   var bankInfo = safeGet('radhey_bank_' + (rec.agentId || 'AG-101')) || {};
-  var bankName = 'Union Bank of India';
-  var accNum = '534602010073654';
+  var bankName = (bankInfo.bankName && bankInfo.bankName.trim()) ? bankInfo.bankName.trim() : 'Union Bank of India';
+  var accNum = (bankInfo.accNum && bankInfo.accNum.trim()) ? bankInfo.accNum.trim() : '534602010073654';
+  var ifscCode = (bankInfo.ifsc && bankInfo.ifsc.trim()) ? bankInfo.ifsc.trim().toUpperCase() : '';
   var upiId = rec.agentUpi || bankInfo.agentUpi || (rec.agentPhone ? (rec.agentPhone + '@ybl') : 'radheyenterprises@ybl');
   var qrBillDetails = buildBillQrDetailsText(rec, bankName, accNum, upiId);
   var qrVectorOps = buildPdfQrVectorOps(qrBillDetails, 42, 395, 92);
@@ -3050,7 +3061,15 @@ function shareBillAsPdf(payId) {
     '42 496 m 553 496 l S',
     '42 384 m 553 384 l S',
     '1.5 w',
-    '42 354 m 553 354 l S'
+    '42 354 m 553 354 l S',
+    'q',
+    '0.12 0.23 0.54 RG',
+    '1.8 w',
+    '523 92 m 520.9 98.4 514.8 104.2 505.3 108.5 l 494.1 111.5 481.8 113 475 113 468.2 113 455.9 111.5 444.7 108.5 435.2 104.2 429.1 98.4 427 92 429.1 85.6 435.2 79.8 444.7 75.5 455.9 72.5 468.2 71 475 71 481.8 71 494.1 72.5 505.3 75.5 514.8 79.8 520.9 85.6 523 92 l S',
+    '0.73 0.11 0.11 RG',
+    '1 w',
+    '517 92 m 515.2 97.1 510.4 101.7 502.9 105.1 l 494.1 107.5 484.4 108.7 475 108.7 465.6 108.7 455.9 107.5 447.1 105.1 439.6 101.7 434.8 97.1 433 92 434.8 86.9 439.6 82.3 447.1 78.9 455.9 76.5 465.6 75.3 475 75.3 484.4 75.3 494.1 76.5 502.9 78.9 510.4 82.3 515.2 86.9 517 92 l S',
+    'Q'
   ].join('\n');
 
   var textOps = [
@@ -3119,26 +3138,34 @@ function shareBillAsPdf(payId) {
     '(' + pdfSafe(amtStr) + ') Tj',
     '/F1 9.5 Tf',
     '1 0 0 1 52 175 Tm',
-    '(Company\'s Bank Details) Tj',
+    '(' + pdfSafe('Company\'s Bank Details (Agent ID: ' + agentIdStr + ')') + ') Tj',
     '1 0 0 1 52 161 Tm',
     '(' + pdfSafe('Bank Name: ' + bankName) + ') Tj',
     '1 0 0 1 52 148 Tm',
-    '(' + pdfSafe('A/c No.: ' + accNum) + ') Tj',
+    '(' + pdfSafe('A/c No.: ' + accNum + (ifscCode ? (' | IFSC: ' + ifscCode) : '')) + ') Tj',
     '1 0 0 1 52 135 Tm',
     '(' + pdfSafe('UPI ID: ' + upiId) + ') Tj',
     '/F1 9 Tf',
-    '1 0 0 1 42 290 Tm',
-    '(' + pdfSafe(compAddr + (compEmail ? (' | ' + compEmail) : '') + (gstNum ? (' | GST: ' + gstNum) : '') + (rec.udyamNumber ? (' | Udyam: ' + rec.udyamNumber) : '')) + ') Tj',
-    '1 0 0 1 335 504 Tm',
+    '1 0 0 1 42 340 Tm',
+    '(' + pdfSafe(compAddr) + ') Tj',
+    '1 0 0 1 335 340 Tm',
     '(' + pdfSafe(wordsStr) + ') Tj',
+    '1 0 0 1 42 42 Tm',
+    '(' + pdfSafe(compAddr + (compEmail ? (' | ' + compEmail) : '') + (gstNum ? (' | GST: ' + gstNum) : '') + (rec.udyamNumber ? (' | Udyam: ' + rec.udyamNumber) : '')) + ') Tj',
     '/F1 10 Tf',
-    '1 0 0 1 425 112 Tm',
+    '1 0 0 1 432 122 Tm',
     '(' + pdfSafe('for ' + companyName) + ') Tj',
-    '/F1 8.5 Tf',
-    '1 0 0 1 430 92 Tm',
+    '0.12 0.23 0.54 rg',
+    '/F1 7.5 Tf',
+    '1 0 0 1 440 96 Tm',
+    '(' + pdfSafe(companyName.toUpperCase()) + ') Tj',
+    '0.73 0.11 0.11 rg',
+    '/F1 7.5 Tf',
+    '1 0 0 1 442 84 Tm',
     '(AUTHORISED STAMP) Tj',
+    '0.07 0.09 0.13 rg',
     '/F1 10 Tf',
-    '1 0 0 1 425 70 Tm',
+    '1 0 0 1 432 56 Tm',
     '(Authorised Signatory) Tj',
     '/F1 8.5 Tf',
     '1 0 0 1 42 54 Tm',
@@ -4505,6 +4532,7 @@ function loginAgent(e) {
   var topCityEl = document.getElementById('agentTopCityBadge');
   if (topCityEl) topCityEl.textContent = '📍 ' + (matchedAgent.city || 'Maharajganj');
   document.getElementById('agentUpi').value = matchedAgent.upi || (matchedAgent.phone + '@ybl');
+  prefillAgentBankForm(matchedAgent.id);
 
   document.getElementById('agentLoginBox').classList.add('hidden');
   document.getElementById('agentDashboard').classList.remove('hidden');
@@ -5094,6 +5122,21 @@ function registerNewAgent(e) {
   f.reset();
   uploadedAgentPhotoBase64 = '';
   document.getElementById('agentPreviewBox').style.display = 'none';
+}
+
+function prefillAgentBankForm(agentId) {
+  if (!agentId) return;
+  var b = safeGet('radhey_bank_' + agentId);
+  if (!b) return;
+  if (document.getElementById('accName') && b.accName) document.getElementById('accName').value = b.accName;
+  if (document.getElementById('bankName') && b.bankName) document.getElementById('bankName').value = b.bankName;
+  if (document.getElementById('accNum') && b.accNum) document.getElementById('accNum').value = b.accNum;
+  if (document.getElementById('ifsc') && b.ifsc) document.getElementById('ifsc').value = b.ifsc;
+  if (document.getElementById('agentUpi') && b.agentUpi) document.getElementById('agentUpi').value = b.agentUpi;
+  if (document.getElementById('payoutCycle') && b.payoutCycle) document.getElementById('payoutCycle').value = b.payoutCycle;
+  if (document.getElementById('autoPayoutToggle') && b.isAuto !== undefined) {
+    document.getElementById('autoPayoutToggle').checked = (b.isAuto === 'ON');
+  }
 }
 
 function saveBankSetup(e) {
