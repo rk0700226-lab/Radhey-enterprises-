@@ -887,14 +887,15 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
 
         <div id="adminAddGstBox" class="hidden" style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px;margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <strong style="color:var(--green);">🧾 GST Number Set / Update (Admin Only)</strong>
+            <strong style="color:var(--green);">🧾 GST & Udyam Registration Number Set / Update (Admin Only)</strong>
             <button type="button" class="btn secondary" onclick="closeAdminAddGstBox()" style="padding:3px 8px;font-size:11px;">✕</button>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <input type="text" id="adminGstNumberInput" maxlength="20" placeholder="GST Number dalein (e.g. 09ABCDE1234F1Z5)" style="margin-top:0;flex:1;min-width:200px;text-transform:uppercase;">
-            <button type="button" class="btn green" onclick="saveAdminGstNumber()" style="padding:8px 14px;">💾 Save GST</button>
+            <input type="text" id="adminUdyamNumberInput" maxlength="25" placeholder="Udyam Reg. No. dalein (e.g. UDYAM-UP-00-0000000)" style="margin-top:0;flex:1;min-width:220px;text-transform:uppercase;">
+            <button type="button" class="btn green" onclick="saveAdminGstNumber()" style="padding:8px 14px;">💾 Save</button>
           </div>
-          <div class="small muted" id="adminCurrentGstStatus" style="margin-top:6px;">Current GST: Not Set</div>
+          <div class="small muted" id="adminCurrentGstStatus" style="margin-top:6px;">Current GST: Not Set • Udyam No.: Not Set</div>
         </div>
 
         <div id="adminBillEditSelectorBox" class="hidden" style="background:#fffbeb;border:1px solid #fde047;border-radius:10px;padding:12px;margin-bottom:12px;">
@@ -1199,6 +1200,7 @@ if (!adminCreds.phone) adminCreds.phone = "9956892916";
 var isAdminLoggedIn = false;
 var adminBillSettings = safeGet('radhey_admin_bill_settings') || {
   gstNumber: "",
+  udyamNumber: "",
   companyName: "Radhey Enterprises",
   bookingOption: "",
   defaultPayment: "",
@@ -1549,6 +1551,11 @@ function getEffectiveBillRecord(rec) {
   } else if (merged.gstNumber === undefined) {
     merged.gstNumber = '';
   }
+  if (adminBillSettings && adminBillSettings.udyamNumber) {
+    merged.udyamNumber = ov.udyamNumber !== undefined ? ov.udyamNumber : adminBillSettings.udyamNumber;
+  } else if (merged.udyamNumber === undefined) {
+    merged.udyamNumber = '';
+  }
   if (adminBillSettings && adminBillSettings.companyName && !ov.companyName) {
     merged.companyName = adminBillSettings.companyName;
   }
@@ -1571,9 +1578,10 @@ function getEffectiveBillRecord(rec) {
 }
 
 function openAdminAddGstBox() {
-  if (!isAdminLoggedIn) { alert('❌ Sirf Admin GST set kar sakta hai.'); return; }
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin GST aur Udyam Number set kar sakta hai.'); return; }
   var box = document.getElementById('adminAddGstBox');
   var inp = document.getElementById('adminGstNumberInput');
+  var uInp = document.getElementById('adminUdyamNumberInput');
   var st = document.getElementById('adminCurrentGstStatus');
   if (!box) return;
   box.classList.remove('hidden');
@@ -1581,10 +1589,13 @@ function openAdminAddGstBox() {
     inp.value = (adminBillSettings && adminBillSettings.gstNumber) || '';
     inp.focus();
   }
+  if (uInp) {
+    uInp.value = (adminBillSettings && adminBillSettings.udyamNumber) || '';
+  }
   if (st) {
-    st.textContent = (adminBillSettings && adminBillSettings.gstNumber)
-      ? ('Current GST: ' + adminBillSettings.gstNumber)
-      : 'Current GST: Not Set';
+    var gTxt = (adminBillSettings && adminBillSettings.gstNumber) ? ('Current GST: ' + adminBillSettings.gstNumber) : 'Current GST: Not Set';
+    var uTxt = (adminBillSettings && adminBillSettings.udyamNumber) ? ('Udyam No.: ' + adminBillSettings.udyamNumber) : 'Udyam No.: Not Set';
+    st.textContent = gTxt + ' • ' + uTxt;
   }
 }
 
@@ -1594,16 +1605,20 @@ function closeAdminAddGstBox() {
 }
 
 function saveAdminGstNumber() {
-  if (!isAdminLoggedIn) { alert('❌ Sirf Admin GST save kar sakta hai.'); return; }
+  if (!isAdminLoggedIn) { alert('❌ Sirf Admin GST aur Udyam Number save kar sakta hai.'); return; }
   var inp = document.getElementById('adminGstNumberInput');
-  if (!inp) return;
-  var gstVal = inp.value.trim().toUpperCase();
+  var uInp = document.getElementById('adminUdyamNumberInput');
+  var gstVal = inp ? inp.value.trim().toUpperCase() : '';
+  var udyamVal = uInp ? uInp.value.trim().toUpperCase() : '';
   adminBillSettings.gstNumber = gstVal;
+  adminBillSettings.udyamNumber = udyamVal;
   safeSet('radhey_admin_bill_settings', adminBillSettings);
   var st = document.getElementById('adminCurrentGstStatus');
-  if (st) st.textContent = gstVal ? ('Current GST: ' + gstVal) : 'Current GST: Not Set';
+  if (st) {
+    st.textContent = (gstVal ? ('Current GST: ' + gstVal) : 'Current GST: Not Set') + ' • ' + (udyamVal ? ('Udyam No.: ' + udyamVal) : 'Udyam No.: Not Set');
+  }
   renderAdminCustomerBillSearch();
-  alert(gstVal ? ('✅ GST Number (' + gstVal + ') save ho gaya! Ab Agent ke naye bills mein bhi show hoga.') : '✅ GST Number clear ho gaya.');
+  alert('✅ GST & Udyam Registration Number save ho gaya hai!');
 }
 
 function toggleAdminBillEditSelectBox() {
@@ -1916,28 +1931,15 @@ function buildAgentWhatsAppUrl(agentObj) {
   var cleanPhone = (agentObj.phone || '').replace(/\D/g, '');
   if (cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
   var portalLink = 'https://rk0700226-lab.github.io/Radhey-enterprises-/';
+  var agentName = agentObj.name || '';
+  var agentPass = agentObj.password || 'Radhey@123';
   var msg =
-    'welcome\n\n' +
-    'Approved\n' +
-    '🎉 Welcome to Radhey Enterprises!\n\n' +
-    'Dear Agent,\n\n' +
-    'आपका Registration सफलतापूर्वक Approve हो गया है।\n\n' +
-    '\n\n' +
-    'Your Login Details\n\n' +
-    'Agent ID: ' + agentObj.id + '\n\n' +
-    'Password: ' + (agentObj.password || 'Radhey@123') + '\n\n' +
-    '       Option \n\n' +
-    'Your Dashboard\n\n' +
-    'New Bookings\n\n' +
-    'My Earnings\n\n' +
-    'Wallet Balance\n\n' +
-    'Bank Account\n\n' +
-    'Payment History\n\n' +
-    'Customer Location\n\n' +
-    'Login Now: ' + portalLink + '\n\n' +
-    'Thank You!\n\n' +
-    'RADHEY ENTERPRISES \n\n' +
-    'Welcome';
+    '𝐑𝐚𝐝𝐡𝐞𝐲 𝐞𝐧𝐭𝐞𝐫𝐩𝐫𝐢𝐬𝐞𝐬\n' +
+    'नमस्ते ' + agentName + ' आपका प्रोफाइल अब एक्टिव हो गया है।\n' +
+    'अब आप लॉगिन करके  काम  शुरू कर सकते हैं।\n' +
+    'Agent ID: ' + agentObj.id + '\n' +
+    'Password: ' + agentPass + '\n' +
+    portalLink;
   return 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg);
 }
 
@@ -2830,7 +2832,7 @@ function buildBillHtml(rawRec) {
   var companyName = rec.companyName || 'Radhey Enterprises';
   var bookingOption = rec.bookingOption || 'Service Booking';
   var bkCode = rec.bookingCode || '-';
-  var gstLine = rec.gstNumber ? ('<br>GSTIN/UIN : ' + rec.gstNumber) : '';
+  var gstLine = (rec.gstNumber ? ('<br>GSTIN/UIN : ' + rec.gstNumber) : '') + (rec.udyamNumber ? ('<br>Udyam Reg. No. : ' + rec.udyamNumber) : '');
   var compEmail = rec.companyEmail ? (' • ' + rec.companyEmail) : '';
   var compAddr = rec.companyAddress || 'Munderakala, Maharajganj, UP (273303)';
   var custName = rec.customerName || 'Customer';
@@ -2919,6 +2921,50 @@ function buildBillHtml(rawRec) {
   '</div>';
 }
 
+function buildBillQrDetailsText(rec, bankName, accNum, upiId) {
+  var amtNum = Number(rec.amount || 0);
+  var lines = [
+    'Bill No: ' + (rec.payId || '-'),
+    'Booking No: ' + (rec.bookingCode || '-'),
+    'Date: ' + (rec.date || '-'),
+    'Company: ' + (rec.companyName || 'Radhey Enterprises') + (rec.gstNumber ? (' | GST: ' + rec.gstNumber) : '') + (rec.udyamNumber ? (' | Udyam: ' + rec.udyamNumber) : ''),
+    'Customer: ' + (rec.customerName || 'Customer') + ' (' + (rec.customerPhone || '-') + ')',
+    'Address: ' + (rec.customerAddress || '-'),
+    'Service: ' + (rec.bookingOption || 'Service Booking'),
+    'Mode: ' + (rec.mode || 'Online / UPI'),
+    'Amount: Rs. ' + amtNum.toFixed(2),
+    'UPI ID: ' + (upiId || '-'),
+    'Bank: ' + (bankName || '-') + ' | A/c: ' + (accNum || '-')
+  ];
+  return lines.join('\n');
+}
+
+function buildPdfQrVectorOps(qrPayload, originX, originY, boxSize) {
+  var mat = buildStandardQrMatrix(qrPayload);
+  var modules = mat.length;
+  var quiet = 2;
+  var totalCells = modules + quiet * 2;
+  var cell = boxSize / totalCells;
+  var ops = [
+    'q',
+    '1 1 1 rg',
+    originX.toFixed(2) + ' ' + originY.toFixed(2) + ' ' + boxSize.toFixed(2) + ' ' + boxSize.toFixed(2) + ' re f',
+    '0.07 0.09 0.13 rg'
+  ];
+  for (var r = 0; r < modules; r++) {
+    for (var c = 0; c < modules; c++) {
+      if (mat[r][c] === 1) {
+        var rx = originX + (c + quiet) * cell;
+        // PDF y-axis is bottom-up; row 0 is top of QR
+        var ry = originY + (totalCells - 1 - (r + quiet)) * cell;
+        ops.push(rx.toFixed(2) + ' ' + ry.toFixed(2) + ' ' + cell.toFixed(2) + ' ' + cell.toFixed(2) + ' re f');
+      }
+    }
+  }
+  ops.push('Q');
+  return ops.join('\n');
+}
+
 function shareBillAsPdf(payId) {
   var rawRec = customerPaymentsList.find(function(p) { return p.payId === payId; });
   if (!rawRec) return;
@@ -2941,6 +2987,8 @@ function shareBillAsPdf(payId) {
   var bankName = bankInfo.bankName || 'State Bank of India';
   var accNum = bankInfo.accNum || '00000000000';
   var upiId = rec.agentUpi || bankInfo.agentUpi || (rec.agentPhone ? (rec.agentPhone + '@ybl') : 'radheyenterprises@ybl');
+  var qrBillDetails = buildBillQrDetailsText(rec, bankName, accNum, upiId);
+  var qrVectorOps = buildPdfQrVectorOps(qrBillDetails, 305, 118, 92);
 
   function pdfSafe(str) {
     return String(str || '')
@@ -2960,7 +3008,7 @@ function shareBillAsPdf(payId) {
     '1 0 0 1 165 788 Tm',
     '(' + pdfSafe(compAddr + (compEmail ? (' | ' + compEmail) : '')) + ') Tj',
     '1 0 0 1 185 775 Tm',
-    '(' + pdfSafe('State Name : Uttar Pradesh, Code : 09' + (gstNum ? (' | GSTIN/UIN : ' + gstNum) : '')) + ') Tj',
+    '(' + pdfSafe('State Name : Uttar Pradesh, Code : 09' + (gstNum ? (' | GSTIN/UIN : ' + gstNum) : '') + (rec.udyamNumber ? (' | Udyam : ' + rec.udyamNumber) : '')) + ') Tj',
     '/F1 11 Tf',
     '1 0 0 1 242 752 Tm',
     '(PAYMENT VOUCHER) Tj',
@@ -2997,6 +3045,10 @@ function shareBillAsPdf(payId) {
     '(' + pdfSafe('A/c No.: ' + accNum) + ') Tj',
     '1 0 0 1 52 135 Tm',
     '(' + pdfSafe('UPI ID: ' + upiId) + ') Tj',
+    '/F1 8 Tf',
+    '1 0 0 1 305 107 Tm',
+    '(Scan QR for Bill Details) Tj',
+    '/F1 10 Tf',
     '1 0 0 1 425 96 Tm',
     '(' + pdfSafe('for ' + companyName) + ') Tj',
     '1 0 0 1 425 72 Tm',
@@ -3004,7 +3056,8 @@ function shareBillAsPdf(payId) {
     '/F1 8.5 Tf',
     '1 0 0 1 42 54 Tm',
     '(Computer Generated Voucher) Tj',
-    'ET'
+    'ET',
+    qrVectorOps
   ].join('\n');
 
   var encoder = new TextEncoder();
