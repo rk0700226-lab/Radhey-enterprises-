@@ -2978,8 +2978,7 @@ function buildBillHtml(rawRec) {
         '<span>Total</span>' +
         '<span>' + amtFmt + '</span>' +
       '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:6px 6px 2px;flex-wrap:wrap;">' +
-        '<span style="text-align:left;font-size:11.5px;color:#374151;font-weight:600;">' + compAddr + '</span>' +
+      '<div style="display:flex;justify-content:flex-end;align-items:flex-start;gap:12px;padding:6px 6px 2px;flex-wrap:wrap;">' +
         '<span style="text-align:right;font-size:12px;color:#111827;font-weight:800;">INR ' + amountToWordsIndian(amtNum) + '</span>' +
       '</div>' +
     '</div>' +
@@ -3163,8 +3162,6 @@ function shareBillAsPdf(payId) {
     '1 0 0 1 52 135 Tm',
     '(' + pdfSafe('UPI ID: ' + upiId) + ') Tj',
     '/F1 9 Tf',
-    '1 0 0 1 42 340 Tm',
-    '(' + pdfSafe(compAddr) + ') Tj',
     '1 0 0 1 335 340 Tm',
     '(' + pdfSafe(wordsStr) + ') Tj',
     '1 0 0 1 42 42 Tm',
