@@ -593,6 +593,20 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
             <input type="text" id="mrUpiId" required placeholder="Profile UPI" oninput="refreshLiveMrQr()">
           </label>
 
+          <div class="full" style="background:#f8fafc;border:1px solid #cbd6e3;border-radius:10px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="color:var(--navy);">➕ Extra Items & Add Payment</strong>
+              <button type="button" class="btn" onclick="addMrBillItemRow()" style="padding:6px 12px;font-size:12px;">+ Add Item</button>
+            </div>
+            <div id="mrExtraItemsList"></div>
+            <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd6e3;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+              <label style="flex:1;min-width:170px;margin:0;">Add Payment (₹)
+                <input type="number" id="mrAddPaymentInput" min="0" step="0.01" placeholder="Payment amount (₹)" style="margin-top:4px;">
+              </label>
+              <button type="button" class="btn green" onclick="applyMrAddedPaymentToAmount()" style="padding:10px 14px;white-space:nowrap;">➕ Add Payment</button>
+            </div>
+          </div>
+
           <div id="mrCustomerLookupCard" class="full" style="background:#eef6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;">
             <span class="small muted">Customer Number ya Booking Code dalte hi customer details yahan show honge.</span>
           </div>
@@ -1375,6 +1389,7 @@ function adminAddPaymentToAgent(e) {
     amount: amt,
     status: 'Complete',
     date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    items: mrExtraItems.filter(function(it) { return (it.name || '').trim() !== '' || Number(it.price || 0) > 0; }),
     createdAt: Date.now()
   };
 
@@ -2838,61 +2853,74 @@ function buildBillHtml(rawRec) {
   var custName = rec.customerName || 'Customer';
   var custPhone = rec.customerPhone || '-';
   var custAddr = rec.customerAddress || '-';
+  var agentIdStr = rec.agentId || '-';
   var amtNum = Number(rec.amount || 0);
   var amtFmt = '₹ ' + amtNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   var payMode = rec.mode || 'Online / UPI';
   var compSign = rec.companySign || companyName;
-  var refCode = bkCode !== '-' ? bkCode : (rec.agentId || 'REF-01');
   var bankInfo = safeGet('radhey_bank_' + (rec.agentId || 'AG-101')) || {};
   var bankName = bankInfo.bankName || 'State Bank of India';
   var accNum = bankInfo.accNum || '00000000000';
   var upiId = rec.agentUpi || bankInfo.agentUpi || (rec.agentPhone ? (rec.agentPhone + '@ybl') : 'radheyenterprises@ybl');
-  var qrPayload = 'upi://pay?pa=' + encodeURIComponent(upiId) + '&pn=' + encodeURIComponent(companyName) + '&tn=' + encodeURIComponent(rec.payId) + '&cu=INR' + (amtNum > 0 ? '&am=' + amtNum : '');
+  var qrBillDetails = buildBillQrDetailsText(rec, bankName, accNum, upiId);
 
   setTimeout(renderVoucherQrCanvases, 30);
 
   return '<div id="printableBillCard_' + rec.payId + '" class="a4-invoice-sheet">' +
     '<div>' +
-      '<div class="pv-header-center">' +
-        '<div class="pv-comp-name">' + companyName + '</div>' +
+      '<div style="text-align:center;padding-bottom:10px;border-bottom:2px solid #111827;">' +
+        '<div style="font-size:24px;font-weight:900;color:#111827;line-height:1.2;">' + companyName + '</div>' +
         '<div class="pv-comp-sub">' + compAddr + compEmail + '<br>State Name : Uttar Pradesh, Code : 09' + gstLine + '</div>' +
-        '<div class="pv-doc-title">PAYMENT VOUCHER</div>' +
+        '<div class="pv-doc-title">PAYMENT INVOICE</div>' +
       '</div>' +
-      '<div class="pv-meta-grid">' +
-        '<div class="pv-meta-col">' +
-          '<div><span class="pv-meta-label">No.</span> <b>' + rec.payId + '</b></div>' +
-          '<div><span class="pv-meta-label">Ref.</span> ' + refCode + '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 4px;border-bottom:1.5px solid #1f2937;font-size:12.5px;">' +
+        '<div style="line-height:1.65;">' +
+          '<div><b>Agent ID:</b> ' + agentIdStr + '</div>' +
+          '<div><b>Invoice No.:</b> ' + rec.payId + ' • <b>Booking:</b> ' + bkCode + '</div>' +
         '</div>' +
-        '<div class="pv-meta-col">' +
-          '<div><span class="pv-meta-label">Dated</span> <b>' + (rec.date || '') + '</b></div>' +
-          '<div><span class="pv-meta-label">Mode</span> ' + payMode + '</div>' +
+        '<div style="text-align:right;line-height:1.65;">' +
+          '<div><b>Date:</b> ' + (rec.date || '') + '</div>' +
+          '<div><b>Payment Mode:</b> ' + payMode + '</div>' +
         '</div>' +
       '</div>' +
-      '<table class="pv-main-table">' +
-        '<thead>' +
-          '<tr>' +
-            '<th>Particulars</th>' +
-            '<th class="pv-amt-col">Amount</th>' +
-          '</tr>' +
-        '</thead>' +
-        '<tbody>' +
-          '<tr>' +
-            '<td class="pv-part-cell">' +
-              '<b>' + custName + '</b><br>' +
-              'Mobile: ' + custPhone + ' • Address: ' + custAddr + '<br>' +
-              'Service: ' + bookingOption + (rec.agentId ? (' • Agent: ' + (rec.agentName || rec.agentId) + ' (' + rec.agentId + ')') : '') + '<br>' +
-              'Payment Mode: ' + payMode +
-              '<div class="pv-words-box">' +
-                'Amount (in words) :<br>' +
-                '<b>INR ' + amountToWordsIndian(amtNum) + '</b>' +
-              '</div>' +
-            '</td>' +
-            '<td class="pv-amt-cell pv-amt-col">' + amtFmt + '</td>' +
-          '</tr>' +
-        '</tbody>' +
-      '</table>' +
-      '<div class="pv-narration-row">' +
-        '<b>Narration:</b> Being payment received against ' + bookingOption + ' (' + bkCode + ') dated ' + (rec.date || '') + '.' +
+      '<div style="padding:10px 4px;border-bottom:1.5px solid #1f2937;font-size:12.5px;line-height:1.6;">' +
+        '<div style="font-weight:800;color:#111827;">Customer Details</div>' +
+        '<div><b>Name:</b> ' + custName + ' • <b>Mobile:</b> ' + custPhone + '</div>' +
+        '<div><b>Address:</b> ' + custAddr + '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 6px;border-bottom:1.5px solid #1f2937;font-weight:800;font-size:13.5px;">' +
+        '<div style="text-align:left;">' +
+          '<div>' + bookingOption + '</div>' +
+          (Array.isArray(rec.items) && rec.items.length > 0
+            ? rec.items.map(function(it) {
+                var iPrice = Number(it.price || 0);
+                return '<div style="font-size:12px;font-weight:700;margin-top:4px;">• ' + (it.name || 'Extra Item') + ' — ₹ ' + iPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>';
+              }).join('')
+            : '') +
+        '</div>' +
+        '<div style="text-align:right;">' +
+          '<div>Price / Amount</div>' +
+          '<div>' + amtFmt + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 6px;border-bottom:1.5px solid #1f2937;flex-wrap:wrap;">' +
+        '<div style="font-size:12px;line-height:1.55;">' +
+          '<div><b>Amount:</b></div>' +
+          '<div><b>' + amtFmt + '</b></div>' +
+          '<div style="margin-top:6px;"><b>INR ' + amountToWordsIndian(amtNum) + '</b></div>' +
+        '</div>' +
+        '<div class="pv-qr-wrap">' +
+          '<canvas width="88" height="88" data-upi-qr="' + encodeURIComponent(qrBillDetails) + '"></canvas>' +
+          '<div style="font-size:10px;color:#374151;margin-top:3px;">Scan for Bill Details</div>' +
+        '</div>' +
+        '<div style="text-align:right;font-size:13.5px;font-weight:800;">' +
+          '<div>Total Amount</div>' +
+          '<div>' + amtFmt + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 6px;border-bottom:1.5px solid #111827;font-size:13.5px;font-weight:800;">' +
+        '<span>Total</span>' +
+        '<span>' + amtFmt + '</span>' +
       '</div>' +
     '</div>' +
     '<div>' +
@@ -2904,14 +2932,14 @@ function buildBillHtml(rawRec) {
           'UPI ID: ' + upiId +
         '</div>' +
         '<div class="pv-qr-wrap">' +
-          '<canvas width="84" height="84" data-upi-qr="' + encodeURIComponent(qrPayload) + '"></canvas>' +
+          '<canvas width="84" height="84" data-upi-qr="' + encodeURIComponent(qrBillDetails) + '"></canvas>' +
         '</div>' +
       '</div>' +
       '<div class="pv-sign-row">' +
         '<div>for <b>' + companyName + '</b><br><br>Authorised Signatory (' + compSign + ')</div>' +
       '</div>' +
       '<div class="pv-bottom-bar">' +
-        '<span>Computer Generated Voucher</span>' +
+        '<span>Computer Generated Invoice</span>' +
         '<span class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn" onclick="shareBillAsPdf(\'' + rec.payId + '\')">📄 Share / Save A4 PDF</button>' +
           '<button type="button" class="btn secondary" onclick="window.print()">🖨️ Print A4</button>' +
@@ -2919,50 +2947,6 @@ function buildBillHtml(rawRec) {
       '</div>' +
     '</div>' +
   '</div>';
-}
-
-function buildBillQrDetailsText(rec, bankName, accNum, upiId) {
-  var amtNum = Number(rec.amount || 0);
-  var lines = [
-    'Bill No: ' + (rec.payId || '-'),
-    'Booking No: ' + (rec.bookingCode || '-'),
-    'Date: ' + (rec.date || '-'),
-    'Company: ' + (rec.companyName || 'Radhey Enterprises') + (rec.gstNumber ? (' | GST: ' + rec.gstNumber) : '') + (rec.udyamNumber ? (' | Udyam: ' + rec.udyamNumber) : ''),
-    'Customer: ' + (rec.customerName || 'Customer') + ' (' + (rec.customerPhone || '-') + ')',
-    'Address: ' + (rec.customerAddress || '-'),
-    'Service: ' + (rec.bookingOption || 'Service Booking'),
-    'Mode: ' + (rec.mode || 'Online / UPI'),
-    'Amount: Rs. ' + amtNum.toFixed(2),
-    'UPI ID: ' + (upiId || '-'),
-    'Bank: ' + (bankName || '-') + ' | A/c: ' + (accNum || '-')
-  ];
-  return lines.join('\n');
-}
-
-function buildPdfQrVectorOps(qrPayload, originX, originY, boxSize) {
-  var mat = buildStandardQrMatrix(qrPayload);
-  var modules = mat.length;
-  var quiet = 2;
-  var totalCells = modules + quiet * 2;
-  var cell = boxSize / totalCells;
-  var ops = [
-    'q',
-    '1 1 1 rg',
-    originX.toFixed(2) + ' ' + originY.toFixed(2) + ' ' + boxSize.toFixed(2) + ' ' + boxSize.toFixed(2) + ' re f',
-    '0.07 0.09 0.13 rg'
-  ];
-  for (var r = 0; r < modules; r++) {
-    for (var c = 0; c < modules; c++) {
-      if (mat[r][c] === 1) {
-        var rx = originX + (c + quiet) * cell;
-        // PDF y-axis is bottom-up; row 0 is top of QR
-        var ry = originY + (totalCells - 1 - (r + quiet)) * cell;
-        ops.push(rx.toFixed(2) + ' ' + ry.toFixed(2) + ' ' + cell.toFixed(2) + ' ' + cell.toFixed(2) + ' re f');
-      }
-    }
-  }
-  ops.push('Q');
-  return ops.join('\n');
 }
 
 function shareBillAsPdf(payId) {
@@ -2977,6 +2961,7 @@ function shareBillAsPdf(payId) {
   var custName = rec.customerName || 'Customer';
   var custPhone = rec.customerPhone || '-';
   var custAddr = rec.customerAddress || '-';
+  var agentIdStr = rec.agentId || '-';
   var compAddr = rec.companyAddress || 'Munderakala, Maharajganj, UP (273303)';
   var compEmail = rec.companyEmail || '';
   var payMode = rec.mode || 'Online / UPI';
@@ -2988,7 +2973,7 @@ function shareBillAsPdf(payId) {
   var accNum = bankInfo.accNum || '00000000000';
   var upiId = rec.agentUpi || bankInfo.agentUpi || (rec.agentPhone ? (rec.agentPhone + '@ybl') : 'radheyenterprises@ybl');
   var qrBillDetails = buildBillQrDetailsText(rec, bankName, accNum, upiId);
-  var qrVectorOps = buildPdfQrVectorOps(qrBillDetails, 305, 118, 92);
+  var qrVectorOps = buildPdfQrVectorOps(qrBillDetails, 250, 395, 92);
 
   function pdfSafe(str) {
     return String(str || '')
@@ -2998,45 +2983,67 @@ function shareBillAsPdf(payId) {
       .replace(/\)/g, '\\)');
   }
 
+  var lineOps = [
+    '0.07 0.09 0.13 RG',
+    '1.5 w',
+    '42 782 m 553 782 l S',
+    '1 w',
+    '42 695 m 553 695 l S',
+    '42 622 m 553 622 l S',
+    '42 556 m 553 556 l S',
+    '42 384 m 553 384 l S',
+    '1.5 w',
+    '42 354 m 553 354 l S'
+  ].join('\n');
+
   var textOps = [
     '0.07 0.09 0.13 rg',
     'BT',
-    '/F1 13 Tf',
-    '1 0 0 1 185 802 Tm',
+    '/F1 18 Tf',
+    '1 0 0 1 175 790 Tm',
     '(' + pdfSafe(companyName) + ') Tj',
-    '/F1 9 Tf',
-    '1 0 0 1 165 788 Tm',
-    '(' + pdfSafe(compAddr + (compEmail ? (' | ' + compEmail) : '')) + ') Tj',
-    '1 0 0 1 185 775 Tm',
-    '(' + pdfSafe('State Name : Uttar Pradesh, Code : 09' + (gstNum ? (' | GSTIN/UIN : ' + gstNum) : '') + (rec.udyamNumber ? (' | Udyam : ' + rec.udyamNumber) : '')) + ') Tj',
     '/F1 11 Tf',
-    '1 0 0 1 242 752 Tm',
-    '(PAYMENT VOUCHER) Tj',
+    '1 0 0 1 242 764 Tm',
+    '(PAYMENT INVOICE) Tj',
     '/F1 10 Tf',
+    '1 0 0 1 430 742 Tm',
+    '(' + pdfSafe('Date: ' + (rec.date || '')) + ') Tj',
+    '1 0 0 1 430 726 Tm',
+    '(' + pdfSafe('Payment Mode: ' + payMode) + ') Tj',
+    '1 0 0 1 430 710 Tm',
+    '(' + pdfSafe('Agent ID: ' + agentIdStr) + ') Tj',
     '1 0 0 1 42 726 Tm',
-    '(' + pdfSafe('No. : ' + rec.payId + '          Dated : ' + (rec.date || '')) + ') Tj',
-    '1 0 0 1 42 711 Tm',
-    '(' + pdfSafe('Ref. : ' + bkCode + '          Mode : ' + payMode) + ') Tj',
-    '1 0 0 1 42 682 Tm',
-    '(Particulars                                                                  Amount) Tj',
-    '/F1 10 Tf',
+    '(' + pdfSafe('Invoice No.: ' + rec.payId + ' | Booking: ' + bkCode) + ') Tj',
+    '1 0 0 1 42 676 Tm',
+    '(Customer Details) Tj',
+    '/F1 9.5 Tf',
     '1 0 0 1 42 660 Tm',
-    '(' + pdfSafe(custName + ' (' + custPhone + ')') + ') Tj',
-    '1 0 0 1 465 660 Tm',
+    '(' + pdfSafe('Name: ' + custName + ' | Mobile: ' + custPhone) + ') Tj',
+    '1 0 0 1 42 644 Tm',
+    '(' + pdfSafe('Address: ' + custAddr) + ') Tj',
+    '/F1 11 Tf',
+    '1 0 0 1 42 596 Tm',
+    '(' + pdfSafe(bookingOption) + ') Tj',
+    '1 0 0 1 445 604 Tm',
+    '(Amount) Tj',
+    '1 0 0 1 445 588 Tm',
+    '(' + pdfSafe(amtStr) + ') Tj',
+    '/F1 10 Tf',
+    '1 0 0 1 42 528 Tm',
+    '(Amount) Tj',
+    '1 0 0 1 42 512 Tm',
+    '(' + pdfSafe(amtStr) + ') Tj',
+    '/F1 11 Tf',
+    '1 0 0 1 435 528 Tm',
+    '(Total Amount) Tj',
+    '1 0 0 1 435 512 Tm',
+    '(' + pdfSafe(amtStr) + ') Tj',
+    '/F1 11 Tf',
+    '1 0 0 1 42 364 Tm',
+    '(Total) Tj',
+    '1 0 0 1 465 364 Tm',
     '(' + pdfSafe(amtStr) + ') Tj',
     '/F1 9.5 Tf',
-    '1 0 0 1 42 645 Tm',
-    '(' + pdfSafe('Address: ' + custAddr) + ') Tj',
-    '1 0 0 1 42 631 Tm',
-    '(' + pdfSafe('Service: ' + bookingOption + ' | Mode: ' + payMode) + ') Tj',
-    '1 0 0 1 42 540 Tm',
-    '(Amount (in words) :) Tj',
-    '/F1 10 Tf',
-    '1 0 0 1 42 526 Tm',
-    '(' + pdfSafe(wordsStr) + ') Tj',
-    '/F1 9.5 Tf',
-    '1 0 0 1 42 496 Tm',
-    '(' + pdfSafe('Narration: Being payment received against ' + bookingOption + ' (' + bkCode + ') dated ' + (rec.date || '') + '.') + ') Tj',
     '1 0 0 1 52 175 Tm',
     '(Company\'s Bank Details) Tj',
     '1 0 0 1 52 161 Tm',
@@ -3045,9 +3052,11 @@ function shareBillAsPdf(payId) {
     '(' + pdfSafe('A/c No.: ' + accNum) + ') Tj',
     '1 0 0 1 52 135 Tm',
     '(' + pdfSafe('UPI ID: ' + upiId) + ') Tj',
-    '/F1 8 Tf',
-    '1 0 0 1 305 107 Tm',
-    '(Scan QR for Bill Details) Tj',
+    '/F1 9 Tf',
+    '1 0 0 1 42 290 Tm',
+    '(' + pdfSafe(compAddr + (compEmail ? (' | ' + compEmail) : '') + (gstNum ? (' | GST: ' + gstNum) : '') + (rec.udyamNumber ? (' | Udyam: ' + rec.udyamNumber) : '')) + ') Tj',
+    '1 0 0 1 42 275 Tm',
+    '(' + pdfSafe(wordsStr) + ') Tj',
     '/F1 10 Tf',
     '1 0 0 1 425 96 Tm',
     '(' + pdfSafe('for ' + companyName) + ') Tj',
@@ -3055,8 +3064,9 @@ function shareBillAsPdf(payId) {
     '(Authorised Signatory) Tj',
     '/F1 8.5 Tf',
     '1 0 0 1 42 54 Tm',
-    '(Computer Generated Voucher) Tj',
+    '(Computer Generated Invoice) Tj',
     'ET',
+    lineOps,
     qrVectorOps
   ].join('\n');
 
@@ -3113,7 +3123,7 @@ function shareBillAsPdf(payId) {
   if (!opened) {
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'Payment_Voucher_' + rec.payId + '.pdf';
+    a.download = 'Payment_Invoice_' + rec.payId + '.pdf';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -3154,6 +3164,70 @@ function closeGeneratedBill() {
     box.classList.add('hidden');
     box.innerHTML = '';
   }
+}
+
+var mrExtraItems = [];
+
+function renderMrExtraItemsList() {
+  var box = document.getElementById('mrExtraItemsList');
+  if (!box) return;
+  if (!mrExtraItems || mrExtraItems.length === 0) {
+    box.innerHTML = '<div class="small muted">Koi extra item add nahi hai. Item add karne ke liye <b>+ Add Item</b> dabayein.</div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < mrExtraItems.length; i++) {
+    var it = mrExtraItems[i];
+    html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">' +
+      '<input type="text" placeholder="Item name" value="' + encodeURIComponent(it.name || '') + '" oninput="updateMrItemField(' + i + ', \'name\', this.value)" style="margin-top:0;flex:2;min-width:150px;">' +
+      '<input type="number" min="0" step="0.01" placeholder="Price (₹)" value="' + (it.price !== undefined && it.price !== '' ? it.price : '') + '" oninput="updateMrItemField(' + i + ', \'price\', this.value)" style="margin-top:0;flex:1;min-width:110px;">' +
+      '<button type="button" class="btn red" onclick="removeMrItemRow(' + i + ')" style="padding:8px 10px;font-size:12px;">✕</button>' +
+    '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function addMrBillItemRow() {
+  mrExtraItems.push({ name: '', price: '' });
+  renderMrExtraItemsList();
+}
+
+function updateMrItemField(idx, field, val) {
+  if (!mrExtraItems[idx]) return;
+  if (field === 'name') { try { val = decodeURIComponent(val); } catch(e) {} }
+  if (field === 'price') {
+    mrExtraItems[idx].price = val === '' ? '' : Number(val);
+  } else {
+    mrExtraItems[idx].name = val;
+  }
+}
+
+function removeMrItemRow(idx) {
+  mrExtraItems.splice(idx, 1);
+  renderMrExtraItemsList();
+  recalculateMrTotalAmount(0);
+}
+
+function recalculateMrTotalAmount(extraAddedPay) {
+  var itemsSum = 0;
+  for (var i = 0; i < mrExtraItems.length; i++) {
+    var p = Number(mrExtraItems[i].price || 0);
+    if (!isNaN(p) && p > 0) itemsSum += p;
+  }
+  var addP = Number(extraAddedPay || 0);
+  var total = itemsSum + (isNaN(addP) ? 0 : addP);
+  var amtInp = document.getElementById('mrAmount');
+  if (amtInp) {
+    amtInp.value = total > 0 ? total.toFixed(2).replace(/\.00$/, '') : '';
+  }
+  if (typeof refreshLiveMrQr === 'function') refreshLiveMrQr();
+}
+
+function applyMrAddedPaymentToAmount() {
+  var addInp = document.getElementById('mrAddPaymentInput');
+  var addVal = addInp ? Number(addInp.value || 0) : 0;
+  recalculateMrTotalAmount(addVal);
+  if (addInp) addInp.value = '';
 }
 
 function createAgentMoneyReceivedBill(e) {
@@ -3213,6 +3287,9 @@ function createAgentMoneyReceivedBill(e) {
 
   document.getElementById('mrLookupInput').value = '';
   document.getElementById('mrAmount').value = '';
+  if (document.getElementById('mrAddPaymentInput')) document.getElementById('mrAddPaymentInput').value = '';
+  mrExtraItems = [];
+  renderMrExtraItemsList();
   matchedMrCustomer = null;
   document.getElementById('mrCustomerLookupCard').innerHTML = '<span class="small muted">Customer Number ya Booking Code dalte hi customer details yahan show honge.</span>';
   refreshLiveMrQr();
@@ -4282,6 +4359,7 @@ function openAgentPanel() {
     renderJobsForAgent();
     renderAgentPortalReviews();
     renderAgentWalletAndPayments();
+    renderMrExtraItemsList();
     prefillMoneyReceivedAgentInfo();
     refreshLiveMrQr();
   } else {
@@ -4337,6 +4415,7 @@ function loginAgent(e) {
   renderJobsForAgent();
   renderAgentPortalReviews();
   renderAgentWalletAndPayments();
+  renderMrExtraItemsList();
   prefillMoneyReceivedAgentInfo();
   refreshLiveMrQr();
 }
@@ -4952,8 +5031,17 @@ function saveBankSetup(e) {
   alert('✅ Bank Account aur Agent UPI (' + newUpi + ') save ho gaya hai! Ab customer ko yahi UPI show hoga.');
 }
 
-renderCustomerReviewsAndRatings();
-updateSelectedAgentUpi();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    renderCustomerReviewsAndRatings();
+    renderMrExtraItemsList();
+    updateSelectedAgentUpi();
+  });
+} else {
+  renderCustomerReviewsAndRatings();
+  renderMrExtraItemsList();
+  updateSelectedAgentUpi();
+}
 
 function updatePanelLiveClocks() {
   var nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
