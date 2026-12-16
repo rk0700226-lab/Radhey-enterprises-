@@ -587,7 +587,10 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
             <input type="text" id="mrLookupInput" required placeholder="Customer Number ya Booking Code (e.g. BK-1001) dalein" oninput="lookupCustomerForMr(); refreshLiveMrQr();">
           </label>
           <label>Amount (₹) *
-            <input type="number" id="mrAmount" min="1" step="0.01" required placeholder="e.g. 500" oninput="refreshLiveMrQr()">
+            <input type="number" id="mrAmount" min="1" step="0.01" readonly required placeholder="0" style="background:#f1f5f9;font-weight:800;">
+          </label>
+          <label>Base Amount (₹)
+            <input type="number" id="mrBaseAmount" min="0" step="0.01" placeholder="e.g. 500" oninput="recalculateMrTotalAmount()">
           </label>
           <label>UPI ID *
             <input type="text" id="mrUpiId" required placeholder="Profile UPI" oninput="refreshLiveMrQr()">
@@ -1215,7 +1218,7 @@ var adminBillSettings = safeGet('radhey_admin_bill_settings') || {
   defaultCustomerName: "",
   companySign: "Radhey Enterprises",
   companyEmail: "",
-  companyAddress: "Munderakala, Maharajganj, UP (273303)",
+  companyAddress: "Maharajganj Uttar Pradesh (IN)",
   customerSign: "",
   defaultCustomerAddress: ""
 };
@@ -1578,7 +1581,7 @@ function getEffectiveBillRecord(rec) {
   }
   merged.companySign = ov.companySign || (adminBillSettings && adminBillSettings.companySign) || 'Radhey Enterprises';
   merged.companyEmail = ov.companyEmail || (adminBillSettings && adminBillSettings.companyEmail) || '';
-  merged.companyAddress = ov.companyAddress || (adminBillSettings && adminBillSettings.companyAddress) || 'Munderakala, Maharajganj, UP (273303)';
+  merged.companyAddress = ov.companyAddress || (adminBillSettings && adminBillSettings.companyAddress) || 'Maharajganj Uttar Pradesh (IN)';
   merged.customerSign = ov.customerSign || (adminBillSettings && adminBillSettings.customerSign) || '';
   if (!ov.customerAddress && adminBillSettings && adminBillSettings.defaultCustomerAddress) {
     merged.customerAddress = adminBillSettings.defaultCustomerAddress;
@@ -1665,7 +1668,7 @@ function openEditBillTemplateModal() {
     '<label>1. Payment (₹)<input type="number" step="0.01" name="defaultPayment" value="' + (adminBillSettings.defaultPayment || '') + '" placeholder="Payment amount (₹)"></label>' +
     '<label>3. Company Sign<input name="companySign" value="' + (adminBillSettings.companySign || 'Radhey Enterprises') + '" placeholder="Company Sign"></label>' +
     '<label>4. Company Email ID<input type="email" name="companyEmail" value="' + (adminBillSettings.companyEmail || '') + '" placeholder="e.g. radheyenterprises@gmail.com"></label>' +
-    '<label>5. Company Address<input name="companyAddress" value="' + (adminBillSettings.companyAddress || 'Munderakala, Maharajganj, UP (273303)') + '" placeholder="Company Address"></label>' +
+    '<label>5. Company Address<input name="companyAddress" value="' + (adminBillSettings.companyAddress || 'Maharajganj Uttar Pradesh (IN)') + '" placeholder="Company Address"></label>' +
     '<label>Company Name *<input name="companyName" value="' + (adminBillSettings.companyName || 'Radhey Enterprises') + '" required></label>' +
     '<label>GST Number<input name="gstNumber" value="' + (adminBillSettings.gstNumber || '') + '" placeholder="e.g. 09ABCDE1234F1Z5" style="text-transform:uppercase"></label>' +
     '<button type="submit" class="btn green">💾 Save Bill Edit</button>';
@@ -1683,7 +1686,7 @@ function openEditBillModal(payId) {
     '<label>1. Payment (₹) *<input type="number" step="0.01" name="amount" value="' + Number(rec.amount || 0) + '" required></label>' +
     '<label>3. Company Sign *<input name="companySign" value="' + (rec.companySign || 'Radhey Enterprises') + '" required></label>' +
     '<label>4. Company Email ID<input type="email" name="companyEmail" value="' + (rec.companyEmail || '') + '" placeholder="e.g. radheyenterprises@gmail.com"></label>' +
-    '<label>5. Company Address *<input name="companyAddress" value="' + (rec.companyAddress || 'Munderakala, Maharajganj, UP (273303)') + '" required></label>' +
+    '<label>5. Company Address *<input name="companyAddress" value="' + (rec.companyAddress || 'Maharajganj Uttar Pradesh (IN)') + '" required></label>' +
     '<label>Company Name *<input name="companyName" value="' + (rec.companyName || 'Radhey Enterprises') + '" required></label>' +
     '<label>GST Number<input name="gstNumber" value="' + (rec.gstNumber || '') + '" placeholder="GST Number" style="text-transform:uppercase"></label>' +
     '<label>Booking Option *<input name="bookingOption" value="' + (rec.bookingOption || 'Service Booking') + '" required></label>' +
@@ -2877,6 +2880,8 @@ function buildPdfQrVectorOps(text, xLeft, yBottom, boxSize) {
   return ops.join('\n');
 }
 
+var BILL_SMALL_LOGO_SRC = 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20120%20120%27%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2760%27%20r%3D%2755%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23102b46%27%20stroke-width%3D%276%27/%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2760%27%20r%3D%2747%27%20fill%3D%27none%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%273%27/%3E%3Cpolygon%20points%3D%2760%2C20%2026%2C46%2034%2C46%2034%2C74%2086%2C74%2086%2C46%2094%2C46%27%20fill%3D%27%23102b46%27/%3E%3Crect%20x%3D%2753%27%20y%3D%2744%27%20width%3D%2714%27%20height%3D%2714%27%20fill%3D%27%23ffffff%27/%3E%3Cline%20x1%3D%2760%27%20y1%3D%2744%27%20x2%3D%2760%27%20y2%3D%2758%27%20stroke%3D%27%23102b46%27%20stroke-width%3D%272%27/%3E%3Cline%20x1%3D%2753%27%20y1%3D%2751%27%20x2%3D%2767%27%20y2%3D%2751%27%20stroke%3D%27%23102b46%27%20stroke-width%3D%272%27/%3E%3Ctext%20x%3D%2760%27%20y%3D%2772%27%20text-anchor%3D%27middle%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2715%27%20font-weight%3D%27900%27%20font-style%3D%27italic%27%20fill%3D%27%23102b46%27%3ERadhey%3C/text%3E%3Ctext%20x%3D%2760%27%20y%3D%2786%27%20text-anchor%3D%27middle%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2711%27%20font-weight%3D%27800%27%20font-style%3D%27italic%27%20fill%3D%27%23dc2626%27%3EEnterprises%3C/text%3E%3C/svg%3E';
+
 function buildBillHtml(rawRec) {
   var rec = getEffectiveBillRecord(rawRec) || rawRec;
   var companyName = rec.companyName || 'Radhey Enterprises';
@@ -2884,7 +2889,7 @@ function buildBillHtml(rawRec) {
   var bkCode = rec.bookingCode || '-';
   var gstLine = (rec.gstNumber ? ('<br>GSTIN/UIN : ' + rec.gstNumber) : '') + (rec.udyamNumber ? ('<br>Udyam Reg. No. : ' + rec.udyamNumber) : '');
   var compEmail = rec.companyEmail ? (' • ' + rec.companyEmail) : '';
-  var compAddr = rec.companyAddress || 'Munderakala, Maharajganj, UP (273303)';
+  var compAddr = rec.companyAddress || 'Maharajganj Uttar Pradesh (IN)';
   var custName = rec.customerName || 'Customer';
   var custPhone = rec.customerPhone || '-';
   var custAddr = rec.customerAddress || '-';
@@ -2903,8 +2908,9 @@ function buildBillHtml(rawRec) {
 
   return '<div id="printableBillCard_' + rec.payId + '" class="a4-invoice-sheet">' +
     '<div>' +
-      '<div style="text-align:center;padding-bottom:10px;border-bottom:2px solid #111827;">' +
-        '<div style="font-size:24px;font-weight:900;color:#111827;line-height:1.2;">' + companyName + '</div>' +
+      '<div style="position:relative;text-align:center;padding-bottom:10px;border-bottom:2px solid #111827;">' +
+        '<img src="' + BILL_SMALL_LOGO_SRC + '" alt="Logo" style="position:absolute;left:2px;top:0;width:44px;height:44px;object-fit:contain;">' +
+        '<div style="font-size:24px;font-weight:900;color:#111827;line-height:1.2;padding-left:50px;padding-right:50px;">' + companyName + '</div>' +
         '<div class="pv-comp-sub">' + compAddr + compEmail + '<br>State Name : Uttar Pradesh, Code : 09' + gstLine + '</div>' +
         '<div class="pv-doc-title">PAYMENT INVOICE</div>' +
       '</div>' +
@@ -2929,7 +2935,10 @@ function buildBillHtml(rawRec) {
           (Array.isArray(rec.items) && rec.items.length > 0
             ? rec.items.map(function(it) {
                 var iPrice = Number(it.price || 0);
-                return '<div style="font-size:12px;font-weight:700;margin-top:4px;">• ' + escAttr(it.name || 'Item') + ' — ₹ ' + iPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>';
+                return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px;font-weight:700;margin-top:6px;padding-top:4px;border-top:1px dashed #cbd6e3;">' +
+                  '<span style="text-align:left;">' + escAttr(it.name || 'Item') + '</span>' +
+                  '<span style="text-align:right;white-space:nowrap;">₹ ' + iPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</span>' +
+                '</div>';
               }).join('')
             : '') +
         '</div>' +
@@ -2942,7 +2951,6 @@ function buildBillHtml(rawRec) {
         '<div style="font-size:12px;line-height:1.55;">' +
           '<div><b>Amount:</b></div>' +
           '<div><b>' + amtFmt + '</b></div>' +
-          '<div style="margin-top:6px;"><b>INR ' + amountToWordsIndian(amtNum) + '</b></div>' +
         '</div>' +
         '<div class="pv-qr-wrap">' +
           '<canvas width="88" height="88" data-upi-qr="' + encodeURIComponent(qrBillDetails) + '"></canvas>' +
@@ -2951,6 +2959,7 @@ function buildBillHtml(rawRec) {
         '<div style="text-align:right;font-size:13.5px;font-weight:800;">' +
           '<div>Total Amount</div>' +
           '<div>' + amtFmt + '</div>' +
+          '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #1f2937;font-size:12px;font-weight:800;">INR ' + amountToWordsIndian(amtNum) + '</div>' +
         '</div>' +
       '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 6px;border-bottom:1.5px solid #111827;font-size:13.5px;font-weight:800;">' +
@@ -2997,7 +3006,7 @@ function shareBillAsPdf(payId) {
   var custPhone = rec.customerPhone || '-';
   var custAddr = rec.customerAddress || '-';
   var agentIdStr = rec.agentId || '-';
-  var compAddr = rec.companyAddress || 'Munderakala, Maharajganj, UP (273303)';
+  var compAddr = rec.companyAddress || 'Maharajganj Uttar Pradesh (IN)';
   var compEmail = rec.companyEmail || '';
   var payMode = rec.mode || 'Online / UPI';
   var amtNum = Number(rec.amount || 0);
@@ -3026,6 +3035,7 @@ function shareBillAsPdf(payId) {
     '42 695 m 553 695 l S',
     '42 622 m 553 622 l S',
     '42 556 m 553 556 l S',
+    '42 496 m 553 496 l S',
     '42 384 m 553 384 l S',
     '1.5 w',
     '42 354 m 553 354 l S'
@@ -3090,7 +3100,7 @@ function shareBillAsPdf(payId) {
     '/F1 9 Tf',
     '1 0 0 1 42 290 Tm',
     '(' + pdfSafe(compAddr + (compEmail ? (' | ' + compEmail) : '') + (gstNum ? (' | GST: ' + gstNum) : '') + (rec.udyamNumber ? (' | Udyam: ' + rec.udyamNumber) : '')) + ') Tj',
-    '1 0 0 1 42 275 Tm',
+    '1 0 0 1 335 504 Tm',
     '(' + pdfSafe(wordsStr) + ') Tj',
     '/F1 10 Tf',
     '1 0 0 1 425 96 Tm',
@@ -3258,14 +3268,20 @@ function removeMrItemRow(idx) {
 }
 
 function recalculateMrTotalAmount() {
+  var baseInp = document.getElementById('mrBaseAmount');
+  var baseVal = baseInp ? Number(baseInp.value || 0) : 0;
+  if (isNaN(baseVal) || baseVal < 0) baseVal = 0;
+
   var itemsSum = 0;
   for (var i = 0; i < mrExtraItems.length; i++) {
     var p = Number(mrExtraItems[i].price || 0);
     if (!isNaN(p) && p > 0) itemsSum += p;
   }
+
+  var total = baseVal + itemsSum;
   var amtInp = document.getElementById('mrAmount');
-  if (amtInp && itemsSum > 0) {
-    amtInp.value = itemsSum.toFixed(2).replace(/\.00$/, '');
+  if (amtInp) {
+    amtInp.value = total > 0 ? total.toFixed(2).replace(/\.00$/, '') : '';
   }
   if (typeof refreshLiveMrQr === 'function') refreshLiveMrQr();
 }
@@ -3299,7 +3315,7 @@ function createAgentMoneyReceivedBill(e) {
     gstNumber: (adminBillSettings && adminBillSettings.gstNumber) || '',
     companySign: (adminBillSettings && adminBillSettings.companySign) || 'Radhey Enterprises',
     companyEmail: (adminBillSettings && adminBillSettings.companyEmail) || '',
-    companyAddress: (adminBillSettings && adminBillSettings.companyAddress) || 'Munderakala, Maharajganj, UP (273303)',
+    companyAddress: (adminBillSettings && adminBillSettings.companyAddress) || 'Maharajganj Uttar Pradesh (IN)',
     customerSign: (adminBillSettings && adminBillSettings.customerSign) || '',
     bookingOption: (adminBillSettings && adminBillSettings.bookingOption) ? adminBillSettings.bookingOption : (matchedMrCustomer.service || 'Service Booking'),
     bookingCode: matchedMrCustomer.bookingCode,
@@ -3326,11 +3342,11 @@ function createAgentMoneyReceivedBill(e) {
   if (isFirebaseLive && db) db.collection('customer_payments').doc(payObj.payId).set(payObj);
 
   showGeneratedBill(payObj);
-  shareBillAsPdf(payObj.payId);
   renderAgentWalletAndPayments();
   if (isAdminLoggedIn) renderAdminDashboard();
 
   document.getElementById('mrLookupInput').value = '';
+  if (document.getElementById('mrBaseAmount')) document.getElementById('mrBaseAmount').value = '';
   document.getElementById('mrAmount').value = '';
   mrExtraItems = [];
   renderMrExtraItemsList();
@@ -4279,7 +4295,7 @@ function saveAdminEdit(e) {
       defaultCustomerName: (adminBillSettings && adminBillSettings.defaultCustomerName) || '',
       companySign: f.companySign.value.trim() || 'Radhey Enterprises',
       companyEmail: f.companyEmail.value.trim(),
-      companyAddress: f.companyAddress.value.trim() || 'Munderakala, Maharajganj, UP (273303)',
+      companyAddress: f.companyAddress.value.trim() || 'Maharajganj Uttar Pradesh (IN)',
       customerSign: (adminBillSettings && adminBillSettings.customerSign) || '',
       defaultCustomerAddress: (adminBillSettings && adminBillSettings.defaultCustomerAddress) || ''
     };
@@ -4300,7 +4316,7 @@ function saveAdminEdit(e) {
       customerAddress: existingRec.customerAddress || '',
       companySign: f.companySign.value.trim() || 'Radhey Enterprises',
       companyEmail: f.companyEmail.value.trim(),
-      companyAddress: f.companyAddress.value.trim() || 'Munderakala, Maharajganj, UP (273303)',
+      companyAddress: f.companyAddress.value.trim() || 'Maharajganj Uttar Pradesh (IN)',
       customerSign: existingRec.customerSign || '',
       agentUpi: f.agentUpi.value.trim(),
       amount: Number(f.amount.value || 0)
