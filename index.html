@@ -2899,8 +2899,8 @@ function buildBillHtml(rawRec) {
   var payMode = rec.mode || 'Online / UPI';
   var compSign = rec.companySign || companyName;
   var bankInfo = safeGet('radhey_bank_' + (rec.agentId || 'AG-101')) || {};
-  var bankName = bankInfo.bankName || 'State Bank of India';
-  var accNum = bankInfo.accNum || '00000000000';
+  var bankName = 'Union Bank of India';
+  var accNum = '534602010073654';
   var upiId = rec.agentUpi || bankInfo.agentUpi || (rec.agentPhone ? (rec.agentPhone + '@ybl') : 'radheyenterprises@ybl');
   var qrBillDetails = buildBillQrDetailsText(rec, bankName, accNum, upiId);
 
@@ -2929,29 +2929,35 @@ function buildBillHtml(rawRec) {
         '<div><b>Name:</b> ' + custName + ' • <b>Mobile:</b> ' + custPhone + '</div>' +
         '<div><b>Address:</b> ' + custAddr + '</div>' +
       '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 6px;border-bottom:1.5px solid #1f2937;font-weight:800;font-size:13.5px;">' +
-        '<div style="text-align:left;">' +
-          '<div>' + bookingOption + '</div>' +
-          (Array.isArray(rec.items) && rec.items.length > 0
-            ? rec.items.map(function(it) {
-                var iPrice = Number(it.price || 0);
-                return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px;font-weight:700;margin-top:6px;padding-top:4px;border-top:1px dashed #cbd6e3;">' +
-                  '<span style="text-align:left;">' + escAttr(it.name || 'Item') + '</span>' +
-                  '<span style="text-align:right;white-space:nowrap;">₹ ' + iPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</span>' +
-                '</div>';
-              }).join('')
-            : '') +
+      '<div style="padding:12px 6px;border-bottom:1.5px solid #1f2937;font-weight:800;font-size:13.5px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid #cbd6e3;margin-bottom:6px;">' +
+          '<span>Item Description</span>' +
+          '<span>Price / Amount</span>' +
         '</div>' +
-        '<div style="text-align:right;">' +
-          '<div>Price / Amount</div>' +
-          '<div>' + amtFmt + '</div>' +
-        '</div>' +
+        (function() {
+          var rows = [];
+          var hasItems = Array.isArray(rec.items) && rec.items.length > 0;
+          var basePart = (rec.baseAmount !== undefined && rec.baseAmount !== null)
+            ? Number(rec.baseAmount || 0)
+            : (hasItems ? Math.max(0, amtNum - rec.items.reduce(function(acc, x) { return acc + Number(x.price || 0); }, 0)) : amtNum);
+          if (!hasItems || basePart > 0) {
+            rows.push({ name: bookingOption, price: basePart > 0 ? basePart : amtNum });
+          }
+          if (hasItems) {
+            for (var idx = 0; idx < rec.items.length; idx++) {
+              rows.push({ name: rec.items[idx].name || 'Item', price: Number(rec.items[idx].price || 0) });
+            }
+          }
+          return rows.map(function(r, i) {
+            var pFmt = '₹ ' + Number(r.price || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;font-weight:700;padding:5px 0;' + (i > 0 ? 'border-top:1px dashed #e2e8f0;' : '') + '">' +
+              '<span style="text-align:left;">' + (i + 1) + '. ' + escAttr(r.name) + '</span>' +
+              '<span style="text-align:right;white-space:nowrap;">' + pFmt + '</span>' +
+            '</div>';
+          }).join('');
+        })() +
       '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 6px;border-bottom:1.5px solid #1f2937;flex-wrap:wrap;">' +
-        '<div style="font-size:12px;line-height:1.55;">' +
-          '<div><b>Amount:</b></div>' +
-          '<div><b>' + amtFmt + '</b></div>' +
-        '</div>' +
         '<div class="pv-qr-wrap">' +
           '<canvas width="88" height="88" data-upi-qr="' + encodeURIComponent(qrBillDetails) + '"></canvas>' +
           '<div style="font-size:10px;color:#374151;margin-top:3px;">Scan for Bill Details</div>' +
@@ -2980,10 +2986,16 @@ function buildBillHtml(rawRec) {
         '</div>' +
       '</div>' +
       '<div class="pv-sign-row">' +
-        '<div>for <b>' + companyName + '</b><br><br>Authorised Signatory (' + compSign + ')</div>' +
+        '<div style="display:inline-flex;flex-direction:column;align-items:flex-end;">' +
+          '<div>for <b>' + companyName + '</b></div>' +
+          '<div style="margin:6px 0;padding:5px 10px;border:2px solid #1e3a8a;border-radius:50%;color:#1e3a8a;font-size:10px;font-weight:900;line-height:1.2;text-align:center;transform:rotate(-8deg);">' +
+            escAttr(companyName).toUpperCase() + '<br><span style="font-size:8.5px;color:#b91c1c;">AUTHORISED STAMP</span>' +
+          '</div>' +
+          '<div>Authorised Signatory (' + compSign + ')</div>' +
+        '</div>' +
       '</div>' +
       '<div class="pv-bottom-bar">' +
-        '<span>Computer Generated Invoice</span>' +
+        '<span>Company generate</span>' +
         '<span class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn" onclick="shareBillAsPdf(\'' + rec.payId + '\')">📄 Share / Save A4 PDF</button>' +
           '<button type="button" class="btn secondary" onclick="window.print()">🖨️ Print A4</button>' +
@@ -3013,11 +3025,11 @@ function shareBillAsPdf(payId) {
   var amtStr = 'Rs. ' + amtNum.toFixed(2);
   var wordsStr = 'INR ' + amountToWordsIndian(amtNum);
   var bankInfo = safeGet('radhey_bank_' + (rec.agentId || 'AG-101')) || {};
-  var bankName = bankInfo.bankName || 'State Bank of India';
-  var accNum = bankInfo.accNum || '00000000000';
+  var bankName = 'Union Bank of India';
+  var accNum = '534602010073654';
   var upiId = rec.agentUpi || bankInfo.agentUpi || (rec.agentPhone ? (rec.agentPhone + '@ybl') : 'radheyenterprises@ybl');
   var qrBillDetails = buildBillQrDetailsText(rec, bankName, accNum, upiId);
-  var qrVectorOps = buildPdfQrVectorOps(qrBillDetails, 250, 395, 92);
+  var qrVectorOps = buildPdfQrVectorOps(qrBillDetails, 42, 395, 92);
 
   function pdfSafe(str) {
     return String(str || '')
@@ -3066,18 +3078,35 @@ function shareBillAsPdf(payId) {
     '(' + pdfSafe('Name: ' + custName + ' | Mobile: ' + custPhone) + ') Tj',
     '1 0 0 1 42 644 Tm',
     '(' + pdfSafe('Address: ' + custAddr) + ') Tj',
-    '/F1 11 Tf',
-    '1 0 0 1 42 596 Tm',
-    '(' + pdfSafe(bookingOption) + ') Tj',
-    '1 0 0 1 445 604 Tm',
-    '(Amount) Tj',
-    '1 0 0 1 445 588 Tm',
-    '(' + pdfSafe(amtStr) + ') Tj',
-    '/F1 10 Tf',
-    '1 0 0 1 42 528 Tm',
-    '(Amount) Tj',
-    '1 0 0 1 42 512 Tm',
-    '(' + pdfSafe(amtStr) + ') Tj',
+    '/F1 10.5 Tf',
+    (function() {
+      var pdfRows = [];
+      var hasIt = Array.isArray(rec.items) && rec.items.length > 0;
+      var baseP = (rec.baseAmount !== undefined && rec.baseAmount !== null)
+        ? Number(rec.baseAmount || 0)
+        : (hasIt ? Math.max(0, amtNum - rec.items.reduce(function(acc, x) { return acc + Number(x.price || 0); }, 0)) : amtNum);
+      if (!hasIt || baseP > 0) {
+        pdfRows.push({ name: bookingOption, price: baseP > 0 ? baseP : amtNum });
+      }
+      if (hasIt) {
+        for (var j = 0; j < rec.items.length; j++) {
+          pdfRows.push({ name: rec.items[j].name || 'Item', price: Number(rec.items[j].price || 0) });
+        }
+      }
+      var opsOut = [];
+      for (var k = 0; k < pdfRows.length; k++) {
+        var yPos = 606 - (k * 14);
+        if (yPos < 562) break;
+        var rowLabel = (k + 1) + '. ' + pdfRows[k].name;
+        var rowPrice = 'Rs. ' + Number(pdfRows[k].price || 0).toFixed(2);
+        opsOut.push('1 0 0 1 42 ' + yPos + ' Tm');
+        opsOut.push('(' + pdfSafe(rowLabel) + ') Tj');
+        opsOut.push('1 0 0 1 455 ' + yPos + ' Tm');
+        opsOut.push('(' + pdfSafe(rowPrice) + ') Tj');
+      }
+      return opsOut.join('\n');
+    })(),
+
     '/F1 11 Tf',
     '1 0 0 1 435 528 Tm',
     '(Total Amount) Tj',
@@ -3103,13 +3132,17 @@ function shareBillAsPdf(payId) {
     '1 0 0 1 335 504 Tm',
     '(' + pdfSafe(wordsStr) + ') Tj',
     '/F1 10 Tf',
-    '1 0 0 1 425 96 Tm',
+    '1 0 0 1 425 112 Tm',
     '(' + pdfSafe('for ' + companyName) + ') Tj',
-    '1 0 0 1 425 72 Tm',
+    '/F1 8.5 Tf',
+    '1 0 0 1 430 92 Tm',
+    '(AUTHORISED STAMP) Tj',
+    '/F1 10 Tf',
+    '1 0 0 1 425 70 Tm',
     '(Authorised Signatory) Tj',
     '/F1 8.5 Tf',
     '1 0 0 1 42 54 Tm',
-    '(Computer Generated Invoice) Tj',
+    '(Company generate) Tj',
     'ET',
     lineOps,
     qrVectorOps
@@ -3291,6 +3324,9 @@ function createAgentMoneyReceivedBill(e) {
   if (!loggedInAgent) return;
 
   lookupCustomerForMr();
+  recalculateMrTotalAmount();
+  var baseAmtVal = Number((document.getElementById('mrBaseAmount') && document.getElementById('mrBaseAmount').value) || 0);
+  if (isNaN(baseAmtVal) || baseAmtVal < 0) baseAmtVal = 0;
   var amt = Number(document.getElementById('mrAmount').value);
   var upi = document.getElementById('mrUpiId').value.trim();
 
@@ -3333,6 +3369,7 @@ function createAgentMoneyReceivedBill(e) {
     createdAt: Date.now()
   };
 
+  payObj.baseAmount = baseAmtVal;
   payObj.items = mrExtraItems.filter(function(it) {
     return String(it.name || '').trim() !== '' || Number(it.price || 0) > 0;
   });
