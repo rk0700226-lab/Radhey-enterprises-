@@ -595,16 +595,10 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
 
           <div class="full" style="background:#f8fafc;border:1px solid #cbd6e3;border-radius:10px;padding:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <strong style="color:var(--navy);">➕ Extra Items & Add Payment</strong>
+              <strong style="color:var(--navy);">➕ Extra Items</strong>
               <button type="button" class="btn" onclick="addMrBillItemRow()" style="padding:6px 12px;font-size:12px;">+ Add Item</button>
             </div>
             <div id="mrExtraItemsList"></div>
-            <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd6e3;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
-              <label style="flex:1;min-width:170px;margin:0;">Add Payment (₹)
-                <input type="number" id="mrAddPaymentInput" min="0" step="0.01" placeholder="Payment amount (₹)" style="margin-top:4px;">
-              </label>
-              <button type="button" class="btn green" onclick="applyMrAddedPaymentToAmount()" style="padding:10px 14px;white-space:nowrap;">➕ Add Payment</button>
-            </div>
           </div>
 
           <div id="mrCustomerLookupCard" class="full" style="background:#eef6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;">
@@ -2842,6 +2836,47 @@ function renderVoucherQrCanvases() {
   }
 }
 
+function buildBillQrDetailsText(rec, bankName, accNum, upiId) {
+  var parts = [
+    'Company: ' + (rec.companyName || 'Radhey Enterprises'),
+    'Invoice: ' + (rec.payId || '-'),
+    'Booking: ' + (rec.bookingCode || '-'),
+    'Customer: ' + (rec.customerName || '-') + ' (' + (rec.customerPhone || '-') + ')',
+    'Amount: Rs.' + Number(rec.amount || 0).toFixed(2),
+    'Mode: ' + (rec.mode || 'Online'),
+    'UPI: ' + (upiId || '-'),
+    'Bank: ' + (bankName || '-') + ' A/c:' + (accNum || '-')
+  ];
+  return parts.join(' | ');
+}
+
+function buildPdfQrVectorOps(text, xLeft, yBottom, boxSize) {
+  var qrMat = buildStandardQrMatrix(text);
+  var n = qrMat.length;
+  var quiet = 2;
+  var total = n + quiet * 2;
+  var cell = boxSize / total;
+  var ops = [
+    'q',
+    '1 1 1 rg',
+    xLeft + ' ' + yBottom + ' ' + boxSize + ' ' + boxSize + ' re f',
+    '0.07 0.09 0.13 rg'
+  ];
+  for (var r = 0; r < n; r++) {
+    for (var c = 0; c < n; c++) {
+      if (qrMat[r][c] === 1) {
+        var rx = (xLeft + (c + quiet) * cell).toFixed(2);
+        // PDF y-axis goes bottom-up; row 0 is at top of box
+        var ry = (yBottom + boxSize - (r + quiet + 1) * cell).toFixed(2);
+        var rw = (cell + 0.15).toFixed(2);
+        ops.push(rx + ' ' + ry + ' ' + rw + ' ' + rw + ' re f');
+      }
+    }
+  }
+  ops.push('Q');
+  return ops.join('\n');
+}
+
 function buildBillHtml(rawRec) {
   var rec = getEffectiveBillRecord(rawRec) || rawRec;
   var companyName = rec.companyName || 'Radhey Enterprises';
@@ -2894,7 +2929,7 @@ function buildBillHtml(rawRec) {
           (Array.isArray(rec.items) && rec.items.length > 0
             ? rec.items.map(function(it) {
                 var iPrice = Number(it.price || 0);
-                return '<div style="font-size:12px;font-weight:700;margin-top:4px;">• ' + (it.name || 'Extra Item') + ' — ₹ ' + iPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>';
+                return '<div style="font-size:12px;font-weight:700;margin-top:4px;">• ' + escAttr(it.name || 'Item') + ' — ₹ ' + iPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>';
               }).join('')
             : '') +
         '</div>' +
@@ -3128,6 +3163,12 @@ function shareBillAsPdf(payId) {
     a.click();
     document.body.removeChild(a);
   }
+  try {
+    var pdfFile = new File([finalPdf], 'Payment_Invoice_' + rec.payId + '.pdf', { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      navigator.share({ files: [pdfFile], title: 'Payment Invoice ' + rec.payId }).catch(function() {});
+    }
+  } catch (eShare) {}
   setTimeout(function() { URL.revokeObjectURL(url); }, 15000);
 }
 
@@ -3168,18 +3209,26 @@ function closeGeneratedBill() {
 
 var mrExtraItems = [];
 
+function escAttr(str) {
+  var s = String(str || '');
+  s = s.split('&').join('&amp;');
+  s = s.split('"').join('&quot;');
+  s = s.split('<').join('&lt;');
+  return s;
+}
+
 function renderMrExtraItemsList() {
   var box = document.getElementById('mrExtraItemsList');
   if (!box) return;
   if (!mrExtraItems || mrExtraItems.length === 0) {
-    box.innerHTML = '<div class="small muted">Koi extra item add nahi hai. Item add karne ke liye <b>+ Add Item</b> dabayein.</div>';
+    box.innerHTML = '<div class="small muted">Item add karne ke liye <b>+ Add Item</b> dabayein.</div>';
     return;
   }
   var html = '';
   for (var i = 0; i < mrExtraItems.length; i++) {
     var it = mrExtraItems[i];
     html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">' +
-      '<input type="text" placeholder="Item name" value="' + encodeURIComponent(it.name || '') + '" oninput="updateMrItemField(' + i + ', \'name\', this.value)" style="margin-top:0;flex:2;min-width:150px;">' +
+      '<input type="text" placeholder="Item name" value="' + escAttr(it.name || '') + '" oninput="updateMrItemField(' + i + ', \'name\', this.value)" style="margin-top:0;flex:2;min-width:150px;">' +
       '<input type="number" min="0" step="0.01" placeholder="Price (₹)" value="' + (it.price !== undefined && it.price !== '' ? it.price : '') + '" oninput="updateMrItemField(' + i + ', \'price\', this.value)" style="margin-top:0;flex:1;min-width:110px;">' +
       '<button type="button" class="btn red" onclick="removeMrItemRow(' + i + ')" style="padding:8px 10px;font-size:12px;">✕</button>' +
     '</div>';
@@ -3194,9 +3243,9 @@ function addMrBillItemRow() {
 
 function updateMrItemField(idx, field, val) {
   if (!mrExtraItems[idx]) return;
-  if (field === 'name') { try { val = decodeURIComponent(val); } catch(e) {} }
   if (field === 'price') {
     mrExtraItems[idx].price = val === '' ? '' : Number(val);
+    recalculateMrTotalAmount();
   } else {
     mrExtraItems[idx].name = val;
   }
@@ -3205,29 +3254,20 @@ function updateMrItemField(idx, field, val) {
 function removeMrItemRow(idx) {
   mrExtraItems.splice(idx, 1);
   renderMrExtraItemsList();
-  recalculateMrTotalAmount(0);
+  recalculateMrTotalAmount();
 }
 
-function recalculateMrTotalAmount(extraAddedPay) {
+function recalculateMrTotalAmount() {
   var itemsSum = 0;
   for (var i = 0; i < mrExtraItems.length; i++) {
     var p = Number(mrExtraItems[i].price || 0);
     if (!isNaN(p) && p > 0) itemsSum += p;
   }
-  var addP = Number(extraAddedPay || 0);
-  var total = itemsSum + (isNaN(addP) ? 0 : addP);
   var amtInp = document.getElementById('mrAmount');
-  if (amtInp) {
-    amtInp.value = total > 0 ? total.toFixed(2).replace(/\.00$/, '') : '';
+  if (amtInp && itemsSum > 0) {
+    amtInp.value = itemsSum.toFixed(2).replace(/\.00$/, '');
   }
   if (typeof refreshLiveMrQr === 'function') refreshLiveMrQr();
-}
-
-function applyMrAddedPaymentToAmount() {
-  var addInp = document.getElementById('mrAddPaymentInput');
-  var addVal = addInp ? Number(addInp.value || 0) : 0;
-  recalculateMrTotalAmount(addVal);
-  if (addInp) addInp.value = '';
 }
 
 function createAgentMoneyReceivedBill(e) {
@@ -3277,17 +3317,21 @@ function createAgentMoneyReceivedBill(e) {
     createdAt: Date.now()
   };
 
+  payObj.items = mrExtraItems.filter(function(it) {
+    return String(it.name || '').trim() !== '' || Number(it.price || 0) > 0;
+  });
+
   customerPaymentsList.unshift(payObj);
   safeSet('radhey_customer_payments', customerPaymentsList);
   if (isFirebaseLive && db) db.collection('customer_payments').doc(payObj.payId).set(payObj);
 
   showGeneratedBill(payObj);
+  shareBillAsPdf(payObj.payId);
   renderAgentWalletAndPayments();
   if (isAdminLoggedIn) renderAdminDashboard();
 
   document.getElementById('mrLookupInput').value = '';
   document.getElementById('mrAmount').value = '';
-  if (document.getElementById('mrAddPaymentInput')) document.getElementById('mrAddPaymentInput').value = '';
   mrExtraItems = [];
   renderMrExtraItemsList();
   matchedMrCustomer = null;
