@@ -1217,6 +1217,51 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
       </div>
     </section>
 
+    <!-- ADMIN CREATE AGENT ID + ID CARD PDF + WHATSAPP -->
+    <section class="wrap" id="adminCreateAgentSection" style="padding-bottom:0;">
+      <h2>🆔 Create Agent ID (ID Card PDF & WhatsApp)</h2>
+      <div class="card" style="border-top:4px solid var(--navy);">
+        <p class="small muted" style="margin-top:0;">Admin se Agent ID create aur approve karein — <b>Agent ID, Phone Number, Company Name, Photo aur Company Mohar (Stamp)</b> ke saath ID Card PDF banega aur WhatsApp par details ke saath open/share hoga.</p>
+        <form id="adminCreateAgentForm" onsubmit="adminCreateAgentIdWithCard(event)">
+          <label>Agent ID (Optional — Auto if blank)
+            <input type="text" id="admNewAgentId" placeholder="e.g. AG-105 (auto if empty)">
+          </label>
+          <label>Phone Number *
+            <input type="tel" id="admNewAgentPhone" required inputmode="tel" pattern="[0-9]{10}" maxlength="10" oninput="enforceTenDigitPhone(this)" placeholder="10 digit WhatsApp/Mobile">
+          </label>
+          <label>Agent Name *
+            <input type="text" id="admNewAgentName" required placeholder="Technician / Agent Name">
+          </label>
+          <label>Company Name *
+            <input type="text" id="admNewAgentCompany" required value="Radhey Enterprises" placeholder="Radhey Enterprises">
+          </label>
+          <label>Login Password *
+            <input type="text" id="admNewAgentPass" required minlength="4" value="Radhey@123" placeholder="Login Password">
+          </label>
+          <label>Agent UPI ID
+            <input type="text" id="admNewAgentUpi" placeholder="e.g. 9956892916@ybl">
+          </label>
+          <label>City / Area *
+            <input type="text" id="admNewAgentCity" required value="Maharajganj, UP (273303)" placeholder="Maharajganj, UP (273303)">
+          </label>
+          <label>Services *
+            <input type="text" id="admNewAgentServices" required value="AC, Fridge, Washing Machine, Electrician">
+          </label>
+          <label class="full">📸 Agent Photo Upload (Optional — Default avatar if empty)
+            <input type="file" id="admNewAgentPhotoFile" accept="image/*" onchange="previewAdminCreateAgentPhoto(this)">
+            <div class="preview-box" id="admNewAgentPreviewBox">
+              <img id="admNewAgentPreviewImg" alt="Agent Preview">
+              <span id="admNewAgentPhotoName" class="small"></span>
+            </div>
+          </label>
+          <div class="full" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn green" style="flex:1;min-width:220px;font-size:15px;">✅ Approve, Create ID PDF & Send WhatsApp</button>
+          </div>
+        </form>
+        <div id="adminCreateAgentBanner" class="success-banner hidden" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
     <!-- ID & PASSWORD RESET OPTIONS -->
     <section class="wrap" id="adminPasswordSection">
       <h2>🔄 ID Reset & Password Reset</h2>
@@ -1230,6 +1275,11 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
     </section>
 
   </div>
+</div>
+
+<!-- PUBLIC AGENT QR VERIFICATION MODAL (SCANNED FROM ID CARD QR) -->
+<div id="agentVerifyQrModal" class="modal-backdrop hidden">
+  <div class="modal-card" id="agentVerifyQrModalContent" style="border-top:6px solid var(--green);"></div>
 </div>
 
 <!-- FULL PROFILE MODAL (AGENT & CUSTOMER) -->
@@ -4228,6 +4278,7 @@ function searchByMobileNumber() {
       '</div>' +
       '<div class="job-meta">' +
         '<button type="button" class="btn wa" onclick="sendAgentCredentialsToWhatsApp(\'' + ag.id + '\')">📲 Send ID & Pass on WhatsApp</button>' +
+        '<button type="button" class="btn purple" onclick="sendAgentIdCardToWhatsApp(\'' + ag.id + '\')">🪪 ID Card</button>' +
         '<button type="button" class="btn secondary" onclick="openAgentProfileModal(\'' + ag.id + '\')">👤 Full Profile</button>' +
         '<button type="button" class="btn" onclick="openEditAgentModal(\'' + ag.id + '\')">✏️ Edit Agent</button>' +
         '<button type="button" class="btn red" onclick="deleteApprovedAgent(\'' + ag.id + '\')">🗑️ Delete Agent</button>' +
@@ -4246,6 +4297,7 @@ function searchByMobileNumber() {
       '<span class="small muted">📍 ' + req.city + ' • 📲 UPI: ' + (req.upi || req.phone + '@ybl') + '</span>' +
       '<div class="job-meta">' +
         '<button type="button" class="btn green" onclick="approvePendingAgent(\'' + req.reqId + '\')">✅ Approve & Send on WhatsApp</button>' +
+          '<button type="button" class="btn purple" onclick="sendPendingAgentIdCard(\'' + req.reqId + '\')">🪪 ID Card</button>' +
         '<button type="button" class="btn secondary" onclick="openEditPendingRegModal(\'' + req.reqId + '\')">✏️ Edit</button>' +
       '</div>' +
     '</div>';
@@ -4739,6 +4791,7 @@ function renderAdminDashboard() {
       '</div>' +
       '<div class="job-meta">' +
         '<button type="button" class="btn wa" onclick="sendAgentCredentialsToWhatsApp(\'' + ag.id + '\')">📲 Send ID & Pass on WhatsApp</button>' +
+        '<button type="button" class="btn purple" onclick="sendAgentIdCardToWhatsApp(\'' + ag.id + '\')">🪪 ID Card</button>' +
         '<button type="button" class="btn secondary" onclick="openAgentProfileModal(\'' + ag.id + '\')">👤 Profile & Reviews</button>' +
         '<button type="button" class="btn" onclick="openEditAgentModal(\'' + ag.id + '\')">✏️ Edit Details</button>' +
         blkActionBtn +
@@ -6197,7 +6250,412 @@ function syncFooterPhoneVisibility() {
 var _origOpenCustomer = openCustomerPanel;
 openCustomerPanel = function() {
   _origOpenCustomer();
-  syncFooterPhoneVisibility();
+  var uploadedAdminAgentPhotoBase64 = '';
+
+function previewAdminCreateAgentPhoto(input) {
+  var file = input && input.files && input.files[0];
+  if (!file) return;
+  compressAndReadImage(file, function(compressedDataUrl) {
+    uploadedAdminAgentPhotoBase64 = compressedDataUrl;
+    var img = document.getElementById('admNewAgentPreviewImg');
+    var nm = document.getElementById('admNewAgentPhotoName');
+    var box = document.getElementById('admNewAgentPreviewBox');
+    if (img) img.src = compressedDataUrl;
+    if (nm) nm.textContent = file.name;
+    if (box) box.style.display = 'flex';
+  });
+}
+
+function pdfSafeAscii(str) {
+  return String(str || '')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)');
+}
+
+function getAgentVerifyPortalUrl(agId) {
+  var base = 'https://rk0700226-lab.github.io/Radhey-enterprises-/';
+  return base + '?verifyAgent=' + encodeURIComponent(String(agId || '').trim().toUpperCase());
+}
+
+function generateAgentIdCardPdfBlob(ag) {
+  var compName = ag.companyName || (adminBillSettings && adminBillSettings.companyName) || 'Radhey Enterprises';
+  var agId = ag.id || 'AG-101';
+  var agName = ag.name || 'Agent';
+  var agPhone = ag.phone || '-';
+  var agCity = ag.city || 'Maharajganj, UP (273303)';
+  var agPass = ag.password || 'Radhey@123';
+  var agUpi = ag.upi || (agPhone + '@ybl');
+  var statusTxt = ag.blocked ? 'BLOCKED' : 'APPROVED / ACTIVE';
+  var verifyUrl = getAgentVerifyPortalUrl(agId);
+
+  // Scannable ISO QR code vector inside the ID Card PDF
+  var qrOps = (typeof buildPdfQrVectorOps === 'function')
+    ? buildPdfQrVectorOps(verifyUrl, 392, 566, 78)
+    : '';
+
+  var lines = [
+    'q',
+    '0.06 0.17 0.27 rg',
+    '110 470 375 250 re f',
+    '1 1 1 rg',
+    '110 470 375 250 re S',
+    '0.06 0.17 0.27 RG',
+    '2.5 w',
+    '110 470 375 250 re S',
+    '0.71 0.08 0.12 RG',
+    '1.8 w',
+    '418 525 m 415 538 405 549 390 556 l 372 561 353 563 343 563 333 563 314 561 296 556 281 549 271 538 268 525 271 512 281 501 296 494 314 489 333 487 343 487 353 487 372 489 390 494 405 501 415 512 418 525 l S',
+    '0.12 0.23 0.54 RG',
+    '1.2 w',
+    '410 525 m 407 535 399 544 387 549 372 553 356 555 343 555 330 555 314 553 299 549 287 544 279 535 276 525 279 515 287 506 299 501 314 497 330 495 343 495 356 495 372 497 387 501 399 506 407 515 410 525 l S',
+    '0.85 0.88 0.92 rg',
+    '124 565 86 104 re f',
+    '0.06 0.17 0.27 RG',
+    '1.5 w',
+    '124 565 86 104 re S',
+    'Q',
+    qrOps,
+    'BT',
+    '1 0.71 0.18 rg',
+    '/F1 17 Tf',
+    '1 0 0 1 124 694 Tm',
+    '(' + pdfSafeAscii(compName.toUpperCase()) + ') Tj',
+    '1 1 1 rg',
+    '/F1 9.5 Tf',
+    '1 0 0 1 124 679 Tm',
+    '(OFFICIAL AUTHORISED AGENT ID CARD) Tj',
+    '0.07 0.09 0.13 rg',
+    '/F1 8.5 Tf',
+    '1 0 0 1 144 615 Tm',
+    '(PHOTO) Tj',
+    '/F1 11.5 Tf',
+    '1 0 0 1 222 650 Tm',
+    '(' + pdfSafeAscii('Agent ID: ' + agId) + ') Tj',
+    '/F1 10.5 Tf',
+    '1 0 0 1 222 630 Tm',
+    '(' + pdfSafeAscii('Name: ' + agName) + ') Tj',
+    '/F1 10.5 Tf',
+    '1 0 0 1 222 610 Tm',
+    '(' + pdfSafeAscii('Phone: ' + agPhone) + ') Tj',
+    '/F1 10 Tf',
+    '1 0 0 1 222 590 Tm',
+    '(' + pdfSafeAscii('Company: ' + compName) + ') Tj',
+    '/F1 10 Tf',
+    '1 0 0 1 222 570 Tm',
+    '(' + pdfSafeAscii('Status: ' + statusTxt) + ') Tj',
+    '/F1 7.2 Tf',
+    '1 0 0 1 395 556 Tm',
+    '(SCAN QR TO VERIFY) Tj',
+    '/F1 9 Tf',
+    '1 0 0 1 124 542 Tm',
+    '(' + pdfSafeAscii('City: ' + agCity) + ') Tj',
+    '1 0 0 1 124 524 Tm',
+    '(' + pdfSafeAscii('UPI: ' + agUpi + '  |  Pass: ' + agPass) + ') Tj',
+    '0.71 0.08 0.12 rg',
+    '/F1 8 Tf',
+    '1 0 0 1 292 527 Tm',
+    '(' + pdfSafeAscii(compName.toUpperCase()) + ') Tj',
+    '/F1 7 Tf',
+    '1 0 0 1 300 515 Tm',
+    '(COMPANY MOHAR / STAMP) Tj',
+    '0.07 0.09 0.13 rg',
+    '/F1 7.5 Tf',
+    '1 0 0 1 124 486 Tm',
+    '(' + pdfSafeAscii('Verify: ' + verifyUrl) + ') Tj',
+    'ET'
+  ].join('\n');
+
+  var encoder = new TextEncoder();
+  var streamBytes = encoder.encode(lines);
+  var obj1 = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+  var obj2 = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+  var obj3 = '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n';
+  var obj4 = '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n';
+  var obj5Head = '5 0 obj\n<< /Length ' + streamBytes.length + ' >>\nstream\n';
+  var obj5Tail = '\nendstream\nendobj\n';
+
+  var header = '%PDF-1.4\n';
+  var off1 = encoder.encode(header).length;
+  var off2 = off1 + encoder.encode(obj1).length;
+  var off3 = off2 + encoder.encode(obj2).length;
+  var off4 = off3 + encoder.encode(obj3).length;
+  var off5 = off4 + encoder.encode(obj4).length;
+
+  var bodyBeforeXref = header + obj1 + obj2 + obj3 + obj4 + obj5Head;
+  var bodyBytes = encoder.encode(bodyBeforeXref);
+  var tailBytes = encoder.encode(obj5Tail);
+
+  var fullPrefix = new Uint8Array(bodyBytes.length + streamBytes.length + tailBytes.length);
+  fullPrefix.set(bodyBytes, 0);
+  fullPrefix.set(streamBytes, bodyBytes.length);
+  fullPrefix.set(tailBytes, bodyBytes.length + streamBytes.length);
+
+  var xrefStart = fullPrefix.length;
+  function pad10(n) { var s = String(n); while (s.length < 10) s = '0' + s; return s; }
+  var xref =
+    'xref\n0 6\n' +
+    '0000000000 65535 f \n' +
+    pad10(off1) + ' 00000 n \n' +
+    pad10(off2) + ' 00000 n \n' +
+    pad10(off3) + ' 00000 n \n' +
+    pad10(off4) + ' 00000 n \n' +
+    pad10(off5) + ' 00000 n \n' +
+    'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF';
+
+  var xrefBytes = encoder.encode(xref);
+  var finalPdf = new Uint8Array(fullPrefix.length + xrefBytes.length);
+  finalPdf.set(fullPrefix, 0);
+  finalPdf.set(xrefBytes, fullPrefix.length);
+  return new Blob([finalPdf], { type: 'application/pdf' });
+}
+
+function sendAgentIdCardToWhatsApp(agentId) {
+  var ag = agentsList.find(function(a) { return a.id === agentId; });
+  if (!ag) {
+    alert('❌ Agent record nahi mila.');
+    return;
+  }
+  downloadAndShareAgentIdPdf(ag.id);
+  var verifyUrl = getAgentVerifyPortalUrl(ag.id);
+  var cleanPhone = String(ag.phone || '').replace(/\D/g, '');
+  if (cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
+  var compName = ag.companyName || (adminBillSettings && adminBillSettings.companyName) || 'Radhey Enterprises';
+  var msg =
+    compName + '\n' +
+    'Official Agent ID Card (Approved)\n' +
+    'Agent ID: ' + ag.id + '\n' +
+    'Name: ' + (ag.name || '') + '\n' +
+    'Phone: ' + (ag.phone || '') + '\n' +
+    'Company: ' + compName + '\n' +
+    'Approval: Verified Authorised\n' +
+    'QR Verify Link: ' + verifyUrl;
+  window.open('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+}
+
+function sendPendingAgentIdCard(reqId) {
+  var req = pendingRegistrations.find(function(r) { return r.reqId === reqId; });
+  if (!req) return;
+  if (confirm('ID Card bhejne ke liye pehle is agent ko Approve karna hai? (OK = Approve karke ID Card PDF & WhatsApp bhejein)')) {
+    approvePendingAgent(reqId);
+  }
+}
+
+function openAgentVerifyCardModal(agentIdRaw) {
+  var targetId = String(agentIdRaw || '').trim().toUpperCase();
+  var ag = agentsList.find(function(a) { return String(a.id || '').toUpperCase() === targetId; });
+  var modal = document.getElementById('agentVerifyQrModal');
+  var box = document.getElementById('agentVerifyQrModalContent');
+  if (!modal || !box) return;
+
+  if (!ag) {
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+        '<h3 style="margin:0;color:var(--red);">❌ Agent Not Found</h3>' +
+        '<button type="button" class="btn secondary" onclick="closeAgentVerifyQrModal()" style="padding:4px 10px;">✕</button>' +
+      '</div>' +
+      '<p class="small">Agent ID <b>' + escAttr(targetId) + '</b> company record mein active nahi mili.</p>';
+    modal.classList.remove('hidden');
+    return;
+  }
+
+  var compName = ag.companyName || (adminBillSettings && adminBillSettings.companyName) || 'Radhey Enterprises';
+  var isBlocked = !!ag.blocked;
+  var stHtml = isBlocked
+    ? '<span class="badge red">🚫 BLOCKED / NOT APPROVED</span>'
+    : '<span class="badge">✅ COMPANY APPROVED & VERIFIED</span>';
+  var verifyUrl = getAgentVerifyPortalUrl(ag.id);
+
+  box.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+      '<h3 style="margin:0;color:var(--navy);">🪪 Official Agent Verification</h3>' +
+      '<button type="button" class="btn secondary" onclick="closeAgentVerifyQrModal()" style="padding:4px 10px;">✕</button>' +
+    '</div>' +
+    '<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">' +
+      '<img src="' + (ag.photo || defaultAvatarImg) + '" alt="Agent Photo" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--green);">' +
+      '<div>' +
+        '<div style="margin-bottom:4px;">' + stHtml + '</div>' +
+        '<strong style="font-size:18px;color:var(--navy);">' + escAttr(ag.name) + '</strong><br>' +
+        '<span class="small"><b>Agent ID:</b> ' + escAttr(ag.id) + '</span><br>' +
+        '<span class="small"><b>Phone:</b> ' + escAttr(ag.phone || '-') + '</span><br>' +
+        '<span class="small"><b>Company:</b> ' + escAttr(compName) + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #cbd6e3;border-radius:10px;padding:10px;">' +
+      '<div class="small" style="line-height:1.5;">' +
+        '<b>Services:</b> ' + escAttr(ag.services || '-') + '<br>' +
+        '<b>Area:</b> ' + escAttr(ag.city || '-') + '<br>' +
+        '<span class="muted" style="font-size:11px;">Scan Verified by ' + escAttr(compName) + '</span>' +
+      '</div>' +
+      '<canvas id="publicVerifyQrCanvas" width="82" height="82" style="border:1px solid #cbd6e3;border-radius:6px;"></canvas>' +
+    '</div>';
+
+  modal.classList.remove('hidden');
+  setTimeout(function() {
+    if (typeof drawQrMatrixOnCanvas === 'function') {
+      drawQrMatrixOnCanvas(document.getElementById('publicVerifyQrCanvas'), verifyUrl);
+    }
+  }, 40);
+}
+
+function closeAgentVerifyQrModal() {
+  var modal = document.getElementById('agentVerifyQrModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+(function checkUrlForQrAgentVerify() {
+  try {
+    var params = new URLSearchParams(window.location.search || '');
+    var vId = params.get('verifyAgent');
+    if (vId) {
+      setTimeout(function() { openAgentVerifyCardModal(vId); }, 400);
+    }
+  } catch (e) {}
+})();
+
+function downloadAndShareAgentIdPdf(agentId) {
+  var ag = agentsList.find(function(a) { return a.id === agentId; });
+  if (!ag) return;
+  var blob = generateAgentIdCardPdfBlob(ag);
+  var url = URL.createObjectURL(blob);
+  var fileName = 'Agent_ID_Card_' + ag.id + '.pdf';
+
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  try {
+    var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      navigator.share({
+        files: [pdfFile],
+        title: 'Agent ID Card - ' + ag.id,
+        text: 'Agent ID: ' + ag.id + ' | Name: ' + ag.name + ' | Phone: ' + ag.phone + ' | Company: ' + (ag.companyName || 'Radhey Enterprises')
+      }).catch(function() {});
+    }
+  } catch (e) {}
+
+  setTimeout(function() { URL.revokeObjectURL(url); }, 15000);
+}
+
+function buildAgentApprovedWhatsAppWithDetailsUrl(ag) {
+  var cleanPhone = String(ag.phone || '').replace(/\D/g, '');
+  if (cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
+  var compName = ag.companyName || (adminBillSettings && adminBillSettings.companyName) || 'Radhey Enterprises';
+  var portalLink = 'https://rk0700226-lab.github.io/Radhey-enterprises-/';
+  var msg =
+    compName + '\n' +
+    'ID Approved & Created!\n' +
+    'Agent ID: ' + ag.id + '\n' +
+    'Name: ' + (ag.name || '') + '\n' +
+    'Phone: ' + (ag.phone || '') + '\n' +
+    'Company: ' + compName + '\n' +
+    'Password: ' + (ag.password || 'Radhey@123') + '\n' +
+    'Mohar / Stamp: Verified Authorised\n' +
+    'Portal: ' + portalLink;
+  return 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg);
+}
+
+function adminCreateAgentIdWithCard(e) {
+  e.preventDefault();
+  if (!isAdminLoggedIn) return;
+
+  var rawId = (document.getElementById('admNewAgentId').value || '').trim().toUpperCase();
+  var phone = String(document.getElementById('admNewAgentPhone').value || '').replace(/\D/g, '').slice(0, 10);
+  var name = (document.getElementById('admNewAgentName').value || '').trim();
+  var compName = (document.getElementById('admNewAgentCompany').value || '').trim() || 'Radhey Enterprises';
+  var pass = (document.getElementById('admNewAgentPass').value || '').trim() || 'Radhey@123';
+  var upi = (document.getElementById('admNewAgentUpi').value || '').trim() || (phone + '@ybl');
+  var city = (document.getElementById('admNewAgentCity').value || '').trim() || 'Maharajganj, UP (273303)';
+  var services = (document.getElementById('admNewAgentServices').value || '').trim() || 'AC, Fridge, Washing Machine, Electrician';
+
+  if (phone.length !== 10) {
+    alert('❌ Sahi 10-digit phone number dalein.');
+    return;
+  }
+
+  var agentId = rawId;
+  if (!agentId) {
+    var maxNum = 100;
+    for (var i = 0; i < agentsList.length; i++) {
+      var n = parseInt(String(agentsList[i].id || '').replace('AG-', ''), 10);
+      if (!isNaN(n) && n > maxNum) maxNum = n;
+    }
+    agentId = 'AG-' + (maxNum + 1);
+  }
+
+  var existingIdx = agentsList.findIndex(function(a) { return String(a.id || '').toUpperCase() === agentId; });
+  var agObj = {
+    id: agentId,
+    password: pass,
+    name: name,
+    phone: phone,
+    companyName: compName,
+    upi: upi,
+    city: city,
+    workType: 'All Work',
+    services: services,
+    lastActiveAt: Date.now(),
+    blocked: false,
+    photo: uploadedAdminAgentPhotoBase64 || (existingIdx !== -1 && agentsList[existingIdx].photo) || defaultAvatarImg
+  };
+
+  if (existingIdx !== -1) {
+    agentsList[existingIdx] = agObj;
+  } else {
+    agentsList.push(agObj);
+  }
+  safeSet('radhey_agents_list', agentsList);
+  if (isFirebaseLive && db) db.collection('agents').doc(agentId).set(agObj, { merge: true });
+
+  downloadAndShareAgentIdPdf(agentId);
+  var waUrl = buildAgentApprovedWhatsAppWithDetailsUrl(agObj);
+
+  var banner = document.getElementById('adminCreateAgentBanner');
+  if (banner) {
+    banner.innerHTML =
+      '✅ Agent ID <b>' + agentId + '</b> approved aur create ho gayi hai! ID Card PDF download/share ho rahi hai.<br>' +
+      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<a class="btn wa" href="' + waUrl + '" target="_blank" rel="noopener">📲 Open WhatsApp with Details</a>' +
+        '<button type="button" class="btn" onclick="downloadAndShareAgentIdPdf(\'' + agentId + '\')">📄 Download ID Card PDF</button>' +
+      '</div>';
+    banner.classList.remove('hidden');
+  }
+
+  try { window.open(waUrl, '_blank', 'noopener'); } catch (err) {}
+
+  renderAdminDashboard();
+  renderCustomerReviewsAndRatings();
+  updateSelectedAgentUpi();
+
+  document.getElementById('admNewAgentId').value = '';
+  document.getElementById('admNewAgentPhone').value = '';
+  document.getElementById('admNewAgentName').value = '';
+  uploadedAdminAgentPhotoBase64 = '';
+  var pBox = document.getElementById('admNewAgentPreviewBox');
+  if (pBox) pBox.style.display = 'none';
+}
+
+// Enhance existing approvePendingAgent to also generate & share ID Card PDF + WhatsApp details
+var _origApprovePendingAgent = approvePendingAgent;
+approvePendingAgent = function(reqId) {
+  var req = pendingRegistrations.find(function(r) { return r.reqId === reqId; });
+  _origApprovePendingAgent(reqId);
+  if (req) {
+    var created = agentsList.find(function(a) { return a.phone === req.phone; });
+    if (created) {
+      created.companyName = (adminBillSettings && adminBillSettings.companyName) || 'Radhey Enterprises';
+      safeSet('radhey_agents_list', agentsList);
+      downloadAndShareAgentIdPdf(created.id);
+    }
+  }
+};
+
+syncFooterPhoneVisibility();
 };
 
 var _origOpenAgent = openAgentPanel;
@@ -6217,4 +6675,3 @@ syncFooterPhoneVisibility();
 </script>
 </body>
 </html>
-q
