@@ -1710,9 +1710,13 @@ function populateAdminAgentSelects() {
     else if (agentsList.length > 0) s1.value = agentsList[0].id;
   }
   if (s2) {
-    s2.innerHTML = opts;
-    if (prev2) s2.value = prev2;
-    else if (agentsList.length > 0) s2.value = agentsList[0].id;
+    var allOpt = '<option value="ALL">🌐 All Agent IDs (Sabhi Agents)</option>';
+    s2.innerHTML = allOpt + opts;
+    if (prev2 && (prev2 === 'ALL' || agentsList.some(function(x) { return x.id === prev2; }))) {
+      s2.value = prev2;
+    } else {
+      s2.value = 'ALL';
+    }
     syncAdminPctFormForAgent();
   }
 }
@@ -1802,7 +1806,8 @@ function syncAdminPctFormForAgent() {
   var pctInp = document.getElementById('adminPctValueInput');
   var modeSel = document.getElementById('adminPctMinusMode');
   if (!sel || !pctInp) return;
-  var cfg = adminAgentPercentConfig[sel.value];
+  var key = sel.value === 'ALL' ? (agentsList[0] ? agentsList[0].id : 'ALL') : sel.value;
+  var cfg = adminAgentPercentConfig[sel.value] || adminAgentPercentConfig[key];
   if (cfg) {
     pctInp.value = cfg.pct;
     if (modeSel && cfg.minusMode) modeSel.value = cfg.minusMode;
@@ -1814,28 +1819,37 @@ function syncAdminPctFormForAgent() {
 function adminSaveAmountPercentage(e) {
   e.preventDefault();
   if (!isAdminLoggedIn) return;
-  var agentId = document.getElementById('adminPctAgentSelect').value;
   var pctVal = Number(document.getElementById('adminPctValueInput').value);
   var minusMode = document.getElementById('adminPctMinusMode').value || 'same_pct';
 
-  if (!agentId || isNaN(pctVal)) {
-    alert('❌ Sahi Agent ID aur Percentage dalein.');
+  if (isNaN(pctVal)) {
+    alert('❌ Sahi Percentage dalein.');
     return;
   }
 
-  adminAgentPercentConfig[agentId] = {
+  var cfgObj = {
     pct: pctVal,
     minusMode: minusMode,
     updatedAt: Date.now()
   };
-  safeSet('radhey_admin_pct_config', adminAgentPercentConfig);
+
+  adminAgentPercentConfig['ALL'] = cfgObj;
   if (isFirebaseLive && db) {
-    db.collection('agent_percent_config').doc(agentId).set(adminAgentPercentConfig[agentId]);
+    db.collection('agent_percent_config').doc('ALL').set(cfgObj);
   }
+
+  for (var i = 0; i < agentsList.length; i++) {
+    var aId = agentsList[i].id;
+    adminAgentPercentConfig[aId] = cfgObj;
+    if (isFirebaseLive && db) {
+      db.collection('agent_percent_config').doc(aId).set(cfgObj);
+    }
+  }
+  safeSet('radhey_admin_pct_config', adminAgentPercentConfig);
 
   var banner = document.getElementById('adminPctSavedBanner');
   if (banner) {
-    banner.innerHTML = '✅ Agent <b>' + agentId + '</b> ke liye <b>' + pctVal + '%</b> save ho gaya hai! Agent Panel ke Wallet mein automatic update ho gaya hai.';
+    banner.innerHTML = '✅ <b>All Agent IDs (' + agentsList.length + ')</b> ke liye <b>' + pctVal + '%</b> save ho gaya hai! Ab sabhi Agents ke Wallet mein automatic update ho gaya hai.';
     banner.classList.remove('hidden');
   }
 
@@ -1881,7 +1895,7 @@ function renderAdminPercentageBreakdown() {
 
   var totalReceived = 0;
   for (var i = 0; i < customerPaymentsList.length; i++) {
-    if (customerPaymentsList[i].agentId === agentId) {
+    if (agentId === 'ALL' || customerPaymentsList[i].agentId === agentId) {
       totalReceived += Number(customerPaymentsList[i].amount || 0);
     }
   }
@@ -3797,7 +3811,7 @@ function getAgentWalletBreakdown(agentId) {
     }
   }
 
-  var pctCfg = adminAgentPercentConfig[agentId] || { pct: 0, minusMode: 'same_pct' };
+  var pctCfg = adminAgentPercentConfig[agentId] || adminAgentPercentConfig['ALL'] || { pct: 0, minusMode: 'same_pct' };
   var pctVal = Number(pctCfg.pct || 0);
   var plusAmt = (totalReceived * pctVal) / 100;
   var minusPct = (pctCfg.minusMode === 'zero_minus') ? 0 : Math.abs(pctVal);
