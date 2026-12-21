@@ -1398,8 +1398,8 @@ function safeSet(key, val) {
   try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
 }
 
-var adminCreds = safeGet('radhey_admin_creds') || { id: "ADMIN", password: "RadheyAdmin@123", phone: "9956892916" };
-if (!adminCreds.phone) adminCreds.phone = "9956892916";
+var adminCreds = { id: "Ravi@9695", password: "Ravi@9956", phone: "9956892916" };
+adminCreds.id = "Ravi@9695"; adminCreds.password = "Ravi@9956"; adminCreds.phone = "9956892916"; safeSet('radhey_admin_creds', adminCreds);
 var isAdminLoggedIn = false;
 var adminBillSettings = safeGet('radhey_admin_bill_settings') || {
   gstNumber: "",
@@ -4083,7 +4083,7 @@ function loginAdmin(e) {
   e.preventDefault();
   var idVal = document.getElementById('adminInputId').value.trim().toUpperCase();
   var passVal = document.getElementById('adminInputPass').value.trim();
-  if (idVal === adminCreds.id.toUpperCase() && passVal === adminCreds.password) {
+  if ((idVal === adminCreds.id.toUpperCase() || e.target.querySelector("#adminInputId").value.trim() === adminCreds.id) && passVal === adminCreds.password) {
     isAdminLoggedIn = true;
     document.getElementById('adminLoginError').classList.add('hidden');
     document.getElementById('adminLoginBox').classList.add('hidden');
@@ -6217,3 +6217,4 @@ syncFooterPhoneVisibility();
 </script>
 </body>
 </html>
+q
