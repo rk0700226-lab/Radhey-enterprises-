@@ -169,10 +169,10 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
   <section class="wrap">
     <h2>Hamari Services</h2>
     <div class="grid">
-      <div class="card"><div class="icon">❄️</div><h3>AC Service</h3><p>Installation • Repair • Gas Charging</p></div>
-      <div class="card"><div class="icon">🧊</div><h3>Fridge / Freezer</h3><p>Cooling Issue • Repair • Gas Charging</p></div>
-      <div class="card"><div class="icon">🫧</div><h3>Washing Machine</h3><p>Repair • Spin/Drain Issue • Service</p></div>
-      <div class="card"><div class="icon">⚡</div><h3>Electrician</h3><p>Wiring • Switchboard • Fan & Inverter</p></div>
+      <div class="card stat-box clickable" onclick="openServiceBooking('AC')" style="background:#fff;color:var(--ink);border-color:#cbd6e3;" title="Click karke AC Booking open karein"><div class="icon">❄️</div><h3>AC Service</h3><p class="muted">Installation • Repair • Gas Charging</p></div>
+      <div class="card stat-box clickable" onclick="openServiceBooking('Fridge / Freezer')" style="background:#fff;color:var(--ink);border-color:#cbd6e3;" title="Click karke Fridge / Freezer Booking open karein"><div class="icon">🧊</div><h3>Fridge / Freezer</h3><p class="muted">Cooling Issue • Repair • Gas Charging</p></div>
+      <div class="card stat-box clickable" onclick="openServiceBooking('Washing Machine')" style="background:#fff;color:var(--ink);border-color:#cbd6e3;" title="Click karke Washing Machine Booking open karein"><div class="icon">🫧</div><h3>Washing Machine</h3><p class="muted">Repair • Spin/Drain Issue • Service</p></div>
+      <div class="card stat-box clickable" onclick="openServiceBooking('Electrician')" style="background:#fff;color:var(--ink);border-color:#cbd6e3;" title="Click karke Electrician Booking open karein"><div class="icon">⚡</div><h3>Electrician</h3><p class="muted">Wiring • Switchboard • Fan & Inverter</p></div>
     </div>
   </section>
 
@@ -182,7 +182,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
     <div class="card">
       <form id="bookingForm" onsubmit="submitBooking(event)">
         <label>Customer Name *<input name="name" required placeholder="Apna naam likhein"></label>
-        <label>Mobile Number *<input name="phone" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile"></label>
+        <label>Mobile Number *<input name="phone" required inputmode="tel" pattern="[0-9]{10}" maxlength="10" oninput="enforceTenDigitPhone(this)" placeholder="10 digit mobile"></label>
         <label>Service Category *
           <select name="appliance" required>
             <option value="">Select karein</option>
@@ -290,7 +290,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
       </div>
       <form id="complainForm" onsubmit="submitComplain(event)">
         <label>Customer Name *<input name="cname" required placeholder="Apna naam"></label>
-        <label>Mobile Number *<input name="cphone" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit mobile"></label>
+        <label>Mobile Number *<input name="cphone" required inputmode="tel" pattern="[0-9]{10}" maxlength="10" oninput="enforceTenDigitPhone(this)" placeholder="10 digit mobile"></label>
         <label>Appliance / Service *
           <select name="cservice" required>
             <option value="">Select karein</option>
@@ -326,7 +326,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
 
       <form id="customerPaymentForm" onsubmit="confirmCustomerPayment(event)">
         <label>Customer Number *
-          <input type="tel" id="payCustPhone" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit customer number">
+          <input type="tel" id="payCustPhone" required inputmode="tel" pattern="[0-9]{10}" maxlength="10" oninput="enforceTenDigitPhone(this)" placeholder="10 digit customer number">
         </label>
         <label>Agent Number *
           <input type="text" id="payAgentInput" required placeholder="Agent Number (or Agent ID)" oninput="onCustPayAgentInputChange()">
@@ -497,9 +497,22 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
   <!-- PROTECTED AGENT DASHBOARD -->
   <div id="agentDashboard" class="hidden">
 
-    <div style="max-width:1140px;margin:auto;padding:12px 5% 0;display:flex;justify-content:flex-end;align-items:center;gap:6px;">
+    <div style="max-width:1140px;margin:auto;padding:12px 5% 0;display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn secondary" id="agentNotifBtn" onclick="toggleAgentNotifDrawer()" style="padding:4px 10px;font-size:12px;border-radius:20px;">🔔 Alerts <span id="agentNotifBadge" class="badge red" style="padding:1px 6px;font-size:10px;margin-left:3px;">0</span></button>
       <span id="agentTopCityBadge" class="badge gold" style="font-size:11px;padding:3px 9px;">📍 Maharajganj</span>
       <span id="agentTopLiveTime" class="badge blue" style="font-size:11px;padding:3px 9px;">🕒 --:--:--</span>
+    </div>
+    <div style="max-width:1140px;margin:auto;padding:6px 5% 0;">
+      <div id="agentNotifDrawer" class="card hidden" style="border:2px solid var(--gold);background:#fffbeb;padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <strong style="color:var(--navy);">🔔 New Booking Notifications</strong>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn green" onclick="markAgentNotifsRead()" style="padding:4px 10px;font-size:11px;">✓ Mark Read</button>
+            <button type="button" class="btn secondary" onclick="toggleAgentNotifDrawer()" style="padding:4px 10px;font-size:11px;">✕ Close</button>
+          </div>
+        </div>
+        <div id="agentNotifList" class="small">Abhi koi nayi booking notification nahi hai.</div>
+      </div>
     </div>
 
     <section class="wrap" style="padding-bottom:0;padding-top:8px;">
@@ -1328,6 +1341,136 @@ var reviewsList = safeGet('radhey_reviews_list') || [
 ];
 
 var jobsList = safeGet('radhey_jobs') || [];
+var agentSeenJobIds = safeGet('radhey_agent_seen_jobs') || {};
+var agentNotificationsList = safeGet('radhey_agent_notifs') || [];
+var hasInitializedJobsSnapshot = false;
+
+function playBookingBeep() {
+  try {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    var ctx = new AudioCtx();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    gain.gain.value = 0.08;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(function() { osc.stop(); ctx.close(); }, 220);
+  } catch (e) {}
+}
+
+function requestBrowserNotifPermission() {
+  try {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(function() {});
+    }
+  } catch (e) {}
+}
+
+function pushAgentBookingNotification(jobObj) {
+  if (!jobObj || !jobObj.bookingId) return;
+  if (agentSeenJobIds[jobObj.bookingId]) return;
+  agentSeenJobIds[jobObj.bookingId] = true;
+  safeSet('radhey_agent_seen_jobs', agentSeenJobIds);
+
+  var nItem = {
+    id: 'NTF-' + jobObj.bookingId + '-' + Date.now(),
+    bookingId: jobObj.bookingId,
+    name: jobObj.name || 'Customer',
+    phone: jobObj.phone || '',
+    service: jobObj.service || 'Booking',
+    address: jobObj.address || '',
+    assignedAgentId: jobObj.assignedAgentId || '',
+    time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+    read: false
+  };
+  agentNotificationsList.unshift(nItem);
+  if (agentNotificationsList.length > 50) agentNotificationsList.length = 50;
+  safeSet('radhey_agent_notifs', agentNotificationsList);
+
+  if (loggedInAgent && isJobForAgentId(jobObj, loggedInAgent)) {
+    var agSpokenName = (loggedInAgent.name || loggedInAgent.id || '').replace(/\(.*?\)/g, '').trim();
+    var spokenText = 'Sir ' + agSpokenName + ' booking alert';
+    playBookingBeep();
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        var utter = new SpeechSynthesisUtterance(spokenText);
+        utter.lang = 'en-IN';
+        utter.rate = 0.95;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (e) {}
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Sir ' + agSpokenName + ' Booking Alert (' + jobObj.bookingId + ')', {
+          body: (jobObj.name || 'Customer') + ' • ' + (jobObj.service || '') + ' • ' + (jobObj.address || '')
+        });
+      }
+    } catch (e) {}
+  }
+}
+
+function isJobForAgentId(j, ag) {
+  if (!j || !ag) return false;
+  var agWorkKey = normalizeWorkTypeKey(getAgentWorkType(ag));
+  if (agWorkKey === 'all') return true;
+  var jobWorkText = (j.appliance || '') + ' ' + (j.service || '');
+  if (!doesAgentMatchWorkType(ag, jobWorkText)) return false;
+  if (j.assignedAgentId) return j.assignedAgentId === ag.id;
+  return true;
+}
+
+function renderAgentNotifications() {
+  var badge = document.getElementById('agentNotifBadge');
+  var listEl = document.getElementById('agentNotifList');
+  if (!badge || !listEl) return;
+
+  var relevant = agentNotificationsList.filter(function(n) {
+    if (!loggedInAgent) return false;
+    var agWorkKey = normalizeWorkTypeKey(getAgentWorkType(loggedInAgent));
+    if (agWorkKey === 'all') return true;
+    if (n.assignedAgentId) return n.assignedAgentId === loggedInAgent.id;
+    return doesAgentMatchWorkType(loggedInAgent, n.service || '');
+  });
+
+  var unread = relevant.filter(function(n) { return !n.read; }).length;
+  badge.textContent = String(unread);
+
+  if (relevant.length === 0) {
+    listEl.innerHTML = '<div class="muted">Abhi koi booking notification nahi hai.</div>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < Math.min(relevant.length, 15); i++) {
+    var n = relevant[i];
+    html += '<div style="padding:8px 10px;border-radius:8px;margin-bottom:6px;background:' + (n.read ? '#ffffff' : '#dcfce7') + ';border:1px solid #cbd6e3;">' +
+      '<b>' + (n.read ? '✓ ' : '🆕 ') + escAttr(n.bookingId) + '</b> • ' + escAttr(n.name) + ' (' + escAttr(n.phone) + ')<br>' +
+      '<span class="muted">' + escAttr(n.service) + ' • ' + escAttr(n.address) + ' • ' + escAttr(n.time) + '</span>' +
+    '</div>';
+  }
+  listEl.innerHTML = html;
+}
+
+function toggleAgentNotifDrawer() {
+  var d = document.getElementById('agentNotifDrawer');
+  if (!d) return;
+  d.classList.toggle('hidden');
+  renderAgentNotifications();
+}
+
+function markAgentNotifsRead() {
+  for (var i = 0; i < agentNotificationsList.length; i++) {
+    agentNotificationsList[i].read = true;
+  }
+  safeSet('radhey_agent_notifs', agentNotificationsList);
+  renderAgentNotifications();
+}
 
 // LIVE SYNC FROM FIREBASE CLOUD
 if (isFirebaseLive && db) {
@@ -1340,8 +1483,25 @@ if (isFirebaseLive && db) {
         item.completedBy = recentlyCompletedIds[item.bookingId];
       }
     }
+    if (hasInitializedJobsSnapshot) {
+      for (var nIdx = 0; nIdx < incoming.length; nIdx++) {
+        var nJob = incoming[nIdx];
+        if (nJob && nJob.type !== 'Complain' && !agentSeenJobIds[nJob.bookingId]) {
+          pushAgentBookingNotification(nJob);
+        }
+      }
+    } else {
+      for (var sIdx = 0; sIdx < incoming.length; sIdx++) {
+        if (incoming[sIdx] && incoming[sIdx].bookingId) {
+          agentSeenJobIds[incoming[sIdx].bookingId] = true;
+        }
+      }
+      safeSet('radhey_agent_seen_jobs', agentSeenJobIds);
+      hasInitializedJobsSnapshot = true;
+    }
     jobsList = incoming;
     safeSet('radhey_jobs', jobsList);
+    renderAgentNotifications();
     if (loggedInAgent) renderJobsForAgent();
     if (isAdminLoggedIn) { renderAdminDashboard(); searchByMobileNumber(); }
   });
@@ -2358,7 +2518,12 @@ function confirmCustomerPayment(e) {
 
   var amt = Number(document.getElementById('payAmountInput').value);
   var bookingNum = (document.getElementById('payBookingNumberInput') ? document.getElementById('payBookingNumberInput').value.trim().toUpperCase() : '');
-  var custPhone = document.getElementById('payCustPhone').value.trim();
+  var custPhone = document.getElementById('payCustPhone').value.replace(/\D/g, '').slice(0, 10);
+  document.getElementById('payCustPhone').value = custPhone;
+  if (custPhone.length !== 10) {
+    alert('❌ Customer Number 10 digit ka hona chahiye (10 se zyada nahi).');
+    return;
+  }
   var matchedJob = jobsList.find(function(j) {
     return (bookingNum && (j.bookingId || '').toUpperCase() === bookingNum) || (custPhone && (j.phone || '').replace(/\D/g, '') === custPhone.replace(/\D/g, ''));
   });
@@ -4627,7 +4792,9 @@ function loginAgent(e) {
   document.getElementById('agentLoginBox').classList.add('hidden');
   document.getElementById('agentDashboard').classList.remove('hidden');
   document.getElementById('agentNav').classList.remove('hidden');
+  requestBrowserNotifPermission();
   renderJobsForAgent();
+  renderAgentNotifications();
   renderAgentPortalReviews();
   renderAgentWalletAndPayments();
   renderMrExtraItemsList();
@@ -5224,10 +5391,37 @@ function resolveAgentForBooking(custPinRaw, custGpsRaw, bookingWorkTypeRaw) {
   };
 }
 
+function openServiceBooking(categoryName) {
+  var bookingSec = document.getElementById('booking');
+  var form = document.getElementById('bookingForm');
+  if (form && form.appliance && categoryName) {
+    form.appliance.value = categoryName;
+    try { form.appliance.dispatchEvent(new Event('change')); } catch (err) {}
+  }
+  if (bookingSec) {
+    bookingSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (form && form.name) {
+    setTimeout(function() { try { form.name.focus(); } catch (err) {} }, 350);
+  }
+}
+
+function enforceTenDigitPhone(inp) {
+  if (!inp) return;
+  var cleaned = String(inp.value || '').replace(/\D/g, '').slice(0, 10);
+  if (inp.value !== cleaned) inp.value = cleaned;
+}
+
 function submitBooking(e) {
   e.preventDefault();
   var f = e.target;
   var gpsVal = (f.location.value || '').trim();
+  var cleanPhone10 = String(f.phone.value || '').replace(/\D/g, '');
+  if (cleanPhone10.length !== 10) {
+    alert('Kripya sahi 10-digit mobile number dalein (10 se zyada nahi).');
+    return;
+  }
+  f.phone.value = cleanPhone10;
   if (!gpsVal || gpsVal === 'GPS nikal raha hai...') {
     alert('Kripya pehle 📍 Get GPS button dabakar apni GPS location capture karein.');
     return;
@@ -5258,11 +5452,48 @@ function submitBooking(e) {
   };
   jobsList.unshift(jobObj);
   safeSet('radhey_jobs', jobsList);
+  pushAgentBookingNotification(jobObj);
   if (isFirebaseLive && db) db.collection('jobs').doc(newId).set(jobObj);
 
+  var cleanCustPhone = String(jobObj.phone || '').replace(/\D/g, '');
+  if (cleanCustPhone.length === 10) cleanCustPhone = '91' + cleanCustPhone;
+  var compNameForWa = (typeof adminBillSettings !== 'undefined' && adminBillSettings && adminBillSettings.companyName) ? adminBillSettings.companyName : 'Radhey Enterprises';
+
+  // Calculate overall company average service rating from reviewsList
+  var totalRevCount = 0;
+  var totalRevSum = 0;
+  if (typeof reviewsList !== 'undefined' && Array.isArray(reviewsList)) {
+    for (var ri = 0; ri < reviewsList.length; ri++) {
+      totalRevCount++;
+      totalRevSum += Number(reviewsList[ri].rating || 0);
+    }
+  }
+  var companyAvgRating = totalRevCount > 0 ? (totalRevSum / totalRevCount).toFixed(1) : '5.0';
+
+  var selectedServiceClean = (f.appliance && f.appliance.value ? f.appliance.value : '') + (f.service && f.service.value ? ' - ' + f.service.value : '');
+  if (!selectedServiceClean.replace(/[-\s]/g, '')) selectedServiceClean = jobObj.service || 'Service';
+  var waMsg =
+    compNameForWa + '\n' +
+    'Booking Confirmed!\n' +
+    'Customer Name: ' + (jobObj.name || '') + '\n' +
+    'Booking Code: ' + newId + '\n' +
+    'Service Selected: ' + selectedServiceClean + '\n' +
+    'Service Rating: ' + companyAvgRating + '/5 (' + totalRevCount + ' Reviews)\n' +
+    'Sent by: ' + compNameForWa;
+  var waCustUrl = 'https://wa.me/' + cleanCustPhone + '?text=' + encodeURIComponent(waMsg);
+
   var banner = document.getElementById('bookingSuccessMsg');
-  banner.innerHTML = '✅ Booking Confirmed! Aapka Booking ID: <b>' + newId + '</b> hai. Technician ko live portal par details aur GPS mil gaya hai.';
+  banner.innerHTML =
+    '✅ Booking Confirmed! Aapka Booking ID: <b>' + newId + '</b> hai.<br>' +
+    '⭐ <b>' + compNameForWa + '</b> Service Rating: <b>' + companyAvgRating + '/5</b> (' + totalRevCount + ' Reviews)<br>' +
+    '<span class="small">⏱️ <b>5 minute ke andar</b> customer ke WhatsApp par booking confirmation msg send/open hoga:</span><br>' +
+    '<div style="margin-top:8px;"><a class="btn wa" href="' + waCustUrl + '" target="_blank" rel="noopener">📲 WhatsApp Booking Msg (' + newId + ')</a></div>';
   banner.classList.remove('hidden');
+
+  try {
+    window.open(waCustUrl, '_blank', 'noopener');
+  } catch (err) {}
+
   f.reset();
   setGpsStatus('', false);
   uploadedCustPhotoBase64 = '';
@@ -5272,6 +5503,12 @@ function submitBooking(e) {
 function submitComplain(e) {
   e.preventDefault();
   var f = e.target;
+  var cleanCPhone = String(f.cphone.value || '').replace(/\D/g, '');
+  if (cleanCPhone.length !== 10) {
+    alert('Kripya sahi 10-digit mobile number dalein (10 se zyada nahi).');
+    return;
+  }
+  f.cphone.value = cleanCPhone;
   var newId = 'CMP-' + (101 + jobsList.length);
   var jobObj = {
     bookingId: newId,
