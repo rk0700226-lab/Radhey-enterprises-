@@ -1118,6 +1118,9 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
           <button type="button" class="btn green" id="btnAdminNotifComplete" onclick="toggleAdminNotifCompleteDrawer()" style="font-size:14px;padding:11px 16px;">
             2. ✅ Notification Complete <span id="adminNotifCompleteCountBadge" class="badge" style="background:#fff;color:#16803c;margin-left:4px;">0</span>
           </button>
+<button type="button" class="btn" onclick="exportAllBookingsCsv()" style="font-size:14px;padding:11px 16px;">
+            📊 Download Bookings Excel (CSV)
+          </button>
         </div>
         <div class="small muted" id="adminNotifCompanyMeta" style="margin-top:8px;">Company Number: 9956892916 • New Booking Count: 0 • Sent Count: 0</div>
         <div id="adminNotifSendBanner" class="success-banner hidden" style="margin-top:12px;"></div>
@@ -1300,6 +1303,47 @@ const firebaseConfig = {
   appId: "1:731949939122:web:744928bba21a4d54e10cab",
   measurementId: "G-9R0YMB5C9C"
 };
+
+var GOOGLE_SHEET_WEBHOOK_URL = ""; // <-- Yahan apna Google Apps Script Web App URL paste karein
+
+function syncBookingToGoogleSheet(jobObj) {
+  if (!GOOGLE_SHEET_WEBHOOK_URL || !jobObj) return;
+  try {
+    var agId = jobObj.completedBy || jobObj.assignedAgentId || '';
+    var ag = (typeof agentsList !== 'undefined' && Array.isArray(agentsList))
+      ? agentsList.find(function(a) { return a.id === agId; })
+      : null;
+
+    var payload = {
+      bookingId: jobObj.bookingId || '',
+      dateTime: jobObj.createdAt ? new Date(jobObj.createdAt).toLocaleString('en-IN') : new Date().toLocaleString('en-IN'),
+      status: jobObj.status || 'Pending',
+      service: jobObj.service || '',
+      details: jobObj.details || '',
+      paymentMode: jobObj.paymentMode || '',
+      paidAmount: jobObj.paidAmount || '',
+      customerName: jobObj.name || '',
+      customerPhone: jobObj.phone || '',
+      customerState: jobObj.state || '',
+      customerPin: jobObj.pincode || '',
+      customerAddress: jobObj.address || '',
+      customerGps: jobObj.gps || '',
+      agentId: ag ? ag.id : agId,
+      agentName: ag ? (ag.name || '') : '',
+      agentPhone: ag ? (ag.phone || '') : '',
+      agentState: ag ? (ag.state || '') : '',
+      agentPin: ag ? (ag.pincode || '') : '',
+      agentUpi: ag ? (ag.upi || '') : ''
+    };
+
+    fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).catch(function() {});
+  } catch (err) {}
+}
 
 var db = null;
 var isFirebaseLive = false;
@@ -2639,6 +2683,7 @@ function confirmCustomerPayment(e) {
       recentlyCompletedIds[linkedBookingId] = ag.id;
       safeSet('radhey_jobs', jobsList);
       if (isFirebaseLive && db) db.collection('jobs').doc(jobsList[i].bookingId).set(jobsList[i], { merge: true });
+      syncBookingToGoogleSheet(jobsList[i]);
       break;
     }
   }
@@ -4424,6 +4469,47 @@ function sendAdminCustomerWhatsAppNotification() {
   renderAdminCustomerNotificationPanel();
 }
 
+function exportAllBookingsCsv() {
+  if (!jobsList || jobsList.length === 0) {
+    alert('Abhi download karne ke liye koi booking nahi hai.');
+    return;
+  }
+  var headers = [
+    'Booking ID', 'Date & Time', 'Status', 'Service', 'Problem Details',
+    'Payment Mode', 'Paid Amount',
+    'Customer Name', 'Customer Phone', 'Customer State', 'Customer PIN', 'Customer Address', 'Customer GPS',
+    'Agent ID', 'Agent Name', 'Agent Phone', 'Agent State', 'Agent PIN', 'Agent UPI'
+  ];
+  function csvCell(v) {
+    var s = String(v == null ? '' : v).replace(/"/g, '""');
+    return '"' + s + '"';
+  }
+  var lines = [headers.map(csvCell).join(',')];
+  for (var i = 0; i < jobsList.length; i++) {
+    var j = jobsList[i] || {};
+    var agId = j.completedBy || j.assignedAgentId || '';
+    var ag = (Array.isArray(agentsList) ? agentsList.find(function(a) { return a.id === agId; }) : null);
+    var dt = j.createdAt ? new Date(j.createdAt).toLocaleString('en-IN') : '';
+    var row = [
+      j.bookingId || '', dt, j.status || 'Pending', j.service || '', j.details || '',
+      j.paymentMode || '', j.paidAmount || '',
+      j.name || '', j.phone || '', j.state || '', j.pincode || '', j.address || '', j.gps || '',
+      ag ? ag.id : agId, ag ? (ag.name || '') : '', ag ? (ag.phone || '') : '', ag ? (ag.state || '') : '', ag ? (ag.pincode || '') : '', ag ? (ag.upi || '') : ''
+    ];
+    lines.push(row.map(csvCell).join(','));
+  }
+  var csvContent = '\uFEFF' + lines.join('\r\n');
+  var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'Radhey_Enterprises_Bookings.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 10000);
+}
+
 function renderAdminDashboard() {
   if (!isAdminLoggedIn) return;
 
@@ -5063,6 +5149,7 @@ function toggleJobStatus(bookingId, newStatus) {
       if (isFirebaseLive && db) {
         db.collection('jobs').doc(bookingId).set(jobsList[i], { merge: true });
       }
+      syncBookingToGoogleSheet(jobsList[i]);
       break;
     }
   }
@@ -5656,6 +5743,7 @@ function submitBooking(e) {
   safeSet('radhey_jobs', jobsList);
   pushAgentBookingNotification(jobObj);
   if (isFirebaseLive && db) db.collection('jobs').doc(newId).set(jobObj);
+  syncBookingToGoogleSheet(jobObj);
 
   var banner = document.getElementById('bookingSuccessMsg');
   banner.innerHTML =
