@@ -853,6 +853,25 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
       </div>
     </section>
 
+    <!-- ADMIN ID CARD PENDING QUEUE BUTTON & DRAWER -->
+    <section class="wrap" id="adminIdCardQueueSection" style="padding-bottom:0;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn purple" id="btnAdminIdCardQueue" onclick="toggleAdminIdCardQueueDrawer()" style="font-size:15px;padding:12px 18px;">
+          🪪 ID Card <span id="adminIdCardPendingBadge" class="badge" style="background:#fff;color:var(--purple);margin-left:6px;">0</span>
+        </button>
+      </div>
+      <div id="adminIdCardQueueDrawer" class="card hidden" style="margin-top:12px;border:2px solid #c4b5fd;background:#faf5ff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e9d5ff;">
+          <div>
+            <h3 style="margin:0;color:var(--navy);">🪪 Pending Agent ID Cards (ID Send)</h3>
+            <p class="small muted" style="margin:2px 0 0;">Sirf woh agents show honge jinki ID abhi send nahi hui hai. Jinka ID ban/send ho chuka hai, woh automatically hat jayenge.</p>
+          </div>
+          <button type="button" class="btn secondary" onclick="toggleAdminIdCardQueueDrawer()" style="padding:5px 10px;font-size:12px;">✕ Close</button>
+        </div>
+        <div id="adminPendingIdCardList"></div>
+      </div>
+    </section>
+
     <!-- 4 CLICKABLE COUNT BOARDS -->
     <section class="wrap" id="adminCounts">
       <h2>📊 Master Live Count Boards</h2>
@@ -1466,6 +1485,7 @@ var adminBillSettings = safeGet('radhey_admin_bill_settings') || {
 };
 var adminBillOverrides = safeGet('radhey_admin_bill_overrides') || {};
 var adminSentCustomerNotifs = safeGet('radhey_admin_sent_cust_notifs') || [];
+var adminSentAgentIdCardMap = safeGet('radhey_admin_sent_agent_idcards') || {};
 
 var currentPayMode = 'online';
 var customerPaymentsList = safeGet('radhey_customer_payments') || [];
@@ -6668,6 +6688,101 @@ var _origOpenAdmin = openAdminAccess;
 openAdminAccess = function() {
   _origOpenAdmin();
   syncFooterPhoneVisibility();
+};
+
+
+function isAgentIdCardAlreadySent(ag) {
+  if (!ag) return true;
+  if (adminSentAgentIdCardMap && adminSentAgentIdCardMap[ag.id]) return true;
+  if (ag.idCardSent === true) return true;
+  return false;
+}
+
+function getPendingIdCardAgents() {
+  return (agentsList || []).filter(function(ag) {
+    if (!ag || ag.blocked) return false;
+    return !isAgentIdCardAlreadySent(ag);
+  });
+}
+
+function renderAdminIdCardQueue() {
+  var pendingList = getPendingIdCardAgents();
+  var badge = document.getElementById('adminIdCardPendingBadge');
+  if (badge) badge.textContent = String(pendingList.length);
+
+  var box = document.getElementById('adminPendingIdCardList');
+  if (!box) return;
+
+  if (pendingList.length === 0) {
+    box.innerHTML = '<p class="muted small" style="margin:0;">✅ Sabhi agents ki ID Card send ho chuki hai — koi pending ID Card nahi hai.</p>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < pendingList.length; i++) {
+    var ag = pendingList[i];
+    var compName = ag.companyName || (adminBillSettings && adminBillSettings.companyName) || 'Radhey Enterprises';
+    html += '<div class="cust-job-card" style="margin-bottom:10px;">' +
+      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' +
+        '<img src="' + (ag.photo || defaultAvatarImg) + '" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--purple)">' +
+        '<div style="flex:1;">' +
+          '<span class="badge gold">Pending ID Send</span> <span class="badge blue">' + escAttr(ag.id) + '</span><br>' +
+          '<strong style="font-size:15px;color:var(--navy);">' + escAttr(ag.name || '') + '</strong> • 📞 <b>' + escAttr(ag.phone || '-') + '</b><br>' +
+          '<span class="small muted">Company: ' + escAttr(compName) + ' • Password: ' + escAttr(ag.password || 'Radhey@123') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="job-meta">' +
+        '<button type="button" class="btn wa" onclick="sendAgentIdCardAndMarkDone(\'' + escAttr(ag.id) + '\')">📲 ID Send</button>' +
+      '</div>' +
+    '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function toggleAdminIdCardQueueDrawer() {
+  var d = document.getElementById('adminIdCardQueueDrawer');
+  if (!d) return;
+  d.classList.toggle('hidden');
+  renderAdminIdCardQueue();
+}
+
+function sendAgentIdCardAndMarkDone(agentId) {
+  var ag = agentsList.find(function(a) { return a.id === agentId; });
+  if (!ag) {
+    alert('❌ Agent record nahi mila.');
+    return;
+  }
+
+  if (typeof sendAgentIdCardToWhatsApp === 'function') {
+    sendAgentIdCardToWhatsApp(ag.id);
+  } else {
+    var cleanPhone = String(ag.phone || '').replace(/\D/g, '');
+    if (cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
+    var compName = ag.companyName || (adminBillSettings && adminBillSettings.companyName) || 'Radhey Enterprises';
+    var msg = compName + '\nAgent ID: ' + ag.id + '\nName: ' + (ag.name || '') + '\nPhone: ' + (ag.phone || '');
+    window.open('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  }
+
+  adminSentAgentIdCardMap[ag.id] = Date.now();
+  safeSet('radhey_admin_sent_agent_idcards', adminSentAgentIdCardMap);
+  for (var i = 0; i < agentsList.length; i++) {
+    if (agentsList[i].id === ag.id) {
+      agentsList[i].idCardSent = true;
+      break;
+    }
+  }
+  safeSet('radhey_agents_list', agentsList);
+  if (isFirebaseLive && db) {
+    db.collection('agents').doc(ag.id).set({ idCardSent: true }, { merge: true });
+  }
+
+  renderAdminIdCardQueue();
+}
+
+var _origRenderAdminDashboard = renderAdminDashboard;
+renderAdminDashboard = function() {
+  _origRenderAdminDashboard();
+  renderAdminIdCardQueue();
 };
 
 syncFooterPhoneVisibility();
