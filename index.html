@@ -436,14 +436,14 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
       <div class="card">
         <h3>🔒 Agent Login</h3>
         <p class="muted small" style="margin-top:0;">Admin se approved <b>Login ID (Agent ID)</b> aur <b>Password</b> daal kar login karein.</p>
-        <form onsubmit="loginAgent(event)" style="grid-template-columns:1fr;">
+        <form id="agentLoginForm" onsubmit="loginAgent(event)" style="grid-template-columns:1fr;">
           <label>Login ID (Agent ID) *
             <input type="text" id="loginAgentId" required placeholder="e.g. AG-101">
           </label>
           <label>Login Password *
             <input type="password" id="loginAgentPassword" required placeholder="">
           </label>
-          <button type="submit" class="btn" style="width:100%;font-size:15px;">🔓 Login to Agent Portal</button>
+          <button type="submit" class="btn" id="btnAgentSendOtpLogin" style="width:100%;font-size:15px;">🔓 Login</button>
         </form>
         <div id="agentLoginError" class="error-banner hidden">❌ Galat Login ID ya Password!</div>
 
@@ -1300,6 +1300,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
 <!-- Firebase Compat SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -1620,6 +1621,7 @@ if (isFirebaseLive && db) {
     jobsList = incoming;
     safeSet('radhey_jobs', jobsList);
     renderAgentNotifications();
+    populateExportYearMonthSelectors();
     if (loggedInAgent) renderJobsForAgent();
     if (isAdminLoggedIn) { renderAdminDashboard(); searchByMobileNumber(); }
   });
@@ -1792,8 +1794,14 @@ function adminResetPayments() {
       }
     }
   } else {
+    var allIds = customerPaymentsList.map(function(p) { return p.payId; });
     customerPaymentsList = [];
     safeSet('radhey_customer_payments', customerPaymentsList);
+    if (isFirebaseLive && db) {
+      for (var k = 0; k < allIds.length; k++) {
+        db.collection('customer_payments').doc(allIds[k]).delete();
+      }
+    }
   }
 
   renderAdminDashboard();
@@ -2732,6 +2740,7 @@ function confirmCustomerPayment(e) {
     recentlyCompletedIds[autoBkId] = ag.id;
     safeSet('radhey_jobs', jobsList);
     if (isFirebaseLive && db) db.collection('jobs').doc(autoBkId).set(completedJobObj);
+    syncBookingToGoogleSheet(completedJobObj);
     linkedBookingId = autoBkId;
   }
 
@@ -5152,6 +5161,38 @@ function openAgentPanel() {
   window.scrollTo(0, 0);
 }
 
+var pendingLoginAgent = null;
+
+function completeAgentDashboardLogin(matchedAgent) {
+  loggedInAgent = matchedAgent;
+  pendingLoginAgent = null;
+  touchAgentLastActive(matchedAgent.id);
+  var stats = getAgentStats(matchedAgent.id);
+  var errBox = document.getElementById('agentLoginError');
+  if (errBox) errBox.classList.add('hidden');
+  document.getElementById('displayAgentIdBadge').textContent = '✓ Agent ID: ' + matchedAgent.id;
+  document.getElementById('displayAgentRatingBadge').textContent = '★ ' + stats.avg + ' (' + stats.count + ' Reviews)';
+  document.getElementById('displayAgentPhoto').src = matchedAgent.photo || defaultAvatarImg;
+  document.getElementById('displayAgentName').textContent = matchedAgent.name;
+  document.getElementById('displayAgentInfo').textContent = '📞 ' + matchedAgent.phone + ' • 📲 UPI: ' + (matchedAgent.upi || matchedAgent.phone + '@ybl');
+  var topCityEl = document.getElementById('agentTopCityBadge');
+  if (topCityEl) topCityEl.textContent = '📍 ' + (matchedAgent.city || 'Maharajganj');
+  document.getElementById('agentUpi').value = matchedAgent.upi || (matchedAgent.phone + '@ybl');
+  prefillAgentBankForm(matchedAgent.id);
+
+  document.getElementById('agentLoginBox').classList.add('hidden');
+  document.getElementById('agentDashboard').classList.remove('hidden');
+  document.getElementById('agentNav').classList.remove('hidden');
+  requestBrowserNotifPermission();
+  renderJobsForAgent();
+  renderAgentNotifications();
+  renderAgentPortalReviews();
+  renderAgentWalletAndPayments();
+  renderMrExtraItemsList();
+  prefillMoneyReceivedAgentInfo();
+  refreshLiveMrQr();
+}
+
 function loginAgent(e) {
   e.preventDefault();
   var inputId = document.getElementById('loginAgentId').value.trim().toUpperCase();
@@ -5179,31 +5220,8 @@ function loginAgent(e) {
     return;
   }
 
-  loggedInAgent = matchedAgent;
-  touchAgentLastActive(matchedAgent.id);
-  var stats = getAgentStats(matchedAgent.id);
   errBox.classList.add('hidden');
-  document.getElementById('displayAgentIdBadge').textContent = '✓ Agent ID: ' + matchedAgent.id;
-  document.getElementById('displayAgentRatingBadge').textContent = '★ ' + stats.avg + ' (' + stats.count + ' Reviews)';
-  document.getElementById('displayAgentPhoto').src = matchedAgent.photo || defaultAvatarImg;
-  document.getElementById('displayAgentName').textContent = matchedAgent.name;
-  document.getElementById('displayAgentInfo').textContent = '📞 ' + matchedAgent.phone + ' • 📲 UPI: ' + (matchedAgent.upi || matchedAgent.phone + '@ybl');
-  var topCityEl = document.getElementById('agentTopCityBadge');
-  if (topCityEl) topCityEl.textContent = '📍 ' + (matchedAgent.city || 'Maharajganj');
-  document.getElementById('agentUpi').value = matchedAgent.upi || (matchedAgent.phone + '@ybl');
-  prefillAgentBankForm(matchedAgent.id);
-
-  document.getElementById('agentLoginBox').classList.add('hidden');
-  document.getElementById('agentDashboard').classList.remove('hidden');
-  document.getElementById('agentNav').classList.remove('hidden');
-  requestBrowserNotifPermission();
-  renderJobsForAgent();
-  renderAgentNotifications();
-  renderAgentPortalReviews();
-  renderAgentWalletAndPayments();
-  renderMrExtraItemsList();
-  prefillMoneyReceivedAgentInfo();
-  refreshLiveMrQr();
+  completeAgentDashboardLogin(matchedAgent);
 }
 
 function logoutAgent() {
@@ -5826,6 +5844,7 @@ function enforceTenDigitPhone(inp) {
   if (inp.value !== cleaned) inp.value = cleaned;
 }
 
+
 function submitBooking(e) {
   e.preventDefault();
   var f = e.target;
@@ -5907,6 +5926,7 @@ function submitComplain(e) {
   jobsList.unshift(jobObj);
   safeSet('radhey_jobs', jobsList);
   if (isFirebaseLive && db) db.collection('jobs').doc(newId).set(jobObj);
+  syncBookingToGoogleSheet(jobObj);
 
   var banner = document.getElementById('complainSuccessMsg');
   banner.innerHTML = '✅ Complain Registered! Complain ID: <b>' + newId + '</b> hai.';
@@ -6017,6 +6037,16 @@ function deleteAgentFormCustomField(cfId) {
   renderAdminAddFromList();
   renderAgentCustomFieldsInForm();
 }
+
+
+var auth = null;
+var otpVerifiers = {};
+
+try {
+  if (typeof firebase !== 'undefined' && isFirebaseLive) {
+    auth = firebase.auth();
+  }
+} catch (eAuth) { auth = null; }
 
 function registerNewAgent(e) {
   showAgentApprovalNotice();
