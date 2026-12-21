@@ -1066,6 +1066,30 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
       </div>
     </section>
 
+    <!-- ADMIN CUSTOMER NOTIFICATION SECTION -->
+    <section class="wrap" id="adminCustomerNotifSection" style="padding-bottom:0;">
+      <h2>📲 Customer Notification</h2>
+      <div class="card" style="border-top:4px solid #128c7e;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn wa" id="btnAdminSendCustNotif" onclick="sendAdminCustomerWhatsAppNotification()" style="font-size:14px;padding:11px 16px;">
+            1. 📲 Send WhatsApp Notification <span id="adminNewBookingCountBadge" class="badge" style="background:#fff;color:#128c7e;margin-left:4px;">0</span>
+          </button>
+          <button type="button" class="btn green" id="btnAdminNotifComplete" onclick="toggleAdminNotifCompleteDrawer()" style="font-size:14px;padding:11px 16px;">
+            2. ✅ Notification Complete <span id="adminNotifCompleteCountBadge" class="badge" style="background:#fff;color:#16803c;margin-left:4px;">0</span>
+          </button>
+        </div>
+        <div class="small muted" id="adminNotifCompanyMeta" style="margin-top:8px;">Company Number: 9956892916 • New Booking Count: 0 • Sent Count: 0</div>
+        <div id="adminNotifSendBanner" class="success-banner hidden" style="margin-top:12px;"></div>
+        <div id="adminNotifCompleteDrawer" class="hidden" style="margin-top:14px;padding-top:12px;border-top:1px solid #bbf7d0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="color:var(--green);">✅ Sent / Completed Customer Notifications (<span id="adminNotifCompleteHeaderCount">0</span>)</strong>
+            <button type="button" class="btn secondary" onclick="toggleAdminNotifCompleteDrawer()" style="padding:4px 10px;font-size:11px;">✕ Close</button>
+          </div>
+          <div id="adminNotifCompleteList"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ADMIN AGENT WITHDRAW APPROVAL SECTION -->
     <section class="wrap" id="adminWithdrawApprovalSection" style="padding-bottom:0;">
       <h2>💸 Agent Withdraw Requests (Admin Approval)</h2>
@@ -1297,6 +1321,7 @@ var adminBillSettings = safeGet('radhey_admin_bill_settings') || {
   defaultCustomerAddress: ""
 };
 var adminBillOverrides = safeGet('radhey_admin_bill_overrides') || {};
+var adminSentCustomerNotifs = safeGet('radhey_admin_sent_cust_notifs') || [];
 
 var currentPayMode = 'online';
 var customerPaymentsList = safeGet('radhey_customer_payments') || [];
@@ -3850,6 +3875,7 @@ function adminApproveWithdraw(payoutId) {
     }
   }
   renderAdminWithdrawRequests();
+  renderAdminCustomerNotificationPanel();
   if (loggedInAgent) renderAgentWalletAndPayments();
   alert('✅ Withdraw approve ho gaya hai!');
 }
@@ -4233,6 +4259,130 @@ function toggleBlockAgent(agentId, shouldBlock) {
 // =========================================================
 // ADMIN DASHBOARD RENDER
 // =========================================================
+function getAdminCompanyNumber() {
+  var raw = (adminCreds && adminCreds.phone) ? String(adminCreds.phone) : '9956892916';
+  var digits = raw.replace(/\D/g, '');
+  return digits || '9956892916';
+}
+
+function getNewBookingRecordsForNotif() {
+  return jobsList.filter(function(j) {
+    return j && j.type !== 'Complain' && j.status !== 'Complete';
+  });
+}
+
+function buildCustomerBookingWhatsAppUrl(jobObj, compName, compNum) {
+  var cleanCustPhone = String(jobObj.phone || '').replace(/\D/g, '');
+  if (cleanCustPhone.length === 10) cleanCustPhone = '91' + cleanCustPhone;
+  var msg =
+    compName + '\n' +
+    'Booking Confirmed!\n' +
+    'Customer Name: ' + (jobObj.name || '') + '\n' +
+    'Booking Code: ' + (jobObj.bookingId || '') + '\n' +
+    'Service Selected: ' + (jobObj.service || '') + '\n' +
+    'Company Contact: ' + compNum + '\n' +
+    'Sent by: ' + compName;
+  return 'https://wa.me/' + cleanCustPhone + '?text=' + encodeURIComponent(msg);
+}
+
+function renderAdminCustomerNotificationPanel() {
+  var newBookings = getNewBookingRecordsForNotif();
+  var newCount = newBookings.length;
+  var sentCount = Array.isArray(adminSentCustomerNotifs) ? adminSentCustomerNotifs.length : 0;
+  var compNum = getAdminCompanyNumber();
+
+  var b1 = document.getElementById('adminNewBookingCountBadge');
+  var b2 = document.getElementById('adminNotifCompleteCountBadge');
+  var h2 = document.getElementById('adminNotifCompleteHeaderCount');
+  var meta = document.getElementById('adminNotifCompanyMeta');
+  if (b1) b1.textContent = String(newCount);
+  if (b2) b2.textContent = String(sentCount);
+  if (h2) h2.textContent = String(sentCount);
+  if (meta) {
+    meta.textContent = 'Company Number: ' + compNum + ' • New Booking Count: ' + newCount + ' • Notification Complete Count: ' + sentCount;
+  }
+
+  var listEl = document.getElementById('adminNotifCompleteList');
+  if (!listEl) return;
+  if (!adminSentCustomerNotifs || adminSentCustomerNotifs.length === 0) {
+    listEl.innerHTML = '<div class="small muted">Abhi kisi customer ka notification complete/sent nahi hua hai.</div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < adminSentCustomerNotifs.length; i++) {
+    var item = adminSentCustomerNotifs[i];
+    html += '<div class="cust-job-card done" style="margin-bottom:8px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
+        '<div><span class="badge">✓ Complete</span> <b>' + escAttr(item.bookingId || '-') + '</b> • <b>' + escAttr(item.customerName || '-') + '</b> (' + escAttr(item.customerPhone || '-') + ')</div>' +
+        '<span class="small muted">' + escAttr(item.sentAt || '') + '</span>' +
+      '</div>' +
+      '<div class="small" style="margin-top:4px;">Service: <b>' + escAttr(item.service || '-') + '</b> • Company No.: <b>' + escAttr(item.companyNumber || compNum) + '</b></div>' +
+    '</div>';
+  }
+  listEl.innerHTML = html;
+}
+
+function toggleAdminNotifCompleteDrawer() {
+  var d = document.getElementById('adminNotifCompleteDrawer');
+  if (!d) return;
+  d.classList.toggle('hidden');
+  renderAdminCustomerNotificationPanel();
+}
+
+function sendAdminCustomerWhatsAppNotification() {
+  if (!isAdminLoggedIn) return;
+  var newBookings = getNewBookingRecordsForNotif();
+  var compName = (adminBillSettings && adminBillSettings.companyName) ? adminBillSettings.companyName : 'Radhey Enterprises';
+  var compNum = getAdminCompanyNumber();
+  var banner = document.getElementById('adminNotifSendBanner');
+
+  if (newBookings.length === 0) {
+    if (banner) {
+      banner.innerHTML = 'ℹ️ Abhi bhejne ke liye koi <b>New Booking</b> pending nahi hai (Company No.: <b>' + compNum + '</b>).';
+      banner.classList.remove('hidden');
+    }
+    renderAdminCustomerNotificationPanel();
+    return;
+  }
+
+  var nowLabel = new Date().toLocaleString('en-IN');
+  var linksHtml = '';
+  for (var i = 0; i < newBookings.length; i++) {
+    var jb = newBookings[i];
+    var waUrl = buildCustomerBookingWhatsAppUrl(jb, compName, compNum);
+    linksHtml += '<a class="btn wa" href="' + waUrl + '" target="_blank" rel="noopener" style="padding:5px 10px;font-size:11px;margin:4px 4px 0 0;">📲 ' + escAttr(jb.bookingId) + ' (' + escAttr(jb.name) + ')</a>';
+
+    var exists = adminSentCustomerNotifs.some(function(x) { return x.bookingId === jb.bookingId; });
+    if (!exists) {
+      adminSentCustomerNotifs.unshift({
+        bookingId: jb.bookingId,
+        customerName: jb.name || '-',
+        customerPhone: jb.phone || '-',
+        service: jb.service || '-',
+        companyName: compName,
+        companyNumber: compNum,
+        sentAt: nowLabel
+      });
+    }
+  }
+
+  safeSet('radhey_admin_sent_cust_notifs', adminSentCustomerNotifs);
+
+  if (banner) {
+    banner.innerHTML =
+      '✅ <b>' + newBookings.length + '</b> New Booking notifications (Company No.: <b>' + compNum + '</b>) WhatsApp ke liye ready/sent mark ho gaye hain:<br>' +
+      linksHtml;
+    banner.classList.remove('hidden');
+  }
+
+  try {
+    var firstUrl = buildCustomerBookingWhatsAppUrl(newBookings[0], compName, compNum);
+    window.open(firstUrl, '_blank', 'noopener');
+  } catch (e) {}
+
+  renderAdminCustomerNotificationPanel();
+}
+
 function renderAdminDashboard() {
   if (!isAdminLoggedIn) return;
 
@@ -5455,44 +5605,10 @@ function submitBooking(e) {
   pushAgentBookingNotification(jobObj);
   if (isFirebaseLive && db) db.collection('jobs').doc(newId).set(jobObj);
 
-  var cleanCustPhone = String(jobObj.phone || '').replace(/\D/g, '');
-  if (cleanCustPhone.length === 10) cleanCustPhone = '91' + cleanCustPhone;
-  var compNameForWa = (typeof adminBillSettings !== 'undefined' && adminBillSettings && adminBillSettings.companyName) ? adminBillSettings.companyName : 'Radhey Enterprises';
-
-  // Calculate overall company average service rating from reviewsList
-  var totalRevCount = 0;
-  var totalRevSum = 0;
-  if (typeof reviewsList !== 'undefined' && Array.isArray(reviewsList)) {
-    for (var ri = 0; ri < reviewsList.length; ri++) {
-      totalRevCount++;
-      totalRevSum += Number(reviewsList[ri].rating || 0);
-    }
-  }
-  var companyAvgRating = totalRevCount > 0 ? (totalRevSum / totalRevCount).toFixed(1) : '5.0';
-
-  var selectedServiceClean = (f.appliance && f.appliance.value ? f.appliance.value : '') + (f.service && f.service.value ? ' - ' + f.service.value : '');
-  if (!selectedServiceClean.replace(/[-\s]/g, '')) selectedServiceClean = jobObj.service || 'Service';
-  var waMsg =
-    compNameForWa + '\n' +
-    'Booking Confirmed!\n' +
-    'Customer Name: ' + (jobObj.name || '') + '\n' +
-    'Booking Code: ' + newId + '\n' +
-    'Service Selected: ' + selectedServiceClean + '\n' +
-    'Service Rating: ' + companyAvgRating + '/5 (' + totalRevCount + ' Reviews)\n' +
-    'Sent by: ' + compNameForWa;
-  var waCustUrl = 'https://wa.me/' + cleanCustPhone + '?text=' + encodeURIComponent(waMsg);
-
   var banner = document.getElementById('bookingSuccessMsg');
   banner.innerHTML =
-    '✅ Booking Confirmed! Aapka Booking ID: <b>' + newId + '</b> hai.<br>' +
-    '⭐ <b>' + compNameForWa + '</b> Service Rating: <b>' + companyAvgRating + '/5</b> (' + totalRevCount + ' Reviews)<br>' +
-    '<span class="small">⏱️ <b>5 minute ke andar</b> customer ke WhatsApp par booking confirmation msg send/open hoga:</span><br>' +
-    '<div style="margin-top:8px;"><a class="btn wa" href="' + waCustUrl + '" target="_blank" rel="noopener">📲 WhatsApp Booking Msg (' + newId + ')</a></div>';
+    '✅ Booking Confirmed! Aapka Booking ID: <b>' + newId + '</b> hai. Technician ko live portal par details aur GPS mil gaya hai.';
   banner.classList.remove('hidden');
-
-  try {
-    window.open(waCustUrl, '_blank', 'noopener');
-  } catch (err) {}
 
   f.reset();
   setGpsStatus('', false);
@@ -5751,11 +5867,14 @@ if (document.readyState === 'loading') {
 }
 
 function updatePanelLiveClocks() {
-  var nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  var now = new Date();
+  var dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  var timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  var fullStr = '📅 ' + dateStr + ' • 🕒 ' + timeStr;
   var agClock = document.getElementById('agentTopLiveTime');
   var adClock = document.getElementById('adminTopLiveTime');
-  if (agClock) agClock.textContent = '🕒 ' + nowStr;
-  if (adClock) adClock.textContent = '🕒 ' + nowStr;
+  if (agClock) agClock.textContent = fullStr;
+  if (adClock) adClock.textContent = fullStr;
 }
 updatePanelLiveClocks();
 setInterval(updatePanelLiveClocks, 1000);
