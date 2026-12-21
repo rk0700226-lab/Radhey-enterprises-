@@ -1118,9 +1118,17 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
           <button type="button" class="btn green" id="btnAdminNotifComplete" onclick="toggleAdminNotifCompleteDrawer()" style="font-size:14px;padding:11px 16px;">
             2. ✅ Notification Complete <span id="adminNotifCompleteCountBadge" class="badge" style="background:#fff;color:#16803c;margin-left:4px;">0</span>
           </button>
-<button type="button" class="btn" onclick="exportAllBookingsCsv()" style="font-size:14px;padding:11px 16px;">
-            📊 Download Bookings Excel (CSV)
-          </button>
+<div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#f8fafc;border:1px solid #cbd6e3;padding:6px 8px;border-radius:10px;">
+            <select id="exportYearSelect" onchange="syncExportMonthOptions()" style="margin-top:0;width:auto;min-width:96px;padding:8px 10px;font-weight:700;" title="Year select karein">
+              <option value="all">All Years</option>
+            </select>
+            <select id="exportMonthSelect" style="margin-top:0;width:auto;min-width:120px;padding:8px 10px;font-weight:700;" title="Month select karein">
+              <option value="all">All Months</option>
+            </select>
+            <button type="button" class="btn" onclick="exportAllBookingsCsv()" style="font-size:14px;padding:10px 14px;">
+              📊 Download Excel (CSV)
+            </button>
+          </div>
         </div>
         <div class="small muted" id="adminNotifCompanyMeta" style="margin-top:8px;">Company Number: 9956892916 • New Booking Count: 0 • Sent Count: 0</div>
         <div id="adminNotifSendBanner" class="success-banner hidden" style="margin-top:12px;"></div>
@@ -3962,6 +3970,7 @@ function adminApproveWithdraw(payoutId) {
   }
   renderAdminWithdrawRequests();
   renderAdminCustomerNotificationPanel();
+  populateExportYearMonthSelectors();
   if (loggedInAgent) renderAgentWalletAndPayments();
   alert('✅ Withdraw approve ho gaya hai!');
 }
@@ -4469,11 +4478,111 @@ function sendAdminCustomerWhatsAppNotification() {
   renderAdminCustomerNotificationPanel();
 }
 
+var EXPORT_MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+function populateExportYearMonthSelectors() {
+  var ySel = document.getElementById('exportYearSelect');
+  var mSel = document.getElementById('exportMonthSelect');
+  if (!ySel || !mSel) return;
+
+  var prevYear = ySel.value || 'all';
+  var yearSet = {};
+  var nowYear = new Date().getFullYear();
+  yearSet[String(nowYear)] = true;
+
+  if (Array.isArray(jobsList)) {
+    for (var i = 0; i < jobsList.length; i++) {
+      var ts = Number((jobsList[i] && jobsList[i].createdAt) || 0);
+      if (ts > 0) {
+        var d = new Date(ts);
+        if (!isNaN(d.getTime())) yearSet[String(d.getFullYear())] = true;
+      }
+    }
+  }
+
+  var years = Object.keys(yearSet).sort(function(a, b) { return Number(b) - Number(a); });
+  var yHtml = '<option value="all">All Years</option>';
+  for (var k = 0; k < years.length; k++) {
+    yHtml += '<option value="' + years[k] + '">' + years[k] + '</option>';
+  }
+  ySel.innerHTML = yHtml;
+  if (prevYear !== 'all' && yearSet[prevYear]) {
+    ySel.value = prevYear;
+  } else {
+    ySel.value = String(nowYear);
+  }
+  syncExportMonthOptions();
+}
+
+function syncExportMonthOptions() {
+  var ySel = document.getElementById('exportYearSelect');
+  var mSel = document.getElementById('exportMonthSelect');
+  if (!ySel || !mSel) return;
+
+  var selYear = ySel.value || 'all';
+  var prevMonth = mSel.value || 'all';
+  var monthSet = {};
+
+  if (Array.isArray(jobsList)) {
+    for (var i = 0; i < jobsList.length; i++) {
+      var ts = Number((jobsList[i] && jobsList[i].createdAt) || 0);
+      if (ts > 0) {
+        var d = new Date(ts);
+        if (isNaN(d.getTime())) continue;
+        var yr = String(d.getFullYear());
+        if (selYear === 'all' || yr === selYear) {
+          monthSet[String(d.getMonth())] = true;
+        }
+      }
+    }
+  }
+
+  var mHtml = '<option value="all">All Months</option>';
+  for (var m = 0; m < 12; m++) {
+    var mKey = String(m);
+    var tag = monthSet[mKey] ? ' (Bookings)' : '';
+    mHtml += '<option value="' + mKey + '">' + EXPORT_MONTH_NAMES[m] + tag + '</option>';
+  }
+  mSel.innerHTML = mHtml;
+
+  if (prevMonth !== 'all' && monthSet[prevMonth]) {
+    mSel.value = prevMonth;
+  } else if (selYear === String(new Date().getFullYear()) && monthSet[String(new Date().getMonth())]) {
+    mSel.value = String(new Date().getMonth());
+  } else {
+    mSel.value = 'all';
+  }
+}
+
 function exportAllBookingsCsv() {
   if (!jobsList || jobsList.length === 0) {
     alert('Abhi download karne ke liye koi booking nahi hai.');
     return;
   }
+  var ySel = document.getElementById('exportYearSelect');
+  var mSel = document.getElementById('exportMonthSelect');
+  var selYear = ySel ? ySel.value : 'all';
+  var selMonth = mSel ? mSel.value : 'all';
+
+  var filtered = jobsList.filter(function(j) {
+    if (!j) return false;
+    var ts = Number(j.createdAt || 0);
+    if (!ts) return selYear === 'all' && selMonth === 'all';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return false;
+    var yrMatch = (selYear === 'all') || (String(d.getFullYear()) === selYear);
+    var moMatch = (selMonth === 'all') || (String(d.getMonth()) === selMonth);
+    return yrMatch && moMatch;
+  });
+
+  if (filtered.length === 0) {
+    alert('Selected Year/Month ke liye koi booking nahi mili.');
+    return;
+  }
+
   var headers = [
     'Booking ID', 'Date & Time', 'Status', 'Service', 'Problem Details',
     'Payment Mode', 'Paid Amount',
@@ -4485,8 +4594,8 @@ function exportAllBookingsCsv() {
     return '"' + s + '"';
   }
   var lines = [headers.map(csvCell).join(',')];
-  for (var i = 0; i < jobsList.length; i++) {
-    var j = jobsList[i] || {};
+  for (var i = 0; i < filtered.length; i++) {
+    var j = filtered[i] || {};
     var agId = j.completedBy || j.assignedAgentId || '';
     var ag = (Array.isArray(agentsList) ? agentsList.find(function(a) { return a.id === agId; }) : null);
     var dt = j.createdAt ? new Date(j.createdAt).toLocaleString('en-IN') : '';
@@ -4502,8 +4611,10 @@ function exportAllBookingsCsv() {
   var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
+  var yPart = selYear === 'all' ? 'AllYears' : selYear;
+  var mPart = selMonth === 'all' ? 'AllMonths' : EXPORT_MONTH_NAMES[Number(selMonth)];
   a.href = url;
-  a.download = 'Radhey_Enterprises_Bookings.csv';
+  a.download = 'Radhey_Enterprises_Bookings_' + yPart + '_' + mPart + '.csv';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
