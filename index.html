@@ -465,8 +465,49 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
           <label>WhatsApp / Mobile Number *<input name="amobile" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit WhatsApp number"></label>
           <label>Set Login Password *<input type="text" name="apass" required minlength="4" placeholder="Login password banayein"></label>
           <label>Agent UPI ID *<input type="text" name="aupi" required placeholder="e.g. 9956892916@ybl"></label>
+          <label>State *
+            <select name="astate" required>
+              <option value="">Select State</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+              <option value="Assam">Assam</option>
+              <option value="Bihar">Bihar</option>
+              <option value="Chhattisgarh">Chhattisgarh</option>
+              <option value="Goa">Goa</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Haryana">Haryana</option>
+              <option value="Himachal Pradesh">Himachal Pradesh</option>
+              <option value="Jharkhand">Jharkhand</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Manipur">Manipur</option>
+              <option value="Meghalaya">Meghalaya</option>
+              <option value="Mizoram">Mizoram</option>
+              <option value="Nagaland">Nagaland</option>
+              <option value="Odisha">Odisha</option>
+              <option value="Punjab">Punjab</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Sikkim">Sikkim</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Tripura">Tripura</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Uttarakhand">Uttarakhand</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+              <option value="Chandigarh">Chandigarh</option>
+              <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+              <option value="Ladakh">Ladakh</option>
+              <option value="Lakshadweep">Lakshadweep</option>
+              <option value="Puducherry">Puducherry</option>
+            </select>
+          </label>
           <label>City / District *<input name="city" required placeholder="Maharajganj"></label>
-          <label>PIN Code *<input name="pin" required inputmode="numeric" placeholder="273303"></label>
+          <label>PIN Code *<input name="pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 digit PIN (e.g. 273303)"></label>
           <label>Work Type *
             <select name="aworktype" id="agentWorkTypeSelect" required>
               <option value="">Select Work Type</option>
@@ -4565,6 +4606,8 @@ function approvePendingAgent(reqId) {
     name: req.name,
     phone: req.phone,
     upi: req.upi || (req.phone + '@ybl'),
+    state: req.state || '',
+    pincode: req.pincode || extractSixDigitPin(req.city || ''),
     city: req.city,
     workType: req.workType || 'All Work',
     services: req.services,
@@ -5477,7 +5520,7 @@ function notifyInactive30DayAgents() {
   window.open(buildInactive30WhatsAppUrl(inactiveList[0]), '_blank', 'noopener');
 }
 
-function resolveAgentForBooking(custPinRaw, custGpsRaw, bookingWorkTypeRaw) {
+function resolveAgentForBooking(custPinRaw, custGpsRaw, bookingWorkTypeRaw, custStateRaw) {
   var activeAgents = agentsList.filter(function(a) { return !a.blocked; });
   if (activeAgents.length === 0) return { agentId: '', distanceKm: null, matchedBy: 'none' };
   if (bookingWorkTypeRaw) {
@@ -5485,6 +5528,15 @@ function resolveAgentForBooking(custPinRaw, custGpsRaw, bookingWorkTypeRaw) {
       return doesAgentMatchWorkType(a, bookingWorkTypeRaw);
     });
     if (workFiltered.length > 0) activeAgents = workFiltered;
+  }
+  var cStateNorm = String(custStateRaw || '').trim().toLowerCase();
+  if (cStateNorm) {
+    var stateFiltered = activeAgents.filter(function(a) {
+      var aState = String(a.state || '').trim().toLowerCase();
+      var aCity = String(a.city || '').toLowerCase();
+      return (aState && aState === cStateNorm) || (aCity.indexOf(cStateNorm) !== -1);
+    });
+    if (stateFiltered.length > 0) activeAgents = stateFiltered;
   }
 
   var custCoords = parseLatLng(custGpsRaw);
@@ -5576,11 +5628,11 @@ function submitBooking(e) {
     alert('Kripya pehle 📍 Get GPS button dabakar apni GPS location capture karein.');
     return;
   }
-  var newId = 'BK-' + (1001 + jobsList.length);
+  var newId = 'BK-' + String(Date.now()).slice(-6) + Math.floor(10 + Math.random() * 89);
   var pinVal = f.pincode.value.trim();
   var fullAddress = f.address.value.trim() + ', ' + f.state.value + ' - ' + pinVal;
   var workCategoryVal = f.appliance ? f.appliance.value : '';
-  var routing = resolveAgentForBooking(pinVal, gpsVal, workCategoryVal);
+  var routing = resolveAgentForBooking(pinVal, gpsVal, workCategoryVal, f.state.value);
 
   var jobObj = {
     bookingId: newId,
@@ -5625,7 +5677,7 @@ function submitComplain(e) {
     return;
   }
   f.cphone.value = cleanCPhone;
-  var newId = 'CMP-' + (101 + jobsList.length);
+  var newId = 'CMP-' + String(Date.now()).slice(-6) + Math.floor(10 + Math.random() * 89);
   var jobObj = {
     bookingId: newId,
     type: "Complain",
@@ -5781,13 +5833,21 @@ function registerNewAgent(e) {
     }
     if (valStr) customData[cf.label] = valStr;
   }
+  var aStateVal = (f.astate && f.astate.value) ? f.astate.value.trim() : '';
+  var aPinVal = (f.pin && f.pin.value) ? f.pin.value.replace(/\D/g, '').slice(0, 6) : '';
+  if (aPinVal.length !== 6) {
+    alert('❌ Kripya sahi 6-digit PIN Code dalein.');
+    return;
+  }
   var reqObj = {
     reqId: reqId,
     password: f.apass.value.trim(),
     name: f.aname.value,
     phone: mobileVal,
     upi: f.aupi.value.trim(),
-    city: f.city.value + ' (' + f.pin.value + ')',
+    state: aStateVal,
+    pincode: aPinVal,
+    city: f.city.value.trim() + (aStateVal ? ', ' + aStateVal : '') + ' (' + aPinVal + ')',
     workType: workTypeVal,
     services: f.offered.value,
     customFields: customData,
