@@ -6381,6 +6381,21 @@ function renderPremiumAgentIdCardCanvasAsync(ag) {
       ctx.stroke();
     }
 
+    // Subtle small-size background watermark behind photo, name & details
+    ctx.save();
+    ctx.fillStyle = 'rgba(18, 49, 99, 0.065)';
+    ctx.font = 'bold 13px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.translate(W / 2, 580);
+    ctx.rotate(-0.32);
+    for (var wy = -420; wy <= 440; wy += 44) {
+      for (var wx = -460; wx <= 460; wx += 195) {
+        ctx.fillText('RADHEY ENTERPRISES', wx, wy);
+      }
+    }
+    ctx.restore();
+
     // Outer gold border
     ctx.strokeStyle = '#d4af37';
     ctx.lineWidth = 8;
@@ -6475,13 +6490,7 @@ function renderPremiumAgentIdCardCanvasAsync(ag) {
       ctx.textAlign = 'center';
       ctx.fillText('PHOTO', px + pw / 2, py + ph / 2);
     }
-    // Bottom label inside photo frame
-    ctx.fillStyle = '#0b1d3a';
-    ctx.fillRect(px, py + ph - 38, pw, 38);
-    ctx.fillStyle = '#f3d266';
-    ctx.font = 'bold 16px Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('PASSPORT PHOTO', px + pw / 2, py + ph - 13);
+
     ctx.restore();
 
     // Photo frame gold + navy border
@@ -6505,9 +6514,9 @@ function renderPremiumAgentIdCardCanvasAsync(ag) {
 
     if (typeof drawQrMatrixOnCanvas === 'function') {
       var qc = document.createElement('canvas');
-      qc.width = 180; qc.height = 180;
+      qc.width = 196; qc.height = 196;
       drawQrMatrixOnCanvas(qc, verifyUrl);
-      ctx.drawImage(qc, qx + 14, qy + 14, 180, 180);
+      ctx.drawImage(qc, qx + 6, qy + 6, 196, 196);
     }
     ctx.fillStyle = '#0b1d3a';
     ctx.font = 'bold 15px Arial, sans-serif';
