@@ -201,8 +201,8 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
             <option>Gas Charging</option>
           </select>
         </label>
-        <label>State *
-          <select name="state" required>
+        <label>State (Auto) *
+          <select name="state" id="custStateSelect" required disabled style="background:#f1f5f9;pointer-events:none;">
             <option value="">Select State</option>
             <option value="Andhra Pradesh">Andhra Pradesh</option>
             <option value="Arunachal Pradesh">Arunachal Pradesh</option>
@@ -242,7 +242,8 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
             <option value="Puducherry">Puducherry</option>
           </select>
         </label>
-        <label>Area PIN Code *<input name="pincode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 digit PIN code (e.g. 273303)"></label>
+        <label>Area PIN Code *<input name="pincode" id="custPincodeInput" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 digit PIN code (e.g. 273303)" oninput="onPincodeAutoFill(this.value, 'customer')"></label>
+        <label>District (Auto) *<input name="district" id="custDistrictInput" required readonly tabindex="-1" style="background:#f1f5f9;" placeholder="PIN dalte hi auto aayega"></label>
         <label>Complete Address *<input name="address" required placeholder="Village, Post, City"></label>
         <label>Customer GPS Location *
           <div style="display:flex;gap:6px;margin-top:5px;">
@@ -465,8 +466,8 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
           <label>WhatsApp / Mobile Number *<input name="amobile" required inputmode="tel" pattern="[0-9]{10}" placeholder="10 digit WhatsApp number"></label>
           <label>Set Login Password *<input type="text" name="apass" required minlength="4" placeholder="Login password banayein"></label>
           <label>Agent UPI ID *<input type="text" name="aupi" required placeholder="e.g. 9956892916@ybl"></label>
-          <label>State *
-            <select name="astate" required>
+          <label>State (Auto) *
+            <select name="astate" id="agentStateSelect" required disabled style="background:#f1f5f9;pointer-events:none;">
               <option value="">Select State</option>
               <option value="Andhra Pradesh">Andhra Pradesh</option>
               <option value="Arunachal Pradesh">Arunachal Pradesh</option>
@@ -507,7 +508,8 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
             </select>
           </label>
           <label>City / District *<input name="city" required placeholder="Maharajganj"></label>
-          <label>PIN Code *<input name="pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 digit PIN (e.g. 273303)"></label>
+          <label>PIN Code *<input name="pin" id="agentPincodeInput" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 digit PIN (e.g. 273303)" oninput="onPincodeAutoFill(this.value, 'agent')"></label>
+          <label>District (Auto) *<input name="district" id="agentDistrictInput" required readonly tabindex="-1" style="background:#f1f5f9;" placeholder="PIN dalte hi auto aayega"></label>
           <label>Work Type *
             <select name="aworktype" id="agentWorkTypeSelect" required>
               <option value="">Select Work Type</option>
@@ -5921,6 +5923,13 @@ function enforceTenDigitPhone(inp) {
 function submitBooking(e) {
   e.preventDefault();
   var f = e.target;
+  if (!f.pincode.value || f.pincode.value.length !== 6 || !f.district.value.trim() || !f.state.value) {
+    onPincodeAutoFill(f.pincode.value, 'customer');
+    if (!f.district.value.trim() || !f.state.value) {
+      alert('Kripya sahi 6-digit PIN Code dalein taaki District aur State automatic aa sakein.');
+      return;
+    }
+  }
   var gpsVal = (f.location.value || '').trim();
   var cleanPhone10 = String(f.phone.value || '').replace(/\D/g, '');
   if (cleanPhone10.length !== 10) {
@@ -6150,6 +6159,10 @@ function registerNewAgent(e) {
     if (valStr) customData[cf.label] = valStr;
   }
   var aStateVal = (f.astate && f.astate.value) ? f.astate.value.trim() : '';
+  if (!aStateVal || !(f.district && f.district.value.trim())) {
+    onPincodeAutoFill(f.pin ? f.pin.value : '', 'agent');
+    aStateVal = (f.astate && f.astate.value) ? f.astate.value.trim() : '';
+  }
   var aPinVal = (f.pin && f.pin.value) ? f.pin.value.replace(/\D/g, '').slice(0, 6) : '';
   if (aPinVal.length !== 6) {
     alert('❌ Kripya sahi 6-digit PIN Code dalein.');
@@ -6786,6 +6799,92 @@ renderAdminDashboard = function() {
 };
 
 syncFooterPhoneVisibility();
+
+
+var _pinLookupCache = safeGet('radhey_pin_lookup_cache') || {};
+var _pinLookupTimers = {};
+var _pinLookupSeq = { customer: 0, agent: 0 };
+
+function setSelectStateValue(selectEl, stateName) {
+  if (!selectEl || !stateName) return;
+  var target = String(stateName).trim().toLowerCase();
+  var wasDisabled = !!selectEl.disabled;
+  if (wasDisabled) selectEl.disabled = false;
+  for (var i = 0; i < selectEl.options.length; i++) {
+    var optVal = String(selectEl.options[i].value || '').trim().toLowerCase();
+    var optTxt = String(selectEl.options[i].text || '').trim().toLowerCase();
+    if (optVal === target || optTxt === target) {
+      selectEl.selectedIndex = i;
+      try { selectEl.dispatchEvent(new Event('change')); } catch (err) {}
+      break;
+    }
+  }
+  if (wasDisabled) selectEl.disabled = true;
+}
+
+function setPinStatusNote(panel, msg, isErr) {
+  var id = panel === 'agent' ? 'agentPinStatusNote' : 'custPinStatusNote';
+  var el = document.getElementById(id);
+  var inp = document.getElementById(panel === 'agent' ? 'agentPincodeInput' : 'custPincodeInput');
+  if (!el && inp && inp.parentNode) {
+    el = document.createElement('span');
+    el.id = id;
+    el.className = 'small';
+    el.style.display = 'block';
+    el.style.marginTop = '4px';
+    inp.parentNode.appendChild(el);
+  }
+  if (el) {
+    el.textContent = msg || '';
+    el.style.color = isErr ? 'var(--red)' : 'var(--green)';
+  }
+}
+
+function applyPinLocationToPanel(panel, info) {
+  if (!info) return;
+  var distEl = document.getElementById(panel === 'agent' ? 'agentDistrictInput' : 'custDistrictInput');
+  var formEl = document.getElementById(panel === 'agent' ? 'agentForm' : 'bookingForm');
+  var stateEl = formEl ? (panel === 'agent' ? formEl.elements['astate'] : formEl.elements['state']) : null;
+  if (distEl && info.district) distEl.value = info.district;
+  if (stateEl && info.state) setSelectStateValue(stateEl, info.state);
+  if (info.district || info.state) {
+    setPinStatusNote(panel, '✓ Auto-filled: ' + (info.district || '') + (info.state ? ', ' + info.state : ''), false);
+  }
+}
+
+function onPincodeAutoFill(rawPin, panel) {
+  var digits = String(rawPin || '').replace(/\D/g, '').slice(0, 6);
+  var inpEl = document.getElementById(panel === 'agent' ? 'agentPincodeInput' : 'custPincodeInput');
+  if (inpEl && inpEl.value !== digits) inpEl.value = digits;
+  if (digits.length !== 6) return;
+
+  if (_pinLookupCache[digits]) {
+    applyPinLocationToPanel(panel, _pinLookupCache[digits]);
+    return;
+  }
+
+  clearTimeout(_pinLookupTimers[panel]);
+  var seq = ++_pinLookupSeq[panel];
+  _pinLookupTimers[panel] = setTimeout(function() {
+    fetch('https://api.postalpincode.in/pincode/' + encodeURIComponent(digits))
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (_pinLookupSeq[panel] !== seq) return;
+        var entry = Array.isArray(data) ? data[0] : null;
+        var poList = (entry && entry.Status === 'Success' && Array.isArray(entry.PostOffice)) ? entry.PostOffice : [];
+        if (poList.length === 0) return;
+        var po = poList[0];
+        var info = {
+          district: po.District || '',
+          state: po.State || ''
+        };
+        _pinLookupCache[digits] = info;
+        safeSet('radhey_pin_lookup_cache', _pinLookupCache);
+        applyPinLocationToPanel(panel, info);
+      })
+      .catch(function() {});
+  }, 220);
+}
 
 </script>
 </body>
