@@ -507,7 +507,6 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
               <option value="Puducherry">Puducherry</option>
             </select>
           </label>
-          <label>City / District *<input name="city" required placeholder="Maharajganj"></label>
           <label>PIN Code *<input name="pin" id="agentPincodeInput" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 digit PIN (e.g. 273303)" oninput="onPincodeAutoFill(this.value, 'agent')"></label>
           <label>District (Auto) *<input name="district" id="agentDistrictInput" required readonly tabindex="-1" style="background:#f1f5f9;" placeholder="PIN dalte hi auto aayega"></label>
           <label>Work Type *
@@ -6176,7 +6175,7 @@ function registerNewAgent(e) {
     upi: f.aupi.value.trim(),
     state: aStateVal,
     pincode: aPinVal,
-    city: f.city.value.trim() + (aStateVal ? ', ' + aStateVal : '') + ' (' + aPinVal + ')',
+    city: ((f.district && f.district.value.trim()) ? f.district.value.trim() : 'Maharajganj') + (aStateVal ? ', ' + aStateVal : '') + ' (' + aPinVal + ')',
     workType: workTypeVal,
     services: f.offered.value,
     customFields: customData,
