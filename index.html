@@ -6356,80 +6356,79 @@ function renderPremiumAgentIdCardCanvasAsync(ag) {
   var verifyUrl = getAgentVerifyPortalUrl(agId);
   var photoSrc = ag.photo || defaultAvatarImg;
 
+  // Format issue & validity dates
+  var nowD = new Date();
+  var issueDateStr = String(nowD.getDate()).padStart(2, '0') + '/' + String(nowD.getMonth() + 1).padStart(2, '0') + '/' + nowD.getFullYear();
+  var validDateStr = '31/03/' + (nowD.getMonth() >= 3 ? nowD.getFullYear() + 1 : nowD.getFullYear());
+
   return loadImageForCanvasAsync(photoSrc).then(function(photoImg) {
-    var W = 720, H = 1040;
+    // Horizontal landscape PVC card matching exact mockup proportions
+    var W = 1040, H = 720;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var ctx = c.getContext('2d');
 
-    // Cream/ivory card background
+    // Cream / ivory card background
     ctx.fillStyle = '#fbf8ef';
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle decorative background arcs
-    ctx.strokeStyle = 'rgba(18, 49, 99, 0.06)';
-    ctx.lineWidth = 2;
-    for (var i = 0; i < 6; i++) {
-      ctx.beginPath();
-      ctx.arc(W - 30, 260, 120 + i * 26, Math.PI * 0.5, Math.PI * 1.4);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.14)';
-    for (var j = 0; j < 5; j++) {
-      ctx.beginPath();
-      ctx.arc(40, H - 120, 100 + j * 22, -Math.PI * 0.5, Math.PI * 0.4);
-      ctx.stroke();
-    }
-
-    // Subtle small-size background watermark behind photo, name & details
+    // Subtle small-size diagonal repeating watermark across body
     ctx.save();
-    ctx.fillStyle = 'rgba(18, 49, 99, 0.065)';
-    ctx.font = 'bold 13px Arial, sans-serif';
+    ctx.fillStyle = 'rgba(130, 110, 70, 0.14)';
+    ctx.font = 'bold 14px Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.translate(W / 2, 580);
-    ctx.rotate(-0.32);
-    for (var wy = -420; wy <= 440; wy += 44) {
-      for (var wx = -460; wx <= 460; wx += 195) {
-        ctx.fillText('RADHEY ENTERPRISES', wx, wy);
+    ctx.translate(W / 2, H / 2 + 40);
+    ctx.rotate(-0.42);
+    for (var wy = -520; wy <= 520; wy += 48) {
+      for (var wx = -680; wx <= 680; wx += 220) {
+        ctx.fillText(compName, wx, wy);
       }
     }
     ctx.restore();
 
-    // Outer gold border
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(4, 4, W - 8, H - 8);
+    // Top ivory strip above header
+    ctx.fillStyle = '#fbf8ef';
+    ctx.fillRect(0, 0, W, 62);
 
-    // HEADER (Navy Blue Gradient)
-    var hdrH = 225;
-    var hdrGrad = ctx.createLinearGradient(0, 0, W, hdrH);
-    hdrGrad.addColorStop(0, '#0b1d3a');
-    hdrGrad.addColorStop(1, '#123163');
-    ctx.fillStyle = hdrGrad;
-    ctx.fillRect(0, 0, W, hdrH);
-
-    // Lanyard slot
-    ctx.fillStyle = '#e9eef5';
-    drawRoundedRectPath(ctx, W / 2 - 58, 22, 116, 22, 11);
+    // Lanyard slot hole centered in top ivory strip
+    ctx.fillStyle = '#e5e7eb';
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    drawRoundedRectPath(ctx, W / 2 - 66, 18, 132, 26, 13);
     ctx.fill();
+    ctx.stroke();
 
-    // Gold bottom stripe of header
+    // Gold top trim line of header
     ctx.fillStyle = '#d4af37';
-    ctx.fillRect(0, hdrH, W, 10);
+    ctx.fillRect(0, 62, W, 5);
 
-    // RE Shield Logo
-    var sx = 38, sy = 76, sw = 98, sh = 108;
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.15)';
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 4.5;
+    // Header navy gradient bar
+    var hdrTop = 67, hdrH = 128;
+    var hdrGrad = ctx.createLinearGradient(0, hdrTop, 0, hdrTop + hdrH);
+    hdrGrad.addColorStop(0, '#0a1f3d');
+    hdrGrad.addColorStop(0.5, '#123163');
+    hdrGrad.addColorStop(1, '#0d254a');
+    ctx.fillStyle = hdrGrad;
+    ctx.fillRect(0, hdrTop, W, hdrH);
+
+    // Gold bottom trim line of header
+    ctx.fillStyle = '#d4af37';
+    ctx.fillRect(0, hdrTop + hdrH, W, 6);
+
+    // RE Shield Logo (left inside header)
+    var sx = 104, sy = 84, sw = 90, sh = 96;
+    ctx.save();
+    ctx.fillStyle = '#0e2444';
+    ctx.strokeStyle = '#f3d266';
+    ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(sx + sw / 2, sy);
-    ctx.lineTo(sx + sw, sy + 20);
-    ctx.lineTo(sx + sw, sy + 64);
-    ctx.quadraticCurveTo(sx + sw, sy + sh - 8, sx + sw / 2, sy + sh);
-    ctx.quadraticCurveTo(sx, sy + sh - 8, sx, sy + 64);
-    ctx.lineTo(sx, sy + 20);
+    ctx.lineTo(sx + sw, sy + 18);
+    ctx.lineTo(sx + sw, sy + 56);
+    ctx.quadraticCurveTo(sx + sw, sy + sh - 6, sx + sw / 2, sy + sh);
+    ctx.quadraticCurveTo(sx, sy + sh - 6, sx, sy + 56);
+    ctx.lineTo(sx, sy + 18);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -6438,43 +6437,52 @@ function renderPremiumAgentIdCardCanvasAsync(ag) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('RE', sx + sw / 2, sy + sh / 2 + 2);
+    ctx.restore();
 
-    // Big Bold Company Name
+    // Big Bold Company Name (RADHEY in gold, ENTERPRISES in white)
+    var words = compName.trim().split(/\s+/);
+    var firstWord = words[0] || 'RADHEY';
+    var restWords = words.slice(1).join(' ');
+    ctx.font = '900 54px Arial, sans-serif';
+    ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    var titleGrad = ctx.createLinearGradient(156, 80, 680, 80);
-    titleGrad.addColorStop(0, '#fff6d1');
-    titleGrad.addColorStop(0.5, '#d4af37');
-    titleGrad.addColorStop(1, '#fff6d1');
-    ctx.fillStyle = titleGrad;
-    ctx.font = 'bold 40px Arial, sans-serif';
-    ctx.fillText(compName, 156, 126, 534);
+    var startX = 216;
+    var titleY = hdrTop + hdrH / 2 - 4;
+    ctx.fillStyle = '#e5c158';
+    ctx.fillText(firstWord, startX, titleY);
+    if (restWords) {
+      var fwWidth = ctx.measureText(firstWord + ' ').width;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(restWords, startX + fwWidth, titleY, 790 - (startX + fwWidth - 150));
+    }
 
-    // Gold divider under company name
-    ctx.fillStyle = '#d4af37';
-    ctx.fillRect(156, 140, 524, 3.5);
-
-    // Subtitle: OFFICIAL [AUTHORISED AGENT] ID CARD
+    // Center white/gold pill: OFFICIAL [AUTHORISED AGENT] ID CARD
+    var pillW = 630, pillH = 44;
+    var pillX = (W - pillW) / 2, pillY = hdrTop + hdrH - 18;
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 18px Arial, sans-serif';
-    ctx.fillText('OFFICIAL', 156, 174);
-    ctx.fillStyle = '#d4af37';
-    drawRoundedRectPath(ctx, 250, 152, 232, 30, 5);
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 3.5;
+    drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 22);
     ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = '#0b1d3a';
-    ctx.font = 'bold 17px Arial, sans-serif';
+    ctx.font = 'bold 24px Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('AUTHORISED AGENT', 366, 173);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 18px Arial, sans-serif';
-    ctx.fillText('ID CARD', 494, 174);
+    ctx.textBaseline = 'middle';
+    ctx.fillText('OFFICIAL [AUTHORISED AGENT] ID CARD', W / 2, pillY + pillH / 2 + 1);
 
-    // LEFT COLUMN: PHOTO FRAME
-    var px = 38, py = 274, pw = 224, ph = 276;
+    // LEFT COLUMN: AGENT PHOTO FRAME (no "PASSPORT PHOTO" label)
+    var px = 56, py = 250, pw = 278, ph = 292;
     ctx.save();
-    drawRoundedRectPath(ctx, px, py, pw, ph, 20);
-    ctx.fillStyle = '#dbe4ee';
+    drawRoundedRectPath(ctx, px - 6, py - 6, pw + 12, ph + 12, 20);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    drawRoundedRectPath(ctx, px, py, pw, ph, 14);
+    ctx.fillStyle = '#e2e8f0';
     ctx.fill();
     ctx.clip();
     if (photoImg) {
@@ -6490,142 +6498,137 @@ function renderPremiumAgentIdCardCanvasAsync(ag) {
       ctx.textAlign = 'center';
       ctx.fillText('PHOTO', px + pw / 2, py + ph / 2);
     }
-
     ctx.restore();
 
-    // Photo frame gold + navy border
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 6;
-    drawRoundedRectPath(ctx, px, py, pw, ph, 20);
-    ctx.stroke();
+    // Inner navy border around photo
     ctx.strokeStyle = '#0b1d3a';
-    ctx.lineWidth = 3;
-    drawRoundedRectPath(ctx, px - 4, py - 4, pw + 8, ph + 8, 22);
+    ctx.lineWidth = 4;
+    drawRoundedRectPath(ctx, px, py, pw, ph, 14);
     ctx.stroke();
 
-    // LEFT COLUMN: QR CODE BOX
-    var qx = 46, qy = 588, qs = 208;
+    // Overlapping slightly larger QR Code Box below photo (NO "SCAN QR TO VERIFY" text)
+    var qSize = 166;
+    var qx = px + (pw - qSize) / 2;
+    var qy = py + ph - 44;
     ctx.fillStyle = '#ffffff';
-    drawRoundedRectPath(ctx, qx, qy, qs, qs, 16);
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 3.5;
+    drawRoundedRectPath(ctx, qx, qy, qSize, qSize, 12);
     ctx.fill();
-    ctx.strokeStyle = '#0b1d3a';
-    ctx.lineWidth = 3;
     ctx.stroke();
-
     if (typeof drawQrMatrixOnCanvas === 'function') {
       var qc = document.createElement('canvas');
-      qc.width = 196; qc.height = 196;
+      qc.width = 148; qc.height = 148;
       drawQrMatrixOnCanvas(qc, verifyUrl);
-      ctx.drawImage(qc, qx + 6, qy + 6, 196, 196);
+      ctx.drawImage(qc, qx + 9, qy + 9, 148, 148);
     }
-    ctx.fillStyle = '#0b1d3a';
-    ctx.font = 'bold 15px Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('SCAN QR TO VERIFY', qx + qs / 2, qy + qs + 26);
 
     // RIGHT COLUMN: DETAILS
-    var rx = 296;
+    var rx = 400;
     ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
 
-    // Agent ID pill
-    ctx.fillStyle = '#d4af37';
-    drawRoundedRectPath(ctx, rx, 274, 146, 48, 10);
-    ctx.fill();
-    ctx.fillStyle = '#0b1d3a';
-    ctx.fillRect(rx + 138, 274, 134, 48);
+    // Agent ID Pill
+    var idPillW = 340, idPillH = 54;
+    ctx.fillStyle = '#fbf8ef';
     ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 2.5;
-    drawRoundedRectPath(ctx, rx, 274, 272, 48, 10);
+    ctx.lineWidth = 3.5;
+    drawRoundedRectPath(ctx, rx, 250, idPillW, idPillH, 12);
+    ctx.fill();
     ctx.stroke();
-
     ctx.fillStyle = '#0b1d3a';
-    ctx.font = 'bold 21px Arial, sans-serif';
-    ctx.fillText('AGENT ID:', rx + 16, 306);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(agId, rx + 150, 306);
+    ctx.font = '900 30px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('AGENT ID: ' + agId, rx + idPillW / 2, 250 + idPillH / 2 + 2);
 
-    function drawDetail(y, label, value, isBig) {
-      ctx.fillStyle = '#d4af37';
-      ctx.beginPath();
-      ctx.arc(rx + 8, y - 6, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#64748b';
-      ctx.font = 'bold 17px Arial, sans-serif';
-      ctx.fillText(label, rx + 22, y);
-      ctx.fillStyle = '#0b1d3a';
-      ctx.font = isBig ? 'bold 30px Arial, sans-serif' : 'bold 23px Arial, sans-serif';
-      ctx.fillText(value, rx + 22, y + (isBig ? 36 : 30), 372);
+    // Detail rows (label left, bold value aligned right column)
+    ctx.textAlign = 'left';
+    var valX = 600;
+    var rows = [
+      { y: 342, lbl: 'NAME:', val: agName },
+      { y: 384, lbl: 'DESIGNATION:', val: 'AUTHORISED AGENT' },
+      { y: 426, lbl: 'PHONE:', val: '+91 ' + agPhone },
+      { y: 468, lbl: 'CITY:', val: agCity },
+      { y: 510, lbl: 'UPI ID:', val: agUpi }
+    ];
+    for (var r = 0; r < rows.length; r++) {
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 21px Arial, sans-serif';
+      ctx.fillText(rows[r].lbl, rx, rows[r].y);
+      ctx.fillStyle = '#000000';
+      ctx.font = 'bold 22px Arial, sans-serif';
+      ctx.fillText(rows[r].val, valX, rows[r].y, 385);
     }
 
-    drawDetail(364, 'NAME:', agName, true);
-    drawDetail(448, 'PHONE:', '+91 ' + agPhone, false);
-    drawDetail(526, 'DESIGNATION:', 'AUTHORISED AGENT', false);
-    drawDetail(604, 'CITY:', agCity, false);
-    drawDetail(682, 'UPI ID:', agUpi, false);
-
-    // Status pill
-    ctx.fillStyle = '#d4af37';
-    ctx.beginPath(); ctx.arc(rx + 8, 756, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'bold 17px Arial, sans-serif';
-    ctx.fillText('STATUS:', rx + 22, 762);
-
-    ctx.fillStyle = isBlocked ? '#fef2f2' : '#f0fdf4';
-    ctx.strokeStyle = isBlocked ? '#dc2626' : '#16a34a';
-    ctx.lineWidth = 3;
-    drawRoundedRectPath(ctx, rx + 22, 774, 286, 44, 22);
+    // Green APPROVED / ACTIVE status pill
+    var stW = 310, stH = 44;
+    ctx.fillStyle = isBlocked ? '#dc2626' : '#16a34a';
+    drawRoundedRectPath(ctx, rx, 540, stW, stH, 8);
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = isBlocked ? '#b91c1c' : '#15803d';
-    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText((isBlocked ? '✕ ' : '✓ ') + statusTxt, rx + 165, 803);
+    ctx.fillText((isBlocked ? '✕ ' : '✓ ') + statusTxt, rx + stW / 2, 540 + stH / 2 + 1);
 
-    // STAMP (MOHAR) + SIGNATORY
-    ctx.save();
-    ctx.translate(W - 140, H - 155);
-    ctx.rotate(-0.18);
-    ctx.strokeStyle = '#1e3a8a';
-    ctx.lineWidth = 3.5;
-    ctx.setLineDash([7, 5]);
+    // AUTHORISED SIGNATORY + SIGNATURE + STAMP
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0b1d3a';
+    ctx.font = 'bold 20px Arial, sans-serif';
+    ctx.fillText('AUTHORISED SIGNATORY', rx, 622);
+
+    // Divider line under signatory
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(0, 0, 62, 0, Math.PI * 2);
+    ctx.moveTo(rx, 638);
+    ctx.lineTo(W - 56, 638);
     ctx.stroke();
-    ctx.setLineDash([]);
+
+    // Cursive-style blue signature text
+    ctx.save();
     ctx.fillStyle = '#1e3a8a';
+    ctx.font = 'italic bold 36px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.font = 'bold 11px Arial, sans-serif';
-    ctx.fillText('RADHEY', 0, -20);
-    ctx.fillText('ENTERPRISES', 0, -4);
-    ctx.fillText('★', 0, 12);
-    ctx.fillText('MAHARAJGANJ', 0, 28);
+    ctx.translate(rx + 330, 614);
+    ctx.rotate(-0.08);
+    ctx.fillText('Signature', 0, 0);
     ctx.restore();
 
-    ctx.strokeStyle = '#0b1d3a';
-    ctx.lineWidth = 3;
+    // Circular Blue Company Stamp (Mohar)
+    ctx.save();
+    ctx.translate(W - 140, 588);
+    ctx.rotate(-0.18);
+    ctx.strokeStyle = 'rgba(30, 58, 138, 0.78)';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(W - 310, H - 112);
-    ctx.lineTo(W - 44, H - 112);
+    ctx.arc(0, 0, 58, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = '#0b1d3a';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 40, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(30, 58, 138, 0.85)';
     ctx.textAlign = 'center';
+    ctx.font = 'bold 9.5px Arial, sans-serif';
+    ctx.fillText('RADHEY ENTERPRISES', 0, -45);
+    ctx.font = 'bold 11px Arial, sans-serif';
+    ctx.fillText('★', 0, 47);
+    ctx.restore();
+
+    // Issue Date | Valid Until
+    ctx.fillStyle = '#1e293b';
     ctx.font = 'bold 17px Arial, sans-serif';
-    ctx.fillText('AUTHORIZED SIGNATORY', W - 177, H - 88);
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'bold 13px Arial, sans-serif';
-    ctx.fillText('ISSUING AUTHORITY', W - 177, H - 68);
+    ctx.fillText('ISSUE DATE: ' + issueDateStr + '  |  VALID UNTIL: ' + validDateStr, rx, 660);
 
-    // FOOTER BAR
+    // Bottom navy footer bar
     ctx.fillStyle = '#0b1d3a';
-    ctx.fillRect(0, H - 54, W, 54);
-    ctx.fillStyle = '#d4af37';
-    ctx.fillRect(0, H - 58, W, 5);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, H - 46, W, 46);
+    ctx.fillStyle = '#e5c158';
     ctx.textAlign = 'center';
-    ctx.font = 'bold 15px Arial, sans-serif';
-    ctx.fillText(compName + '  •  AUTHORISED AGENT CARD  •  VALIDITY: 2026-2027', W / 2, H - 22);
+    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.fillText('FOR VERIFICATION & SUPPORT:  ' + compName + '  •  MAHARAJGANJ, UP', W / 2, H - 23);
 
-    var jpgUrl = c.toDataURL('image/jpeg', 0.90);
+    var jpgUrl = c.toDataURL('image/jpeg', 0.92);
     var b64 = jpgUrl.split(',')[1] || '';
     var bin = atob(b64);
     var bytes = new Uint8Array(bin.length);
@@ -6637,7 +6640,7 @@ function renderPremiumAgentIdCardCanvasAsync(ag) {
 function buildSingleImagePdfBlob(jpegInfo) {
   var encoder = new TextEncoder();
   // Page size: 360 x 520 pt (matches 720x1040 vertical ID card cleanly)
-  var pw = 360, ph = 520;
+  var pw = 520, ph = 360;
   var streamStr = 'q\n' + pw + ' 0 0 ' + ph + ' 0 0 cm\n/Im1 Do\nQ\n';
   var streamBytes = encoder.encode(streamStr);
 
