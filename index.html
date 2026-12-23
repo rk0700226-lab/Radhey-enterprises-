@@ -7,7 +7,13 @@
 <style>
 :root{--navy:#102b46;--blue:#1769aa;--gold:#ffb52e;--bg:#f4f7fb;--ink:#172536;--muted:#637286;--green:#16803c;--red:#c81e1e;--purple:#5b21b6}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
-header{background:var(--navy);color:white;padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
+header{background:var(--navy);color:white;padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:100;transition:padding .2s ease}
+header.only-brand-on-scroll{padding:9px 5%;min-height:0}
+header.only-brand-on-scroll>div:not(:first-child),header.only-brand-on-scroll>nav{display:none!important}
+header.only-brand-on-scroll #dbStatusBadge{display:none!important}
+header.only-brand-on-scroll>div:first-child{width:100%}
+header.only-brand-on-scroll .brand{display:block}
+
 .brand{font-size:22px;font-weight:800;user-select:none}.brand span{color:var(--gold)}
 .mode-switch{display:flex;align-items:center;background:#0a1d30;padding:4px;border-radius:10px;gap:6px}
 .mode-btn{border:0;padding:10px 16px;border-radius:7px;font-weight:700;font-size:14px;cursor:pointer;background:transparent;color:#cbd5e1}
@@ -16,6 +22,10 @@ header{background:var(--navy);color:white;padding:14px 5%;display:flex;align-ite
 .admin-mini-logo:hover,.admin-mini-logo.active{background:var(--purple);color:#fff;border-color:#a855f7}
 .admin-mini-logo svg{width:19px;height:19px;fill:currentColor}
 nav{display:flex;gap:14px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-weight:600;font-size:14px}
+/* Compact customer navigation links */
+#custNav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#custNav a{font-size:11px;padding:5px 8px;border-radius:7px;line-height:1.2;white-space:nowrap;background:rgba(255,255,255,.10)}
+@media(max-width:600px){#custNav{gap:4px}#custNav a{font-size:10px;padding:5px 6px}}
 .hero{padding:42px 5%;background:linear-gradient(115deg,#102b46,#1769aa);color:white}
 .hero h1{font-size:clamp(25px,4.5vw,42px);line-height:1.15;max-width:740px;margin:0 0 12px}.hero p{max-width:650px;color:#eaf3ff;font-size:16px}
 .btn{display:inline-block;border:0;border-radius:9px;padding:10px 15px;background:var(--gold);color:#182638;font-weight:800;text-decoration:none;cursor:pointer;font-size:13px;text-align:center}
@@ -122,6 +132,11 @@ th{background:#f8fafc;color:var(--navy)}
 footer{background:var(--navy);color:#dce8f5;padding:24px 5%;text-align:center;margin-top:30px}
 a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:#eaf3ff;color:#17568b;border-radius:30px;padding:4px 12px;font-size:12px;font-weight:bold;margin-bottom:10px}
 @media(max-width:650px){form{grid-template-columns:1fr}.full{grid-column:auto}.hero{padding:34px 5%}}
+</style>
+<style>
+.customer-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px;margin:0 auto 8px;}
+.customer-quick-actions .btn{width:100%;min-height:52px;padding:12px 10px;font-size:15px;font-weight:800;white-space:normal;}
+@media(max-width:480px){.customer-quick-actions{gap:8px}.customer-quick-actions .btn{font-size:13px;min-height:54px;padding:10px 6px}}
 </style>
 </head>
 <body>
@@ -230,6 +245,29 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
     </div>
   </section>
 
+  <!-- CUSTOMER QUICK ACTIONS: COMPLAIN + PAYMENT SIDE BY SIDE -->
+  <section class="wrap" id="customerQuickActions">
+    <div class="customer-quick-actions">
+      <button type="button" class="btn red" id="toggleCustomerComplainBtn" onclick="toggleCustomerComplainPanel()">📝 Register Complain</button>
+      <button type="button" class="btn green" id="toggleCustomerPaymentBtn" onclick="toggleCustomerPaymentPanel()">📲 Payment (UPI / Cash)</button>
+    </div>
+  </section>
+
+
+  <!-- 1B. BOOKING TRACKING (CUSTOMER PANEL ONLY) -->
+  <section class="wrap" id="trackBooking">
+    <h2>🔍 Booking Tracking</h2>
+    <div class="card" style="max-width:680px;margin:auto;">
+      <p class="muted small" style="margin-top:0;">Apni <b>Booking / Complain ID</b> (jaise <code>BK-1001</code>) ya <b>10-digit Mobile Number</b> daal kar live booking status check karein:</p>
+      <form onsubmit="trackCustomerBooking(event)" style="grid-template-columns:1fr auto;gap:8px;">
+        <input type="text" id="trackBookingInput" required placeholder="Booking ID (e.g. BK-1001) ya Mobile Number dalein..." style="margin-top:0;">
+        <button type="submit" class="btn" style="white-space:nowrap;">🔍 Track</button>
+      </form>
+      <div id="trackBookingResult" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+
   <!-- 1. BOOKING -->
   <section class="wrap hidden" id="booking">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -325,24 +363,11 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
     </div>
   </section>
 
-  <!-- 1B. BOOKING TRACKING (CUSTOMER PANEL ONLY) -->
-  <section class="wrap" id="trackBooking">
-    <h2>🔍 Booking Tracking</h2>
-    <div class="card" style="max-width:680px;margin:auto;">
-      <p class="muted small" style="margin-top:0;">Apni <b>Booking / Complain ID</b> (jaise <code>BK-1001</code>) ya <b>10-digit Mobile Number</b> daal kar live booking status check karein:</p>
-      <form onsubmit="trackCustomerBooking(event)" style="grid-template-columns:1fr auto;gap:8px;">
-        <input type="text" id="trackBookingInput" required placeholder="Booking ID (e.g. BK-1001) ya Mobile Number dalein..." style="margin-top:0;">
-        <button type="submit" class="btn" style="white-space:nowrap;">🔍 Track</button>
-      </form>
-      <div id="trackBookingResult" style="margin-top:14px;"></div>
-    </div>
-  </section>
+
 
   <!-- 2. COMPLAIN -->
   <section class="wrap" id="complain">
-    <div style="margin-bottom:14px;">
-      <button type="button" class="btn red" id="toggleCustomerComplainBtn" onclick="toggleCustomerComplainPanel()" style="font-size:15px;padding:12px 18px;">2. Register Complain</button>
-    </div>
+
     <div class="card hidden" id="customerComplainCard">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
         <h2 style="margin:0;">2. Register Complain</h2>
@@ -370,9 +395,7 @@ a{color:var(--blue)}.small{font-size:13px}.pill{display:inline-block;background:
 
   <!-- 3. PAYMENT (UPI & CASH) -->
   <section class="wrap" id="payment">
-    <div style="margin-bottom:14px;">
-      <button type="button" class="btn green" id="toggleCustomerPaymentBtn" onclick="toggleCustomerPaymentPanel()" style="font-size:15px;padding:12px 18px;">3. Payment (UPI & Cash)</button>
-    </div>
+
     <div class="card hidden" id="customerPaymentCard" style="max-width:620px;margin:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
         <h2 style="margin:0;">3. Payment (UPI & Cash)</h2>
@@ -7425,6 +7448,18 @@ function onPincodeAutoFill(rawPin, panel) {
     console.error('Runtime error:', ev.message, ev.filename, ev.lineno);
   } catch (e) {}
 });
+</script>
+
+<script>
+(function(){
+  const siteHeader=document.querySelector('header');
+  if(!siteHeader) return;
+  function updateHeader(){
+    siteHeader.classList.toggle('only-brand-on-scroll',window.scrollY>35);
+  }
+  window.addEventListener('scroll',updateHeader,{passive:true});
+  updateHeader();
+})();
 </script>
 </body>
 </html>
